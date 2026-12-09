@@ -18,5 +18,7 @@ export default createEquipment({
 	cssText,
 	enchantGrade: true,
 	switchEquip: true,
-	titles: true
+	titles: true,
+	// Alt+Q shows the equipment only; stats stay on Alt+A or the "view status" button
+	statsOnOpen: false
 });

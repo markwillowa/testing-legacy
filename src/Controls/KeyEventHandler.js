@@ -214,7 +214,39 @@ const onKeyEvent = event => {
 	KEYS.SHIFT = !!event.shiftKey;
 	KEYS.CTRL = !!event.ctrlKey;
 	KEYS.ALT = !!event.altKey;
+	keepAltFromBrowser(event);
 };
+
+/**
+ * Alt belongs to the game (Alt+Q equipment, Alt+E inventory, ...), so the browser
+ * must not act on it too: Alt+F/Alt+E open the browser menu, Alt+D the address bar,
+ * Alt+Left goes back and leaves the game, and a bare Alt press highlights the menu
+ * on Windows. The game's own handlers still receive the event.
+ *
+ * Left alone: macOS (Option composes characters, browsers do not use it for menus),
+ * AltGr (reported as Ctrl+Alt, it types '@', '€', ... on many layouts), Alt+numpad
+ * character codes, and Alt+Tab / Alt+F4, which belong to the operating system.
+ */
+const IS_MAC =
+	typeof navigator !== 'undefined' && /Mac|iPhone|iPad|iPod/i.test(navigator.platform || navigator.userAgent || '');
+
+function keepAltFromBrowser(event) {
+	if (IS_MAC || event.ctrlKey || event.metaKey) {
+		return;
+	}
+	// Releasing a bare Alt is what focuses the browser menu on Windows
+	if (event.type === 'keyup' && event.key === 'Alt') {
+		event.preventDefault();
+		return;
+	}
+	if (!event.altKey) {
+		return;
+	}
+	if (event.key === 'Tab' || event.key === 'F4' || (event.code && event.code.startsWith('Numpad'))) {
+		return;
+	}
+	event.preventDefault();
+}
 // Capture phase, registered at module load (before any component binds its own
 // window capture handler): components such as ChatBox stop key events with
 // stopImmediatePropagation, and a bubble-phase listener here then missed the

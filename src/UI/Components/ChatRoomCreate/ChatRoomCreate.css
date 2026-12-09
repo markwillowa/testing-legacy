@@ -1,14 +1,14 @@
 :host {
-	width: 280px;
-	height: 120px;
+	width: 316px;
 	top: 50%;
 	left: 50%;
 }
 
 #ChatRoomCreate {
 	position: absolute;
-	width: 280px;
-	height: 120px;
+	/* Wide enough for the real "Public"/"Private" labels and the Sign box;
+	   the height follows the content so nothing is clipped. */
+	width: 316px;
 }
 #ChatRoomCreate table {
 	border-spacing: 0px 2px;
@@ -67,13 +67,13 @@
 	background-color: #f5f5f5;
 }
 #ChatRoomCreate .container {
-	padding-left: 7px;
-	padding-top: 5px;
-	width: 266px;
+	padding: 5px 8px 4px 7px;
+	box-sizing: border-box;
+	width: 100%;
 }
 #ChatRoomCreate .container .title {
 	height: 16px;
-	width: 198px;
+	width: 236px;
 	padding-left: 5px;
 }
 #ChatRoomCreate .container .limit,
@@ -82,7 +82,7 @@
 	padding-left: 5px;
 }
 #ChatRoomCreate .container .type {
-	width: 110px;
+	width: 118px;
 }
 #ChatRoomCreate .head {
 	color: #0f4b8c;
@@ -95,9 +95,18 @@
 	white-space: nowrap;
 }
 #ChatRoomCreate .mode span {
-	overflow: hidden;
 	display: inline-block;
 	white-space: nowrap;
+	margin-right: 4px;
+	vertical-align: middle;
+}
+#ChatRoomCreate .mode input[type='radio'] {
+	margin: 0 2px 0 0;
+	vertical-align: middle;
+}
+#ChatRoomCreate .mode .head {
+	width: auto;
+	margin-left: 2px;
 }
 
 #ChatRoomCreate .footer {

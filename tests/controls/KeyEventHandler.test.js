@@ -45,3 +45,29 @@ describe('modifier key tracking', () => {
 		expect(KEYS.CTRL).toBe(false);
 	});
 });
+
+describe('browser Alt shortcuts', () => {
+	const press = (type, init) => {
+		const event = new KeyboardEvent(type, { cancelable: true, ...init });
+		window.dispatchEvent(event);
+		return event.defaultPrevented;
+	};
+
+	it('keeps Alt combos away from the browser (Alt+F menu, Alt+D address bar, Alt+Left back)', () => {
+		expect(press('keydown', { key: 'f', code: 'KeyF', altKey: true })).toBe(true);
+		expect(press('keydown', { key: 'd', code: 'KeyD', altKey: true })).toBe(true);
+		expect(press('keydown', { key: 'ArrowLeft', code: 'ArrowLeft', altKey: true })).toBe(true);
+	});
+
+	it('keeps a bare Alt release from focusing the browser menu', () => {
+		expect(press('keyup', { key: 'Alt', code: 'AltLeft', altKey: false })).toBe(true);
+	});
+
+	it('leaves plain keys, AltGr, Alt+Tab, Alt+F4 and Alt+numpad alone', () => {
+		expect(press('keydown', { key: 'f', code: 'KeyF' })).toBe(false);
+		expect(press('keydown', { key: '@', code: 'KeyQ', altKey: true, ctrlKey: true })).toBe(false);
+		expect(press('keydown', { key: 'Tab', code: 'Tab', altKey: true })).toBe(false);
+		expect(press('keydown', { key: 'F4', code: 'F4', altKey: true })).toBe(false);
+		expect(press('keydown', { key: '0', code: 'Numpad0', altKey: true })).toBe(false);
+	});
+});

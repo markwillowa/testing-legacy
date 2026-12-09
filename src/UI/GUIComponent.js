@@ -127,6 +127,11 @@ class GUIComponent {
 		// Create inner container for component content
 		this._container = document.createElement('div');
 		this._container.classList.add('ui-component-root');
+		// Game windows must never be machine-translated: translation extensions in
+		// "bilingual" mode append a copy of every label ("Lv : 9 Lv :9"). Shadow
+		// trees do not inherit translate="no" from the page, so mark each window.
+		this._container.setAttribute('translate', 'no');
+		this._container.classList.add('notranslate');
 		this._shadow.appendChild(this._container);
 
 		// Render component content (subclass provides this)

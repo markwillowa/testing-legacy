@@ -93,7 +93,10 @@ export function createEquipment({
 	titles = false,
 	costumeConfig = false,
 	damageSkin = false,
-	statsDefault = true
+	statsDefault = true,
+	// Attach the status panel when the window opens (Alt+Q). Off: Alt+Q shows the
+	// equipment only, and the window's "view status" button still opens the stats.
+	statsOnOpen = true
 }) {
 	const Component = new GUIComponent(name, cssText);
 
@@ -414,7 +417,7 @@ export function createEquipment({
 		}
 
 		if (UIVersionManager.getEquipmentVersion() > 0) {
-			if (_preferences.stats && _preferences.show) {
+			if (statsOnOpen && _preferences.stats && _preferences.show) {
 				const winStats = WinStats;
 				winStats.embed(Component._host);
 			} else {
@@ -471,7 +474,7 @@ export function createEquipment({
 			Renderer.render(renderCharacter);
 			if (UIVersionManager.getEquipmentVersion() > 0) {
 				if (_btnLevelUp && _btnLevelUp.parentNode) _btnLevelUp.remove();
-				if (_preferences.stats) {
+				if (statsOnOpen && _preferences.stats) {
 					WinStats.embed(Component._host);
 				}
 			}

@@ -134,6 +134,16 @@
 }
 #SkillListV2 td.type {
 	vertical-align: bottom;
+	width: 58px;
+	padding-right: 6px;
+}
+/* "Sp : 15" / "Passive" stays on one line, right-aligned on the "Lv" line,
+   like the client's skill tree. */
+#SkillListV2 .content .consume {
+	white-space: nowrap;
+	text-align: right;
+	line-height: 12px;
+	padding-bottom: 2px;
 }
 
 #SkillListV2 .content .icon {

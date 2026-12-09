@@ -123,6 +123,16 @@ export function createWinStats({ name, htmlText, cssText, hasTraits }) {
 			if (viewTraitsBtn) {
 				viewTraitsBtn.addEventListener('mousedown', () => toggleTraits());
 			}
+
+			// Trait stats (Pow, Sta, Wis, Spl, Con, Crt) only exist for renewal 4th
+			// jobs: a pre-renewal server never fills them, so hide the panel and its
+			// "Trait Status" switch.
+			if (!Session.isRenewal) {
+				const footer = _root.querySelector('.footer');
+				const traitsEl = _root.querySelector('.traits_component');
+				if (footer) footer.style.display = 'none';
+				if (traitsEl) traitsEl.style.display = 'none';
+			}
 		}
 	};
 

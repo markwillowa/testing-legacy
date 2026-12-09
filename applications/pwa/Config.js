@@ -67,6 +67,8 @@ window.ROConfigBase = {
 	enableAchievements: false,
 	enableBank: false,
 	enableCashShop: false,
+	// No roulette icon next to the minimap
+	enableRoulette: false,
 	enableCheckAttendance: false,
 	enableDmgSuffix: false,
 	enableHomunAutoFeed: false,
