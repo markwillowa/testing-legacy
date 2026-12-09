@@ -110,7 +110,10 @@ function _processLogEntry(entry) {
 				utilsBufferToHexString(entry.dumpBytes).toUpperCase()
 			);
 		}
-		console.log('%c[Network] Recv:', 'color:#900090', entry.instance, entry.hasCallback ? '' : '(no callback)');
+		// ROConfig.logPackets: false hides the routine Send/Recv lines (unknown packets still report)
+		if (Configs.get('logPackets', true)) {
+			console.log('%c[Network] Recv:', 'color:#900090', entry.instance, entry.hasCallback ? '' : '(no callback)');
+		}
 	} else if (entry.type === LOG_ENTRY_UNKNOWN) {
 		if (entry.dumpBytes) {
 			console.log(
@@ -272,7 +275,9 @@ function sendPacket(Packet) {
 		);
 	}
 
-	console.log('%c[Network] Send:', 'color:#007070', Packet);
+	if (Configs.get('logPackets', true)) {
+		console.log('%c[Network] Send:', 'color:#007070', Packet);
+	}
 
 	// Encrypt packet
 	if (_socket && _socket.isZone) {

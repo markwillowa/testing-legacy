@@ -43,6 +43,8 @@ window.ROConfigBase = {
 		}
 	],
 	packetDump: false,
+	// Log every packet sent/received to the browser console (debugging only; errors always show)
+	logPackets: false,
 	skipServerList: true,
 	skipIntro: false,
 	aura: {},
@@ -80,6 +82,8 @@ window.ROConfigBase = {
 	// "current / needed" on the EXP bars (WARP ShowExpNumbers, $expTxtColor)
 	showExpNumbers: true,
 	expTextColor: '#777777',
+	// No menu icon grid under the basic info window (windows still open with Alt+E, Alt+Q...)
+	hideMenuButtons: true,
 	// Esc closes NPC pictures (WARP CloseCutinOnEsc)
 	closeCutinOnEsc: true,
 	// No Adventurer's Agency button in the party window (WARP NoAdvAgencyInParty / HideNewButtons)

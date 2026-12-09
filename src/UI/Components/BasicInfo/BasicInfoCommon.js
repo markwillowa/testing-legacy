@@ -216,6 +216,15 @@ export function createBasicInfo(config) {
 	Component.init = function init() {
 		const root = this.getRoot();
 
+		// ROConfig.hideMenuButtons: no menu icon grid (and no button to open it); windows still
+		// open with their keyboard shortcuts. A !important rule wins over the code that shows it.
+		if (Configs.get('hideMenuButtons', false) && !root.querySelector('style[data-hide-menu]')) {
+			const hideMenu = document.createElement('style');
+			hideMenu.setAttribute('data-hide-menu', '');
+			hideMenu.textContent = '.buttons, .btn_open, .btn_close { display: none !important; }';
+			root.appendChild(hideMenu);
+		}
+
 		root.querySelectorAll(topbarItemSelector).forEach(el => {
 			el.addEventListener('mousedown', e => e.stopImmediatePropagation());
 		});
