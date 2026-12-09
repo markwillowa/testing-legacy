@@ -16,7 +16,10 @@ export function getSystemOverride(basePath) {
 	const wanted = norm(basePath);
 	for (const key of Object.keys(map)) {
 		if (norm(key) === wanted && map[key]) {
-			return String(map[key]).replace(/\\/g, '/');
+			// Normalise the folder name: the loader only recognises "System/" as already prefixed
+			return String(map[key])
+				.replace(/\\/g, '/')
+				.replace(/^system\//i, 'System/');
 		}
 	}
 	return null;
@@ -76,7 +79,8 @@ export function tryLoadLuaAliases(rFunc, files, callBack, onEnd, loadAll = false
 				);
 			}
 			if (typeof onEnd === 'function') {
-				onEnd();
+				// true when no file of the list could be loaded, so callers can fall back
+				onEnd(failedCount === totalFiles);
 			}
 		}
 	};

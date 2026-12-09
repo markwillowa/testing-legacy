@@ -1,6 +1,36 @@
 import { resolveSystemFile } from 'DB/Loaders/LuaAliases.js';
 
 export function createDBLoadPlan(DB, context) {
+
+	/**
+	 * Item names, descriptions and slots from the GRF text tables (data/*.txt).
+	 * Used when loadLua is off, and as the fallback when no System/itemInfo exists.
+	 *
+	 * @param {function} done called once every table has finished
+	 */
+	function loadLegacyItemTables(done) {
+		const rows = context.legacyItemRows;
+		const tables = [
+			['data/num2itemdisplaynametable.txt', rows.unidentifiedDisplayName, true],
+			['data/num2itemresnametable.txt', rows.unidentifiedResourceName, false],
+			['data/num2itemdesctable.txt', rows.unidentifiedDescriptionName, true],
+			['data/idnum2itemdisplaynametable.txt', rows.identifiedDisplayName, true],
+			['data/idnum2itemresnametable.txt', rows.identifiedResourceName, false],
+			['data/idnum2itemdesctable.txt', rows.identifiedDescriptionName, true],
+			['data/itemslotcounttable.txt', rows.slotCount, false]
+		];
+		let pending = tables.length;
+		const finish = () => {
+			if (--pending === 0 && typeof done === 'function') done();
+		};
+		tables.forEach(([file, row, trimSpace]) => {
+			if (trimSpace) {
+				context.loadTable(file, '#', 2, row, finish, true);
+			} else {
+				context.loadTable(file, '#', 2, row, finish);
+			}
+		});
+	}
 	const {
 		mergeAchievements,
 		Configs,
@@ -141,7 +171,17 @@ export function createDBLoadPlan(DB, context) {
 				tryLoadLuaAliases(loadItemInfo, iteminfoNames, null, onLoad(), true);
 			} else {
 				iteminfoNames = iteminfoNames.concat(getSystemAliases('System/itemInfo.lub'));
-				tryLoadLuaAliases(loadItemInfo, iteminfoNames, null, onLoad());
+				// No System/itemInfo in this client (only GRFs): fall back to the item text tables
+				// from the GRF, as when loadLua is off, instead of leaving items without names.
+				const onItemInfoEnd = onLoad();
+				tryLoadLuaAliases(loadItemInfo, iteminfoNames, null, allFailed => {
+					if (allFailed) {
+						console.warn('[DB] No System/itemInfo found, using the item text tables from the GRF.');
+						loadLegacyItemTables(onItemInfoEnd);
+					} else {
+						onItemInfoEnd();
+					}
+				});
 			}
 
 			loadLuaTable(
@@ -367,27 +407,7 @@ export function createDBLoadPlan(DB, context) {
 			}
 		} else {
 			// Item
-			loadTable(
-				'data/num2itemdisplaynametable.txt',
-				'#',
-				2,
-				legacyItemRows.unidentifiedDisplayName,
-				onLoad(),
-				true
-			);
-			loadTable('data/num2itemresnametable.txt', '#', 2, legacyItemRows.unidentifiedResourceName, onLoad());
-			loadTable('data/num2itemdesctable.txt', '#', 2, legacyItemRows.unidentifiedDescriptionName, onLoad(), true);
-			loadTable(
-				'data/idnum2itemdisplaynametable.txt',
-				'#',
-				2,
-				legacyItemRows.identifiedDisplayName,
-				onLoad(),
-				true
-			);
-			loadTable('data/idnum2itemresnametable.txt', '#', 2, legacyItemRows.identifiedResourceName, onLoad());
-			loadTable('data/idnum2itemdesctable.txt', '#', 2, legacyItemRows.identifiedDescriptionName, onLoad(), true);
-			loadTable('data/itemslotcounttable.txt', '#', 2, legacyItemRows.slotCount, onLoad());
+			loadLegacyItemTables(onLoad());
 
 			// Skill
 			loadTable('data/skilldesctable.txt', '#', 2, parseLegacySkillDescription, onLoad(), true);

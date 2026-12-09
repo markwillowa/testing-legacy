@@ -24,8 +24,8 @@ describe('System file overrides', () => {
 	it('tries both extensions when the configured name has none', () => {
 		Configs.set('systemFiles', { 'System/OngoingQuestInfoList': 'system\\OngoingQuestInfoList_True_EN' });
 		expect(getSystemAliases('System/OngoingQuestInfoList.lub').slice(0, 2)).toEqual([
-			'system/OngoingQuestInfoList_True_EN.lub',
-			'system/OngoingQuestInfoList_True_EN.lua'
+			'System/OngoingQuestInfoList_True_EN.lub',
+			'System/OngoingQuestInfoList_True_EN.lua'
 		]);
 	});
 
