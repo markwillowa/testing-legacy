@@ -11,6 +11,10 @@
  *       skipIntro: true
  *   };
  */
+// Where testing-client serves this project: '/' locally, '/play/' behind AetherCP's Apache
+// (https://myragnarokonline.site/play/applications/pwa/index.html).
+var ROBasePath = window.location.pathname.split('/applications/')[0] + '/';
+
 window.ROConfigBase = {
 	type: 'FRAME',
 	application: 'ONLINE',
@@ -18,7 +22,7 @@ window.ROConfigBase = {
 	// UI theme for the entry screens: 'sugarplum' (pastel candy) or 'classic' (stock look)
 	theme: 'sugarplum',
 	// Game files (GRF) come from the testing-client server that serves this page (same origin).
-	remoteClient: window.location.origin + '/',
+	remoteClient: window.location.origin + ROBasePath,
 	servers: [
 		{
 			display: 'My Ragnarok Online',
@@ -35,8 +39,9 @@ window.ROConfigBase = {
 			worldMapSettings: { episode: 12 },
 			// Packet obfuscation is disabled in server/src/custom/defines_post.hpp.
 			packetKeys: false,
-			// Built-in proxy of testing-client: ws(s)://<this host>/ws/<host>:<port>
-			socketProxy: (window.location.protocol === 'https:' ? 'wss://' : 'ws://') + window.location.host + '/ws',
+			// Built-in proxy of testing-client: ws(s)://<this host><base path>ws/<host>:<port>
+			socketProxy:
+				(window.location.protocol === 'https:' ? 'wss://' : 'ws://') + window.location.host + ROBasePath + 'ws',
 			// Ignore the public/private IPs that char/map send back and keep using 127.0.0.1 via the proxy.
 			forceUseAddress: true,
 			adminList: [],
