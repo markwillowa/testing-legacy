@@ -150099,7 +150099,7 @@ function _scheduleLogCallback(cb) {
 function _processLogEntry(entry) {
 	if (entry.type === LOG_ENTRY_KNOWN) {
 		if (entry.dumpBytes) console.log("%c[Network] Dump Recv:\n%cPacket ID: 0x%s\nPacket Name: %s\nLength: %d\nContent:\n%s", "color:#900090", "color:inherit", entry.pktId.toString(16), entry.pktName, entry.pktLen, utilsBufferToHexString(entry.dumpBytes).toUpperCase());
-		console.log("%c[Network] Recv:", "color:#900090", entry.instance, entry.hasCallback ? "" : "(no callback)");
+		if (Configs.get("logPackets", true)) console.log("%c[Network] Recv:", "color:#900090", entry.instance, entry.hasCallback ? "" : "(no callback)");
 	} else if (entry.type === LOG_ENTRY_UNKNOWN) {
 		if (entry.dumpBytes) console.log("%c[Network] Dump Recv:\n%cPacket ID: 0x%s\nPacket Name: [UNKNOWN]\nLength: %d\nContent:\n%s", "color:#900090", "color:inherit", entry.pktId.toString(16), entry.pktLen, utilsBufferToHexString(entry.dumpBytes).toUpperCase());
 		console.error("[Network] Packet \"%c0x%s%c\" not registered, skipping %d bytes.", "font-weight:bold", entry.pktId.toString(16), "font-weight:normal", entry.pktLen);
@@ -150177,7 +150177,7 @@ function sendPacket(Packet) {
 		const id = new BinaryReader(pkt.buffer).readUShort();
 		console.log("%c[Network] Dump Send: \n%cPacket ID: 0x%s\nPacket Name: %s\nLength: %d\nContent:\n%s", "color:#007070", "color:inherit", id.toString(16), Packet.constructor.name, pkt.buffer.byteLength, utilsBufferToHexString(pkt.buffer).toUpperCase());
 	}
-	console.log("%c[Network] Send:", "color:#007070", Packet);
+	if (Configs.get("logPackets", true)) console.log("%c[Network] Send:", "color:#007070", Packet);
 	if (_socket && _socket.isZone) PacketCrypt_default.process(pkt.view);
 	send(pkt.buffer);
 }
@@ -216397,6 +216397,12 @@ function createBasicInfo(config) {
 	*/
 	Component.init = function init() {
 		const root = this.getRoot();
+		if (Configs.get("hideMenuButtons", false) && !root.querySelector("style[data-hide-menu]")) {
+			const hideMenu = document.createElement("style");
+			hideMenu.setAttribute("data-hide-menu", "");
+			hideMenu.textContent = ".buttons, .btn_open, .btn_close { display: none !important; }";
+			root.appendChild(hideMenu);
+		}
 		root.querySelectorAll(topbarItemSelector).forEach((el) => {
 			el.addEventListener("mousedown", (e) => e.stopImmediatePropagation());
 		});
