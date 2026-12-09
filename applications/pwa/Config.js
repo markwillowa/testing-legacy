@@ -39,7 +39,10 @@ window.ROConfigBase = {
 			socketProxy: (window.location.protocol === 'https:' ? 'wss://' : 'ws://') + window.location.host + '/ws',
 			// Ignore the public/private IPs that char/map send back and keep using 127.0.0.1 via the proxy.
 			forceUseAddress: true,
-			adminList: [2000000]
+			adminList: [],
+			// GM sprite for every rAthena account of group 99, listed by AetherCP (RO Legacy module).
+			// Change the address if AetherCP moves (Admin > RO Legacy shows it).
+			adminListUrl: 'http://52.63.183.124/play/gm-accounts.json'
 		}
 	],
 	packetDump: false,

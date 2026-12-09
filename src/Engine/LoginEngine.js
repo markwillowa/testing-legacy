@@ -17,6 +17,7 @@ import Sound from 'Audio/SoundManager.js';
 import Configs from 'Core/Configs.js';
 import Thread from 'Core/Thread.js';
 import Session from 'Engine/SessionStorage.js';
+import { loadRemoteAdminList } from 'Engine/RemoteAdminList.js';
 import CharEngine from 'Engine/CharEngine.js';
 import Network from 'Network/NetworkManager.js';
 import PACKETVER from 'Network/PacketVerManager.js';
@@ -135,7 +136,8 @@ class LoginEngine {
 		}
 
 		// GMs account list from server
-		Session.AdminList = server.adminList || [];
+		Session.AdminList = (server.adminList || []).slice();
+		loadRemoteAdminList(server.adminListUrl || Configs.get('adminListUrl', null));
 
 		// Init per server plugins
 		PluginManager.init();
@@ -209,6 +211,7 @@ class LoginEngine {
 		Network.close();
 	}
 }
+
 
 /**
  * Trying to connect to Login server
