@@ -42,7 +42,7 @@ window.ROConfigBase = {
 			adminList: [],
 			// GM sprite for every rAthena account of group 99, listed by AetherCP (RO Legacy module).
 			// Change the address if AetherCP moves (Admin > RO Legacy shows it).
-			adminListUrl: 'http://52.63.183.124/play/gm-accounts.json'
+			adminListUrl: 'https://myragnarokonline.site/play/gm-accounts.json'
 		}
 	],
 	packetDump: false,
