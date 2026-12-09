@@ -1464,7 +1464,10 @@ ChatBox.updateHeight = function changeHeight(AlwaysVisible) {
 	const root = _root();
 	const HeightList = [0, 0, MAGIC_NUMBER, MAGIC_NUMBER * 2, MAGIC_NUMBER * 3, MAGIC_NUMBER * 4, MAGIC_NUMBER * 5];
 	const content = root.querySelector('.contentwrapper');
-	const bottomBefore = getChatBottomAnchorPx(root, this.__lastBottomY);
+	// A hidden chat box measures 0: keep the bottom it had when it was hidden, or the next
+	// F10 would anchor it at y=0 and push the whole window above the screen.
+	const isHidden = this._host.style.display === 'none';
+	const bottomBefore = isHidden ? this.__lastBottomY : getChatBottomAnchorPx(root, this.__lastBottomY);
 
 	_heightIndex = (_heightIndex + 1) % HeightList.length;
 
@@ -1515,16 +1518,23 @@ ChatBox.updateHeight = function changeHeight(AlwaysVisible) {
 };
 
 function getChatBottomAnchorPx(root, fallback) {
-	const inputEl = root.querySelector('.input');
-	if (inputEl && inputEl.style.display !== 'none') {
-		const rect = inputEl.getBoundingClientRect();
-		return rect.bottom;
+	// Only a box that is really drawn can anchor: a hidden one (inline or by CSS) measures 0
+	const bottomOf = el => {
+		if (!el || el.style.display === 'none') {
+			return NaN;
+		}
+		const rect = el.getBoundingClientRect();
+		return rect.width || rect.height ? rect.bottom : NaN;
+	};
+
+	const inputBottom = bottomOf(root.querySelector('.input'));
+	if (isFinite(inputBottom)) {
+		return inputBottom;
 	}
 
-	const bmEl = root.querySelector('.battlemode');
-	if (bmEl && bmEl.style.display !== 'none') {
-		const rect = bmEl.getBoundingClientRect();
-		return rect.bottom;
+	const battleBottom = bottomOf(root.querySelector('.battlemode'));
+	if (isFinite(battleBottom)) {
+		return battleBottom;
 	}
 
 	return fallback;

@@ -105,6 +105,9 @@
 	margin-left: 3px;
 	display: none;
 	max-width: 100%;
+	/* Chat input off: the original client draws nothing in place of the input line. The bar keeps
+	   its place so the chat log does not jump; Enter turns the input back on. */
+	visibility: hidden;
 }
 
 /** Input **/
