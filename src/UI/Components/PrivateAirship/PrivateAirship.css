@@ -55,9 +55,8 @@
 	height: 20px;
 	padding: 0 4px;
 	box-sizing: border-box;
-	border: 1px solid #9eaecb;
-	border-radius: 3px;
-	background: linear-gradient(#ffffff, #dfe6f4);
+	/* A text choice on the GRF window art (bg_pay.bmp), highlighted like the NPC menu */
+	background-color: transparent;
 	color: #000;
 	font-size: 12px;
 	line-height: 18px;
@@ -69,7 +68,7 @@
 }
 
 .PrivateAirship .item:hover {
-	background: linear-gradient(#ffffff, #c9d6ef);
+	background-color: #cde0ff;
 }
 
 .PrivateAirship .item.disabled {

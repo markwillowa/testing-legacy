@@ -848,12 +848,12 @@
 	height: 20px;
 	font-size: 11px;
 	line-height: 16px;
-	padding: 0 5px;
-	border: 1px solid #9e9e9e;
-	background: linear-gradient(#fff, #dedede);
-	border-radius: 2px;
-	color: #254fa4;
 	cursor: pointer;
+	/* Art comes from the GRF button images (<ui-button bg/hover/down>) */
+	padding: 0;
+	border: none;
+	background-color: transparent;
+	background-repeat: no-repeat;
 }
 
 .Navigation .share-action {
@@ -1192,12 +1192,11 @@
 	height: 18px;
 	font-size: 11px;
 	line-height: 16px;
-	padding: 0 3px;
-	border: 1px solid #9b9b9b;
-	border-radius: 2px;
-	background: linear-gradient(#ffffff, #e0e0e0);
-	box-shadow: inset 1px 1px 0 rgba(255, 255, 255, 0.8);
-	color: #244a9a;
+	/* Art comes from the GRF button images (<ui-button bg/hover/down>) */
+	padding: 0;
+	border: none;
+	background-color: transparent;
+	background-repeat: no-repeat;
 }
 
 .Navigation .share-action {
@@ -1547,14 +1546,13 @@
 	height: 18px;
 	font-size: 11px;
 	line-height: 16px;
-	padding: 0 3px;
-	border: 1px solid #9b9b9b;
-	border-radius: 2px;
-	background: linear-gradient(#ffffff, #e0e0e0);
-	box-shadow: inset 1px 1px 0 rgba(255, 255, 255, 0.8);
-	color: #244a9a;
 	cursor: pointer;
 	box-sizing: border-box;
+	/* Art comes from the GRF button images (<ui-button bg/hover/down>) */
+	padding: 0;
+	border: none;
+	background-color: transparent;
+	background-repeat: no-repeat;
 }
 
 .Navigation .share-action {
@@ -2173,48 +2171,6 @@
 	gap: 3px !important;
 	align-items: center !important;
 	z-index: 3 !important;
-}
-
-.Navigation.has-results .footer-worldmap-button,
-.Navigation.has-results .footer-navi-button {
-	width: 28px !important;
-	height: 18px !important;
-	padding: 0 !important;
-	border: 1px solid #9b9b9b !important;
-	border-radius: 2px !important;
-	background-repeat: no-repeat !important;
-	background-position: center center !important;
-	background-color: #ededed !important;
-	box-sizing: border-box !important;
-	cursor: pointer !important;
-}
-
-.Navigation.has-results .footer-navi-button {
-	position: relative !important;
-	background: linear-gradient(#ffffff, #e0e0e0) !important;
-}
-
-.Navigation.has-results .footer-navi-button::before {
-	content: '' !important;
-	position: absolute !important;
-	left: 8px !important;
-	top: 3px !important;
-	width: 0 !important;
-	height: 0 !important;
-	border-left: 6px solid transparent !important;
-	border-right: 6px solid transparent !important;
-	border-bottom: 10px solid #f0c845 !important;
-}
-
-.Navigation.has-results .footer-navi-button::after {
-	content: '' !important;
-	position: absolute !important;
-	left: 9px !important;
-	top: 4px !important;
-	width: 10px !important;
-	height: 10px !important;
-	border-left: 1px solid rgba(255, 255, 255, 0.8) !important;
-	transform: rotate(0deg) !important;
 }
 
 /* -------------------------------------------------------------------------
