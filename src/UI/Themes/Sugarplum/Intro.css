@@ -1,0 +1,299 @@
+/* Sugarplum: intro / launcher screen (fully HTML, so it is restyled end to end) */
+
+#intro {
+	--gold: var(--sp-primary);
+	--gold-bright: #ffc2d8;
+	--gold-dark: var(--sp-primary-deep);
+	--bg-void: var(--sp-ink);
+	--bg-deep: var(--sp-bg);
+	--bg-panel: #ffffff;
+	--bg-card: #ffffff;
+	--border-dim: var(--sp-line);
+	--border-glow: rgba(255, 143, 184, 0.6);
+	--text-light: var(--sp-ink);
+	--text-muted: var(--sp-muted);
+	--radius: var(--sp-radius);
+	--radius-sm: var(--sp-radius-sm);
+}
+
+#intro .intro {
+	font-family: var(--sp-font-body);
+	color: var(--sp-ink);
+	border-radius: 28px;
+	box-shadow: var(--sp-shadow);
+}
+
+/* Sunny pastel wash + soft clouds over the artwork and particles drawn on the canvas.
+   One pseudo-element placed first, so every positioned control paints above it. */
+#intro .intro::before {
+	content: '';
+	position: absolute;
+	inset: 0;
+	pointer-events: none;
+	background:
+		radial-gradient(90px 60px at 8% 102%, #fff 98%, transparent 100%),
+		radial-gradient(120px 80px at 22% 106%, #fff 98%, transparent 100%),
+		radial-gradient(100px 70px at 40% 108%, #fff 98%, transparent 100%),
+		radial-gradient(140px 85px at 60% 107%, #fff 98%, transparent 100%),
+		radial-gradient(110px 70px at 80% 105%, #fff 98%, transparent 100%),
+		radial-gradient(95px 65px at 95% 102%, #fff 98%, transparent 100%),
+		radial-gradient(120% 70% at 50% 0%, rgba(255, 255, 255, 0.85), rgba(255, 255, 255, 0) 60%),
+		linear-gradient(180deg, rgba(150, 215, 245, 0.55) 0%, rgba(255, 210, 228, 0.45) 65%, rgba(255, 236, 190, 0.55) 100%);
+}
+
+/* Corner ribbon -> candy chip */
+#intro .ribbon span {
+	background: var(--sp-sun);
+	color: #7a4b00;
+	font-family: var(--sp-font-display);
+	font-weight: 800;
+	letter-spacing: 0.12em;
+	box-shadow: 0 6px 14px -6px rgba(200, 140, 0, 0.6);
+}
+
+/* Round icon buttons */
+#intro .btn_about,
+#intro .btn_settings {
+	background: #ffffff;
+	color: var(--sp-primary);
+	border: 0;
+	box-shadow:
+		inset 0 -3px 0 var(--sp-line),
+		var(--sp-shadow);
+}
+#intro .btn_about:hover,
+#intro .btn_settings:hover {
+	color: var(--sp-accent);
+	background: #ffffff;
+	border: 0;
+}
+
+/* Drop zone -> white candy card */
+#intro .drop-zone {
+	background: rgba(255, 255, 255, 0.88);
+	border: 3px dashed rgba(255, 143, 184, 0.7);
+	border-radius: var(--sp-radius);
+	box-shadow: var(--sp-shadow);
+	backdrop-filter: blur(6px);
+}
+#intro .drop-zone:hover,
+#intro .drop-zone.dragover {
+	background: #ffffff;
+	border-color: var(--sp-sky);
+	box-shadow:
+		0 0 0 6px rgba(94, 200, 242, 0.18),
+		var(--sp-shadow);
+}
+#intro .drop-zone-text {
+	color: var(--sp-muted);
+	font-weight: 600;
+}
+#intro .drop-zone-text strong {
+	font-family: var(--sp-font-display);
+	font-size: 15px;
+	font-weight: 800;
+	color: var(--sp-ink);
+}
+#intro .msg {
+	color: var(--sp-primary-deep);
+	font-weight: 800;
+	text-shadow: 0 1px 0 #fff;
+}
+
+/* START NOW -> big pink candy pill */
+#intro .btn_play {
+	font-family: var(--sp-font-display);
+	font-size: 19px;
+	font-weight: 800;
+	letter-spacing: 0.04em;
+	padding: 12px 46px;
+	color: #ffffff;
+	border-radius: 999px;
+	background: linear-gradient(180deg, #ffc2d8, var(--sp-primary));
+	box-shadow:
+		inset 0 -5px 0 var(--sp-primary-deep),
+		0 14px 26px -12px var(--sp-primary);
+	text-shadow: 0 1px 0 rgba(150, 30, 80, 0.35);
+}
+#intro .btn_play:hover {
+	box-shadow:
+		inset 0 -5px 0 var(--sp-primary-deep),
+		0 18px 30px -12px var(--sp-primary);
+	filter: brightness(1.04);
+}
+#intro .btn_play:active {
+	box-shadow:
+		inset 0 -2px 0 var(--sp-primary-deep),
+		0 8px 16px -10px var(--sp-primary);
+}
+
+/* Overlays (loading / about / settings) -> light frosted sheet */
+#intro .overlay {
+	background: rgba(244, 250, 255, 0.94);
+	color: var(--sp-ink);
+}
+#intro .loading-spinner {
+	border-color: var(--sp-line);
+	border-top-color: var(--sp-primary);
+}
+#intro .loading-content p,
+#intro .loading-text {
+	color: var(--sp-primary-deep);
+	font-family: var(--sp-font-display);
+	font-weight: 800;
+}
+
+#intro .about-content,
+#intro .settings-content {
+	background: #ffffff;
+	border-radius: var(--sp-radius);
+	box-shadow: var(--sp-shadow);
+	border: 0;
+}
+#intro .about-title,
+#intro .gold-title,
+#intro .settings-title {
+	font-family: var(--sp-font-display);
+	font-weight: 800;
+	color: var(--sp-ink);
+	background: none;
+	-webkit-text-fill-color: currentColor;
+	text-shadow: none;
+}
+#intro .about-subtitle {
+	color: var(--sp-accent);
+	font-family: var(--sp-font-body);
+	font-weight: 700;
+}
+#intro .ornament-line {
+	background: linear-gradient(90deg, transparent, var(--sp-pink));
+}
+#intro .ornament-line:last-child {
+	background: linear-gradient(90deg, var(--sp-pink), transparent);
+}
+#intro .ornament-diamond {
+	background: var(--sp-sun);
+	border-color: var(--sp-sun);
+}
+#intro .ornament-dot {
+	background: var(--sp-sky);
+}
+#intro .about-content .info td:first-child {
+	color: var(--sp-muted);
+}
+#intro .about-content a {
+	color: var(--sp-accent);
+}
+#intro .about-content a:hover {
+	color: var(--sp-primary);
+}
+#intro .concept,
+#intro .concept p {
+	color: var(--sp-ink);
+}
+
+#intro .section-header span {
+	font-family: var(--sp-font-display);
+	font-weight: 800;
+	color: var(--sp-primary);
+	letter-spacing: 0.04em;
+}
+#intro .section-header::after {
+	background: var(--sp-line);
+}
+#intro .sound td,
+#intro .sound td:first-child,
+#intro .settings-content span,
+#intro .settings-content td,
+#intro .settings-content label {
+	color: var(--sp-ink);
+}
+
+#intro .settings-content input[type='text'],
+#intro .clientinfo,
+#intro .servers input,
+#intro .screensize {
+	background: var(--sp-sunken);
+	color: var(--sp-ink);
+	border: 2px solid var(--sp-line);
+	border-radius: 10px;
+}
+#intro .settings-content input[type='text']:focus,
+#intro .clientinfo:focus,
+#intro .servers input:focus {
+	border-color: var(--sp-sky);
+	box-shadow: 0 0 0 3px rgba(94, 200, 242, 0.25);
+	outline: none;
+}
+#intro input[type='range'],
+#intro .settings-content input[type='checkbox'],
+#intro input[type='radio'] {
+	accent-color: var(--sp-primary);
+}
+#intro .soundvol_result,
+#intro .bgmvol_result,
+#intro .quality_result {
+	color: var(--sp-primary-deep);
+	font-weight: 800;
+}
+
+#intro .servercontainer {
+	background: var(--sp-sunken);
+	border: 2px solid var(--sp-line);
+	border-radius: var(--sp-radius-sm);
+}
+#intro .servercontainer::-webkit-scrollbar-thumb {
+	background: var(--sp-pink);
+}
+#intro .serverlist thead td {
+	color: var(--sp-accent);
+	font-weight: 800;
+}
+#intro .serverlist tbody tr:hover {
+	background: rgba(255, 143, 184, 0.1);
+}
+
+#intro .clean,
+#intro .settings .btn_add {
+	font-family: var(--sp-font-display);
+	font-weight: 800;
+	color: #ffffff;
+	border: 0;
+	border-radius: 999px;
+	background: linear-gradient(180deg, #b5e6fa, var(--sp-sky));
+	box-shadow:
+		inset 0 -3px 0 #2f78ad,
+		0 8px 16px -10px var(--sp-sky);
+}
+#intro .clean:hover,
+#intro .settings .btn_add:hover {
+	filter: brightness(1.05);
+	color: #ffffff;
+	background: linear-gradient(180deg, #b5e6fa, var(--sp-sky));
+}
+#intro .btn_delete {
+	color: var(--sp-primary-deep);
+	background: transparent;
+	border: 0;
+}
+
+#intro .settings .btn_save {
+	font-family: var(--sp-font-display);
+	font-weight: 800;
+	letter-spacing: 0.04em;
+	color: #ffffff;
+	border: 0;
+	border-radius: 999px;
+	background: linear-gradient(180deg, #ffc2d8, var(--sp-primary));
+	box-shadow:
+		inset 0 -4px 0 var(--sp-primary-deep),
+		0 12px 22px -12px var(--sp-primary);
+	text-shadow: 0 1px 0 rgba(150, 30, 80, 0.35);
+}
+#intro .settings .btn_save:hover {
+	filter: brightness(1.05);
+}
+#intro .about-hint,
+#intro .hint {
+	color: var(--sp-muted);
+}

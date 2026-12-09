@@ -90,6 +90,8 @@ export function createWinLogin({ name, htmlText, cssText }) {
 	Component.onAppend = function onAppend() {
 		_inputUsername.value = _preferences.saveID ? _preferences.ID : '';
 		_inputPassword.value = '';
+		// Exposed as a class too, so themes can draw the checkbox without the GRF image
+		_buttonSave.classList.toggle('is-on', !!_preferences.saveID);
 
 		Client.loadFile(
 			`${DB.INTERFACE_PATH}login_interface/chk_save${_preferences.saveID ? 'on' : 'off'}.bmp`,
@@ -137,6 +139,7 @@ export function createWinLogin({ name, htmlText, cssText }) {
 
 	function toggleSaveButton() {
 		_preferences.saveID = !_preferences.saveID;
+		_buttonSave.classList.toggle('is-on', !!_preferences.saveID);
 		Client.loadFile(
 			`${DB.INTERFACE_PATH}login_interface/chk_save${_preferences.saveID ? 'on' : 'off'}.bmp`,
 			url => {

@@ -1,0 +1,39 @@
+/* ==========================================================================
+   Sugarplum theme: shared tokens and parts
+   Pastel candy look: sky blue wash, bubblegum pink primary, sunshine and
+   mint accents, rounded cards and chunky "candy" buttons.
+   Prepended to every themed window (each lives in its own shadow root).
+   ========================================================================== */
+
+:host {
+	--sp-pink: #ff8fb8;
+	--sp-sky: #5ec8f2;
+	--sp-sun: #ffc94d;
+	--sp-mint: #7fd8be;
+	--sp-lav: #b59cff;
+	--sp-peach: #ffa987;
+	--sp-ink: #3b4a6b;
+	--sp-bg: #f4faff;
+
+	--sp-primary: #fa7fae;
+	--sp-primary-deep: #c94a7c;
+	--sp-accent: #3a8fc4;
+	--sp-muted: #8a95ad;
+	--sp-card: #ffffff;
+	--sp-sunken: #eef8fe;
+	--sp-line: #d6ebf7;
+
+	--sp-font-display: 'Baloo 2', 'Nunito', system-ui, sans-serif;
+	--sp-font-body: 'Nunito', system-ui, sans-serif;
+	--sp-radius: 22px;
+	--sp-radius-sm: 14px;
+	--sp-shadow: 0 18px 40px -22px rgba(44, 82, 140, 0.45), 0 4px 12px -6px rgba(44, 82, 140, 0.18);
+	--sp-ring: 0 0 0 4px #ffffff, 0 0 0 7px rgba(255, 143, 184, 0.55);
+}
+
+/* Candy buttons are declared per window (shadow DOM keeps selectors local):
+   pink   background: linear-gradient(180deg, #ffc2d8, var(--sp-primary));
+          box-shadow: inset 0 -4px 0 var(--sp-primary-deep), 0 10px 20px -10px var(--sp-primary);
+   sky    background: linear-gradient(180deg, #b5e6fa, var(--sp-sky));
+          box-shadow: inset 0 -4px 0 #2f78ad, 0 10px 20px -10px var(--sp-sky);
+   white  background: #fff; box-shadow: inset 0 -3px 0 var(--sp-line), var(--sp-shadow); */

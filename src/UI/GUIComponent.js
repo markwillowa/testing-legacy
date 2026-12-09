@@ -10,6 +10,7 @@
  */
 
 import CommonCSS from 'UI/Common.css?raw';
+import { getThemeCSS } from 'UI/Themes/Themes.js';
 import Mouse from 'Controls/MouseEventHandler.js';
 import Session from 'Engine/SessionStorage.js';
 import ClampToViewport from 'UI/ClampToViewport.js';
@@ -113,6 +114,15 @@ class GUIComponent {
 		compStyle.setAttribute('data-component', this.name);
 		compStyle.textContent = this._cssText || '';
 		this._shadow.appendChild(compStyle);
+
+		// Optional theme layer (ROConfig.theme), after the component CSS so it wins
+		const themeCSS = getThemeCSS(this._themeName || this.name);
+		if (themeCSS) {
+			const themeStyle = document.createElement('style');
+			themeStyle.setAttribute('data-theme', this.name);
+			themeStyle.textContent = themeCSS;
+			this._shadow.appendChild(themeStyle);
+		}
 
 		// Create inner container for component content
 		this._container = document.createElement('div');
@@ -349,6 +359,8 @@ class GUIComponent {
 	 */
 	clone(name, full) {
 		const cloned = new GUIComponent(name, this._cssText);
+		// Clones (e.g. WinMSG from WinPopup) keep the original's theme sheet
+		cloned._themeName = this._themeName || this.name;
 
 		// Copy render function so the clone produces the same HTML
 		if (this.render) cloned.render = this.render;

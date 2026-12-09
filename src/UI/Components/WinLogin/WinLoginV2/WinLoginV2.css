@@ -25,6 +25,10 @@
 	outline: none;
 	text-align: center;
 }
+/* Placeholders are for themes; the classic art already labels the fields */
+#WinLogin .win_login input::placeholder {
+	color: transparent;
+}
 #WinLogin .win_login input.user {
 	top: 39px;
 }

@@ -1,0 +1,97 @@
+/* Sugarplum: message boxes (errors, confirmations) */
+
+:host {
+	width: 300px;
+	height: 150px;
+}
+
+#win_popup {
+	width: 300px;
+	height: 150px;
+	font-family: var(--sp-font-body);
+	font-weight: 700;
+	color: var(--sp-ink);
+	background: var(--sp-card) !important;
+	border-radius: var(--sp-radius);
+	box-shadow: var(--sp-ring), var(--sp-shadow);
+}
+
+#win_popup .container {
+	top: 18px;
+	left: 16px;
+	width: 268px;
+	height: 76px;
+}
+#win_popup .text {
+	padding: 4px 4px 0 4px;
+	font-size: 14px;
+	line-height: 1.45;
+}
+
+#win_popup .buttonscontainer {
+	top: auto;
+	bottom: 0;
+	width: 300px;
+	height: 52px;
+}
+#win_popup .btns {
+	bottom: 14px;
+	right: 16px;
+	display: flex;
+	gap: 8px;
+}
+
+#win_popup .btn {
+	width: auto;
+	min-width: 76px;
+	height: 32px;
+	padding: 0 16px;
+	margin: 0;
+	border-radius: 999px;
+	font-family: var(--sp-font-display);
+	font-weight: 800;
+	font-size: 14px;
+	color: #fff;
+	cursor: pointer;
+	background: linear-gradient(180deg, #ffc2d8, var(--sp-primary)) !important;
+	box-shadow: inset 0 -4px 0 var(--sp-primary-deep);
+	text-shadow: 0 1px 0 rgba(150, 30, 80, 0.35);
+	transition:
+		transform 0.15s,
+		filter 0.15s;
+}
+#win_popup .btn:hover {
+	transform: translateY(-2px);
+	filter: brightness(1.05);
+}
+/* Negative answers in white */
+#win_popup .btn[data-background^='btn_cancel'],
+#win_popup .btn[data-background^='btn_no'],
+#win_popup .btn[data-background^='btn_close'] {
+	color: var(--sp-muted);
+	text-shadow: none;
+	background: #fff !important;
+	box-shadow:
+		inset 0 -3px 0 var(--sp-line),
+		0 4px 10px -4px rgba(44, 82, 140, 0.35);
+}
+
+/* Labels (the stock buttons are images with the word baked in) */
+#win_popup .btn[data-background^='btn_ok']::after {
+	content: 'OK';
+}
+#win_popup .btn[data-background^='btn_yes']::after {
+	content: 'Yes';
+}
+#win_popup .btn[data-background^='btn_no']::after {
+	content: 'No';
+}
+#win_popup .btn[data-background^='btn_cancel']::after {
+	content: 'Cancel';
+}
+#win_popup .btn[data-background^='btn_close']::after {
+	content: 'Close';
+}
+#win_popup .btn[data-background^='btn_exit']::after {
+	content: 'Exit';
+}

@@ -1,0 +1,123 @@
+/* Sugarplum: server select */
+
+:host {
+	width: 300px;
+	height: 236px;
+}
+
+#serverlist {
+	width: 300px;
+	height: 236px;
+	font-family: var(--sp-font-body);
+	color: var(--sp-ink);
+	background: var(--sp-card);
+	border-radius: var(--sp-radius);
+	box-shadow: var(--sp-ring), var(--sp-shadow);
+	overflow: hidden;
+}
+
+#serverlist .head,
+#serverlist .bottom {
+	background-image: none !important;
+}
+#serverlist .head {
+	width: 300px;
+	height: 50px;
+}
+#serverlist .head::before {
+	content: 'Choose a server';
+	position: absolute;
+	left: 20px;
+	top: 14px;
+	font-family: var(--sp-font-display);
+	font-weight: 800;
+	font-size: 19px;
+	color: var(--sp-ink);
+}
+
+#serverlist .content {
+	top: 50px;
+	left: 14px;
+	width: 272px;
+	height: 128px;
+	padding: 6px;
+	box-sizing: border-box;
+	background: var(--sp-sunken);
+	border: 2px solid var(--sp-line);
+	border-radius: var(--sp-radius-sm);
+}
+#serverlist .list {
+	width: 100%;
+	height: 100%;
+	background: transparent;
+	overflow-y: auto;
+}
+#serverlist .menu_node {
+	width: auto;
+	height: auto;
+	padding: 7px 12px;
+	margin-bottom: 4px;
+	border-radius: 10px;
+	font-weight: 800;
+	color: var(--sp-ink);
+	cursor: pointer;
+}
+#serverlist .menu_node:hover {
+	background: rgba(255, 143, 184, 0.14);
+	color: var(--sp-primary-deep);
+}
+/* WinList.js marks the selected row with an inline #cde0ff background */
+#serverlist .menu_node[style*='205, 224, 255'] {
+	background: linear-gradient(180deg, #ffc2d8, var(--sp-primary)) !important;
+	color: #fff;
+}
+
+#serverlist .bottom {
+	position: absolute;
+	top: auto;
+	bottom: 0;
+	width: 300px;
+	height: 56px;
+}
+
+#serverlist .btn {
+	bottom: 12px;
+	height: 34px;
+	width: 92px;
+	border-radius: 999px;
+	font-family: var(--sp-font-display);
+	font-weight: 800;
+	font-size: 15px;
+	color: #fff;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	cursor: pointer;
+	transition:
+		transform 0.15s,
+		filter 0.15s;
+}
+#serverlist .btn:hover {
+	transform: translateY(-2px);
+	filter: brightness(1.05);
+}
+#serverlist .ok {
+	right: 112px;
+	background: linear-gradient(180deg, #ffc2d8, var(--sp-primary)) !important;
+	box-shadow: inset 0 -4px 0 var(--sp-primary-deep);
+	text-shadow: 0 1px 0 rgba(150, 30, 80, 0.35);
+}
+#serverlist .ok::after {
+	content: 'OK';
+}
+#serverlist .cancel {
+	right: 14px;
+	color: var(--sp-muted);
+	background: #fff !important;
+	box-shadow:
+		inset 0 -3px 0 var(--sp-line),
+		0 4px 10px -4px rgba(44, 82, 140, 0.35);
+}
+#serverlist .cancel::after {
+	content: 'Cancel';
+}
