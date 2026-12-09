@@ -5,7 +5,8 @@
  *
  * A theme is a set of extra stylesheets keyed by GUIComponent name. GUIComponent appends the
  * matching sheet after the component's own CSS, so a theme only restyles the windows it lists and
- * every other window keeps the original look. Turn a theme on with `theme: 'sugarplum'` in
+ * every other window keeps the original look. Only the entry screens are themed: windows that
+ * also show up in game (message boxes, NPC dialogs...) keep the stock look so the game is unchanged. Turn a theme on with `theme: 'sugarplum'` in
  * ROConfig (applications/pwa/Config.js); leave it unset or 'classic' for the stock UI.
  *
  * This file is part of ROBrowser, (http://www.robrowser.com/).
@@ -17,7 +18,6 @@ import SugarplumBase from './Sugarplum/base.css?raw';
 import SugarplumIntro from './Sugarplum/Intro.css?raw';
 import SugarplumWinLogin from './Sugarplum/WinLogin.css?raw';
 import SugarplumWinList from './Sugarplum/WinList.css?raw';
-import SugarplumWinPopup from './Sugarplum/WinPopup.css?raw';
 import SugarplumCharSelect from './Sugarplum/CharSelect.css?raw';
 import SugarplumCharCreate from './Sugarplum/CharCreate.css?raw';
 
@@ -35,7 +35,6 @@ const THEMES = {
 			WinLoginV2: SugarplumWinLogin,
 			WinLoginV3: SugarplumWinLogin,
 			WinList: SugarplumWinList,
-			WinPopup: SugarplumWinPopup,
 			CharSelectV4: SugarplumCharSelect,
 			CharCreatev4: SugarplumCharCreate
 		}
