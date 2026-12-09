@@ -1103,7 +1103,8 @@ function onRequestStopWalk() {
 function walkIntervalProcess() {
 	// setTimeout isn't accurate, so reduce the value
 	// to avoid possible errors.
-	if (_walkLastTick + 200 > Renderer.tick) {
+	// ROConfig.walkDelay in ms (WARP CustomWalkDelay), default 200
+	if (_walkLastTick + (parseInt(Configs.get('walkDelay', 200), 10) || 200) > Renderer.tick) {
 		return;
 	}
 

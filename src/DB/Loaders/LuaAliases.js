@@ -1,4 +1,38 @@
+import Configs from 'Core/Configs.js';
+
+/**
+ * ROConfig.systemFiles: custom names for System tables, like WARP's Custom*Lub patches.
+ * Keys are the stock names without extension, values the file to load instead, e.g.
+ *   systemFiles: { 'System/itemInfo': 'System/iteminfo_EN.lua', 'System/Towninfo': 'System/Towninfo_EN.lub' }
+ * Matching ignores case and / vs \\.
+ *
+ * @param {string} basePath stock path, with or without .lub/.lua
+ * @return {string|null} the configured replacement, or null
+ */
+export function getSystemOverride(basePath) {
+	const map = Configs.get('systemFiles', null);
+	if (!map || typeof map !== 'object') return null;
+	const norm = p => String(p).replace(/\\/g, '/').replace(/\.(lub|lua)$/i, '').toLowerCase();
+	const wanted = norm(basePath);
+	for (const key of Object.keys(map)) {
+		if (norm(key) === wanted && map[key]) {
+			return String(map[key]).replace(/\\/g, '/');
+		}
+	}
+	return null;
+}
+
+/**
+ * A fixed System path, or its ROConfig.systemFiles replacement.
+ * @param {string} path
+ * @return {string}
+ */
+export function resolveSystemFile(path) {
+	return getSystemOverride(path) || path;
+}
+
 export function getSystemAliases(basePath) {
+	const override = getSystemOverride(basePath);
 	basePath = basePath.replace(/\.(lub|lua)$/i, ''); // Prevents extension been passed
 
 	const suffixes = ['', '_true', '_sak', '_Sakray']; // Priority order
@@ -9,6 +43,11 @@ export function getSystemAliases(basePath) {
 		for (let e = 0; e < extensions.length; e++) {
 			fileList.push(basePath + suffixes[s] + extensions[e]);
 		}
+	}
+	if (override) {
+		// Configured name first; with no extension, try both
+		const extra = /\.(lub|lua)$/i.test(override) ? [override] : [override + '.lub', override + '.lua'];
+		fileList.unshift(...extra);
 	}
 	return fileList;
 }

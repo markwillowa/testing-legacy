@@ -64,11 +64,42 @@ window.ROConfigBase = {
 	FirstPersonCamera: false,
 	grfList: null,
 	hashFiles: [],
-	loadLua: false,
+	// Lua/lub tables from the GRF (needed for the English tables in systemFiles below)
+	loadLua: true,
 	onReady: null,
 	plugins: {},
 	registrationweb: '',
 	saveFiles: true,
 	ThirdPersonCamera: false,
-	transitionDuration: 500
+	transitionDuration: 500,
+
+	// ── Same behaviour as the Windows client's WARP patches (2020-05-20bRagexe) ──
+	// Party counter size. Must match rAthena MAX_PARTY (src/common/mmo.hpp, currently 12);
+	// set 24 after recompiling rAthena with MAX_PARTY 24 (WARP CustomPartyLimit).
+	maxPartyMembers: 12,
+	// "current / needed" on the EXP bars (WARP ShowExpNumbers, $expTxtColor)
+	showExpNumbers: true,
+	expTextColor: '#777777',
+	// Esc closes NPC pictures (WARP CloseCutinOnEsc)
+	closeCutinOnEsc: true,
+	// No Adventurer's Agency button in the party window (WARP NoAdvAgencyInParty / HideNewButtons)
+	hideAdventureAgency: true,
+	// Guild name shown as [Guild] (WARP GuildBrackets)
+	guildBrackets: true,
+	// Monster HP bar [width, height] in pixels (WARP ResizeBossBar, $bossBarSize)
+	bossBarSize: [80, 8],
+	// Click-and-hold walk repeat and /follow repeat, in ms (WARP CustomWalkDelay, DecrAFDelay)
+	walkDelay: 300,
+	followDelay: 200,
+	// English System tables (WARP Custom*Lub patches). Missing files fall back to the stock names.
+	systemFiles: {
+		'System/itemInfo': 'System/iteminfo_EN.lua',
+		'System/achievement_list': 'System/achievement_list_EN.lub',
+		'System/PetEvolutionCln': 'System/PetEvolutionCln_true_E.lub',
+		'System/CheckAttendance': 'System/CheckAttendance_EN.lub',
+		'System/Towninfo': 'System/Towninfo_EN.lub',
+		'System/mapInfo': 'System/mapInfo_true_EN.lub',
+		'System/OngoingQuestInfoList': 'System/OngoingQuestInfoList_True_EN',
+		'System/PrivateAirplane': 'System/PrivateAirplane_T_EN.lub'
+	}
 };

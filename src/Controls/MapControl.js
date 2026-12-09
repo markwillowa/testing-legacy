@@ -8,6 +8,7 @@
  * @author Vincent Thibault
  */
 
+import Configs from 'Core/Configs.js';
 import DB from 'DB/DBManager.js';
 import UIManager from 'UI/UIManager.js';
 import Cursor from 'UI/CursorManager.js';
@@ -381,7 +382,8 @@ function onAutoFollow() {
 			}
 		}
 
-		Events.setTimeout(onAutoFollow, 500);
+		// ROConfig.followDelay in ms (WARP DecrAFDelay), default 500
+		Events.setTimeout(onAutoFollow, parseInt(Configs.get('followDelay', 500), 10) || 500);
 	}
 }
 

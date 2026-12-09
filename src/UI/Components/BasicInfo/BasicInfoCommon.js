@@ -39,6 +39,29 @@ import Quest from 'UI/Components/Quest/Quest.js';
 import Achievement from 'UI/Components/Achievement/Achievement.js';
 import Reputation from 'UI/Components/Reputation/Reputation.js';
 
+/**
+ * ROConfig.showExpNumbers: write "current / needed" on the EXP bar (WARP ShowExpNumbers),
+ * in ROConfig.expTextColor (default #777777).
+ */
+function showExpNumbers(expEl, current, needed) {
+	let label = expEl.querySelector('.exp_numbers');
+	if (!Configs.get('showExpNumbers', false)) {
+		if (label) label.remove();
+		return;
+	}
+	if (!label) {
+		label = document.createElement('span');
+		label.className = 'exp_numbers';
+		label.style.cssText =
+			'position:absolute;left:0;right:0;top:50%;transform:translateY(-50%);text-align:center;' +
+			'font-size:9px;line-height:1;pointer-events:none;white-space:nowrap;';
+		if (getComputedStyle(expEl).position === 'static') expEl.style.position = 'relative';
+		expEl.appendChild(label);
+	}
+	label.style.color = Configs.get('expTextColor', '#777777');
+	label.textContent = `${Number(current).toLocaleString()} / ${Number(needed).toLocaleString()}`;
+}
+
 export function createBasicInfo(config) {
 	const {
 		name,
@@ -491,6 +514,7 @@ export function createBasicInfo(config) {
 						bar.style.width = `${Math.min(100, Math.floor((val1 * 100) / val2))}%`;
 					}
 					expEl.title = `${((val1 / val2) * 100).toFixed(1)}%`;
+					showExpNumbers(expEl, val1, val2);
 				}
 				root.querySelectorAll(`.${type}_value`).forEach(el => {
 					el.textContent = `${Math.min(100, (Math.floor((val1 * 1000) / val2) * 0.1).toFixed(1))}%`;

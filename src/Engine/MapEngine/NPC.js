@@ -11,6 +11,7 @@
 /**
  * Load dependencies
  */
+import Configs from 'Core/Configs.js';
 import DB from 'DB/DBManager.js';
 import Sound from 'Audio/SoundManager.js';
 import BGM from 'Audio/BGM.js';
@@ -223,7 +224,30 @@ function onDealSelection(pkt) {
  * Receive NPC image to display
  * @param {object} pkt - PACKET.ZC.SHOW_IMAGE
  */
+/**
+ * ROConfig.closeCutinOnEsc (WARP CloseCutinOnEsc): Esc removes the NPC picture.
+ * Listening in the capture phase so it runs whatever window has focus.
+ */
+let _cutinEscBound = false;
+function bindCutinEscape() {
+	if (_cutinEscBound) return;
+	_cutinEscBound = true;
+	window.addEventListener(
+		'keydown',
+		event => {
+			if (event.key !== 'Escape' || !Configs.get('closeCutinOnEsc', false)) return;
+			const cutin = document.getElementById('cutin');
+			if (cutin && cutin.parentNode) {
+				cutin.parentNode.removeChild(cutin);
+			}
+		},
+		true
+	);
+}
+
 function onCutin(pkt) {
+	bindCutinEscape();
+
 	// Only one instance of cutin
 	const cutin = document.getElementById('cutin');
 	if (cutin) {

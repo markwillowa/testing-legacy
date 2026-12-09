@@ -1,3 +1,5 @@
+import { resolveSystemFile } from 'DB/Loaders/LuaAliases.js';
+
 export function createDBLoadPlan(DB, context) {
 	const {
 		mergeAchievements,
@@ -342,7 +344,7 @@ export function createDBLoadPlan(DB, context) {
 
 			// CheckAttendance
 			if (Configs.get('enableCheckAttendance') && PACKETVER.value >= 20180307) {
-				loadAttendanceFile('System/CheckAttendance.lub', null, onLoad());
+				loadAttendanceFile(resolveSystemFile('System/CheckAttendance.lub'), null, onLoad());
 			}
 
 			// Quest
@@ -356,7 +358,7 @@ export function createDBLoadPlan(DB, context) {
 
 			// Achievements
 			if (Configs.get('enableAchievements') && PACKETVER.value >= 20150513) {
-				loadLuaValue('System/achievement_list.lub', 'achievement_tbl', mergeAchievements, onLoad());
+				loadLuaValue(resolveSystemFile('System/achievement_list.lub'), 'achievement_tbl', mergeAchievements, onLoad());
 			}
 
 			// Cash Shop Banner - implemented early 2018
@@ -418,7 +420,7 @@ export function createDBLoadPlan(DB, context) {
 
 		// Town Info
 		const onTownInfoEnd = onLoad();
-		loadTownInfoFile('System/Towninfo.lub', null, () => {
+		loadTownInfoFile(resolveSystemFile('System/Towninfo.lub'), null, () => {
 			// this is not official, its a translation file
 			loadTownInfoFile('SystemEN/Towninfo.lub', null, onTownInfoEnd);
 		});

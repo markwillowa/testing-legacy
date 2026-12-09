@@ -21,6 +21,7 @@
  * @author Vincent Thibault
  */
 
+import Configs from 'Core/Configs.js';
 import DB from 'DB/DBManager.js';
 import Camera from 'Renderer/Camera.js';
 import MiniMap from 'UI/Components/MiniMap/MiniMap.js';
@@ -44,6 +45,15 @@ import Rodex from 'UI/Components/Rodex/Rodex.js';
 import ChatBox from 'UI/Components/ChatBox/ChatBox.js';
 import WhisperBox from 'UI/Components/WhisperBox/WhisperBox.js';
 import SkillTargetSelection from 'UI/Components/SkillTargetSelection/SkillTargetSelection.js';
+
+/**
+ * Party size shown in the counter. Must match rAthena's MAX_PARTY (src/common/mmo.hpp).
+ * ROConfig.maxPartyMembers, default 12.
+ */
+function maxPartyMembers() {
+	const n = parseInt(Configs.get('maxPartyMembers', 12), 10);
+	return n > 0 ? n : 12;
+}
 
 export function createPartyFriends(config) {
 	const { name: componentName, htmlText, cssText, renewalParty = false } = config;
@@ -292,6 +302,13 @@ export function createPartyFriends(config) {
 	 * Once append to the DOM, start to position the UI
 	 */
 	Component.onAppend = function onAppend() {
+		// ROConfig.hideAdventureAgency (WARP NoAdvAgencyInParty): no Adventurer's Agency button
+		const root0 = _root();
+		if (root0 && Configs.get('hideAdventureAgency', false)) {
+			root0.querySelectorAll('.agency').forEach(el => {
+				el.style.display = 'none';
+			});
+		}
 		const root = _root();
 
 		// Initialize the tab
@@ -373,7 +390,7 @@ export function createPartyFriends(config) {
 
 		if (renewalParty) {
 			const innerCount = root.querySelector('.count-box .inner-count');
-			if (innerCount) innerCount.textContent = '0/12';
+			if (innerCount) innerCount.textContent = `0/${maxPartyMembers()}`;
 		}
 
 		// Reset buttons
@@ -605,7 +622,7 @@ export function createPartyFriends(config) {
 			}
 
 			const innerCount = root.querySelector('.count-box .inner-count');
-			if (innerCount) innerCount.textContent = `${_party.length}/12`;
+			if (innerCount) innerCount.textContent = `${_party.length}/${maxPartyMembers()}`;
 		};
 
 		/**
@@ -649,7 +666,7 @@ export function createPartyFriends(config) {
 			}
 
 			const innerCount = root.querySelector('.count-box .inner-count');
-			if (innerCount) innerCount.textContent = `${_party.length}/12`;
+			if (innerCount) innerCount.textContent = `${_party.length}/${maxPartyMembers()}`;
 
 			// Garbage Collection: Remove windows for members who left the party
 			let removedCount = 0;
@@ -727,7 +744,7 @@ export function createPartyFriends(config) {
 			}
 
 			const innerCount = root.querySelector('.count-box .inner-count');
-			if (innerCount) innerCount.textContent = `${_party.length}/12`;
+			if (innerCount) innerCount.textContent = `${_party.length}/${maxPartyMembers()}`;
 
 			// Handle detached state
 			if (_detachedMembers[player.AID]) {
@@ -879,7 +896,7 @@ export function createPartyFriends(config) {
 					if (nodes[i]) nodes[i].remove();
 
 					const innerCount = root.querySelector('.count-box .inner-count');
-					if (innerCount) innerCount.textContent = `${_party.length}/12`;
+					if (innerCount) innerCount.textContent = `${_party.length}/${maxPartyMembers()}`;
 
 					if (_detachedMembers[AID]) {
 						_detachedMembers[AID].remove();

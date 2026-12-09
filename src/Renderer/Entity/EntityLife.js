@@ -10,6 +10,7 @@
 
 import glMatrix from 'Utils/gl-matrix.js';
 import DB from 'DB/DBManager.js';
+import Configs from 'Core/Configs.js';
 import EntityOverlay from 'Renderer/Entity/EntityOverlay.js';
 
 /**
@@ -74,9 +75,18 @@ class Life {
 	 * Update life
 	 */
 	update() {
-		const width = 60;
+		let width = 60;
 		let height = 5;
+		let hpHeight = 3;
 		const Entity = this.entity.constructor;
+
+		// ROConfig.bossBarSize [width, height] (WARP ResizeBossBar): bigger HP bar on monsters
+		const mobBar = Configs.get('bossBarSize', null);
+		if (Array.isArray(mobBar) && this.entity.objecttype === Entity.TYPE_MOB) {
+			width = Math.max(20, parseInt(mobBar[0], 10) || 60);
+			height = Math.max(3, parseInt(mobBar[1], 10) || 5);
+			hpHeight = height - 2;
+		}
 
 		// Don't display it, if negatives values.
 		if (this.hp < 0 || this.hp_max < 0) {
@@ -137,7 +147,7 @@ class Life {
 			ctx.fillStyle = hp_per < 0.25 ? '#FF0000' : '#10ef21';
 		}
 
-		ctx.fillRect(1, 1, Math.round((width - 2) * hp_per), 3);
+		ctx.fillRect(1, 1, Math.round((width - 2) * hp_per), hpHeight);
 
 		// Display SP
 		if (sp) {

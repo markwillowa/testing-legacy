@@ -11,6 +11,7 @@
 
 import glMatrix from 'Utils/gl-matrix.js';
 import MapPreferences from 'Preferences/Map.js';
+import Configs from 'Core/Configs.js';
 import EntityOverlay from 'Renderer/Entity/EntityOverlay.js';
 
 /**
@@ -228,7 +229,8 @@ class Display {
 				style === this.STYLE.MOB ||
 				style === this.STYLE.NPC)
 		) {
-			lines[1] = this.guild_name;
+			// ROConfig.guildBrackets (WARP GuildBrackets): show the guild as [Guild]
+			lines[1] = Configs.get('guildBrackets', false) ? '[' + this.guild_name + ']' : this.guild_name;
 
 			// Add guild rank
 			if (this.guild_rank.length && MapPreferences.showname) {
