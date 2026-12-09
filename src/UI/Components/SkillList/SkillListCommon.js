@@ -27,6 +27,7 @@ import SkillTreeView from 'DB/Skills/SkillTreeView.js';
 import { attachTouchDrag } from 'UI/TouchDrag.js';
 import {
 	createSkillUpgradeOrder,
+	diagnoseSkillUpgrade,
 	resolveSkillRequirements,
 	stageSkillPlan
 } from 'UI/Components/SkillList/SkillRequirements.js';
@@ -41,6 +42,22 @@ function _escapeHTML(text) {
 function _isNumeric(val) {
 	return !isNaN(parseFloat(val)) && isFinite(val);
 }
+
+// Why a skill level could not be raised, shown to the player through onUpgradeBlocked
+export const SKILL_UPGRADE_BLOCKED_TEXT = {
+	unavailable: 'This skill is not available for your job.',
+	unknown: 'This skill is not available for your job.',
+	quest: 'This skill is learned through a quest, not with skill points.',
+	max: 'This skill is already at its maximum level.',
+	no_points: 'You have no skill points left.',
+	prerequisite: 'You do not have the skills this skill requires.',
+	points: 'Not enough skill points for this skill and the skills it requires.',
+	invalid: 'Your skill selection no longer matches your skills and has been reset.',
+	timeout: 'The server did not confirm the skill upgrade. Please try again.'
+};
+
+// How long to wait for the server to answer an upgrade before unlocking the buttons again
+const UPGRADE_TIMEOUT_MS = 5000;
 
 export function createSkillList({
 	name,
@@ -84,6 +101,9 @@ export function createSkillList({
 	let rememberChoice = new Map();
 	const hasSkills = [];
 	let _justDragged = false;
+	// Upgrade packets sent and not yet answered: SKID -> number of levels asked for
+	const _pendingUpgrades = new Map();
+	let _pendingTimer = null;
 
 	Component.init = function init() {
 		const root = this.getRoot();
@@ -127,7 +147,7 @@ export function createSkillList({
 			levelupBtn.remove();
 			_btnIncSkill.addEventListener('click', function () {
 				const index = this.parentNode.parentNode.getAttribute('data-index');
-				Component.onIncreaseSkill(parseInt(index, 10));
+				onLevelUpClick(parseInt(index, 10));
 			});
 		}
 
@@ -371,6 +391,7 @@ export function createSkillList({
 		}
 
 		root.querySelectorAll('.upgradable').forEach(el => el.classList.remove('upgradable'));
+		clearPendingUpgrades();
 
 		// The skill tree follows the real job, never a transformation/disguise
 		const entity = Session.Entity;
@@ -521,6 +542,20 @@ export function createSkillList({
 			availablePoints: _points
 		});
 		if (!result) {
+			const reason = !skillDependencyTree[skillId]
+				? 'unavailable'
+				: diagnoseSkillUpgrade({
+						plan: rememberChoice,
+						skillId,
+						ownedSkills: hasSkills,
+						skillInfo: SkillInfo,
+						skillTreeView: SkillTreeView,
+						jobId: skillJobId,
+						availablePoints: _points
+					});
+			if (reason) {
+				Component.onUpgradeBlocked(SKILL_UPGRADE_BLOCKED_TEXT[reason], reason);
+			}
 			return;
 		}
 
@@ -806,7 +841,7 @@ export function createSkillList({
 		const levelup = _btnIncSkill.cloneNode(true);
 		levelup.addEventListener('click', function () {
 			const index = this.parentNode.parentNode.getAttribute('data-index');
-			Component.onIncreaseSkill(parseInt(index, 10));
+			onLevelUpClick(parseInt(index, 10));
 		});
 		const className = !skill.level ? 'disabled' : skill.type ? 'active' : 'passive';
 		const tr = document.createElement('tr');
@@ -901,6 +936,8 @@ export function createSkillList({
 			}
 		}
 
+		settleUpgrade(skill.SKID);
+
 		target.level = skill.level;
 		target.spcost = skill.spcost;
 		target.attackRange = skill.attackRange;
@@ -932,6 +969,7 @@ export function createSkillList({
 			if (levelupEl) {
 				levelupEl.style.display = skill.upgradable && _points ? '' : 'none';
 			}
+			setPendingStyle(element, _pendingUpgrades.has(skill.SKID));
 		});
 
 		this.onUpdateSkill(skill.SKID, skill.level);
@@ -986,6 +1024,101 @@ export function createSkillList({
 			document.body.appendChild(_btnLevelUp);
 		}
 	};
+
+	/**
+	 * Level-up button of the list view: the server already says which skills
+	 * are upgradable, so check what the client knows, then ask once.
+	 */
+	function onLevelUpClick(skillId) {
+		if (_pendingUpgrades.has(skillId)) {
+			return;
+		}
+
+		const skill = getSkillById(skillId);
+		const info = SkillInfo[skillId];
+		let reason = null;
+		if (!skill || !info) {
+			reason = 'unavailable';
+		} else if (info.MaxLv && skill.level >= info.MaxLv) {
+			reason = 'max';
+		} else if (_points - countPendingUpgrades() <= 0) {
+			reason = 'no_points';
+		} else if (!skill.upgradable) {
+			reason = 'prerequisite';
+		}
+
+		if (reason) {
+			Component.onUpgradeBlocked(SKILL_UPGRADE_BLOCKED_TEXT[reason], reason);
+			return;
+		}
+
+		requestIncrease(skillId);
+	}
+
+	function countPendingUpgrades() {
+		let total = 0;
+		_pendingUpgrades.forEach(count => {
+			total += count;
+		});
+		return total;
+	}
+
+	function setPendingStyle(element, pending) {
+		element.classList.toggle('pending', pending);
+		element.querySelectorAll('.levelup').forEach(btn => {
+			btn.style.pointerEvents = pending ? 'none' : '';
+			btn.style.opacity = pending ? '0.5' : '';
+		});
+	}
+
+	function markPending(skillId, pending) {
+		Component.getRoot()
+			.querySelectorAll(`.skill.id${skillId}`)
+			.forEach(element => setPendingStyle(element, pending));
+	}
+
+	function restartPendingTimer() {
+		clearTimeout(_pendingTimer);
+		_pendingTimer = null;
+		if (!_pendingUpgrades.size) {
+			return;
+		}
+		_pendingTimer = setTimeout(() => {
+			_pendingTimer = null;
+			if (_pendingUpgrades.size) {
+				clearPendingUpgrades();
+				Component.onUpgradeBlocked(SKILL_UPGRADE_BLOCKED_TEXT.timeout, 'timeout');
+			}
+		}, UPGRADE_TIMEOUT_MS);
+	}
+
+	function requestIncrease(skillId) {
+		_pendingUpgrades.set(skillId, (_pendingUpgrades.get(skillId) ?? 0) + 1);
+		markPending(skillId, true);
+		restartPendingTimer();
+		Component.onIncreaseSkill(skillId);
+	}
+
+	function settleUpgrade(skillId) {
+		const count = _pendingUpgrades.get(skillId);
+		if (!count) {
+			return;
+		}
+		if (count > 1) {
+			_pendingUpgrades.set(skillId, count - 1);
+		} else {
+			_pendingUpgrades.delete(skillId);
+			markPending(skillId, false);
+		}
+		restartPendingTimer();
+	}
+
+	function clearPendingUpgrades() {
+		const ids = Array.from(_pendingUpgrades.keys());
+		_pendingUpgrades.clear();
+		ids.forEach(skillId => markPending(skillId, false));
+		restartPendingTimer();
+	}
 
 	function getSkillById(id) {
 		const count = _list.length;
@@ -1133,6 +1266,14 @@ export function createSkillList({
 	}
 
 	function onApplyChoice(comp) {
+		// One batch at a time: a second Apply while the first is unanswered would spend points twice
+		if (_pendingUpgrades.size) {
+			return;
+		}
+		if (!rememberChoice.size) {
+			return;
+		}
+
 		const order = createSkillUpgradeOrder({
 			plan: rememberChoice,
 			ownedSkills: hasSkills,
@@ -1142,11 +1283,12 @@ export function createSkillList({
 			availablePoints: _points
 		});
 		if (!order) {
+			Component.onUpgradeBlocked(SKILL_UPGRADE_BLOCKED_TEXT.invalid, 'invalid');
 			onResetChoice(comp);
 			return;
 		}
 
-		order.forEach(skillId => Component.onIncreaseSkill(skillId));
+		order.forEach(skillId => requestIncrease(skillId));
 		onResetChoice(comp);
 	}
 
@@ -1238,6 +1380,9 @@ export function createSkillList({
 	Component.onUseSkill = function onUseItem() {};
 	Component.onIncreaseSkill = function onIncreaseSkill() {};
 	Component.onUpdateSkill = function onUpdateSkill() {};
+	// (text, reason) when the player asks for a level that cannot be learned; MapEngine shows it in the chat
+	Component.onUpgradeBlocked = function onUpgradeBlocked() {};
+	Component.isUpgradePending = skillId => _pendingUpgrades.has(skillId);
 	Component.getSkillById = getSkillById;
 
 	return UIManager.addComponent(Component);

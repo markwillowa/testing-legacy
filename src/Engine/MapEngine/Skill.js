@@ -954,6 +954,9 @@ function onSense(pkt) {
 function hookSkillWindow() {
 	SkillWindow.onIncreaseSkill = onIncreaseSkill;
 	SkillWindow.onUseSkill = onUseSkill;
+	SkillWindow.onUpgradeBlocked = text => {
+		ChatBox.addText(text, ChatBox.TYPE.ERROR, ChatBox.FILTER.SKILL_FAIL);
+	};
 }
 
 /**

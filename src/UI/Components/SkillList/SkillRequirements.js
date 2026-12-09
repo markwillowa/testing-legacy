@@ -228,3 +228,37 @@ export function createSkillUpgradeOrder(options) {
 
 	return order;
 }
+
+/**
+ * Why one more level of skillId cannot be staged, or null when it can.
+ * Reasons: 'unknown' (no skill data), 'quest' (learned through a quest, not
+ * with points), 'max' (already at its maximum level), 'no_points' (no skill
+ * points left), 'prerequisite' (a prerequisite can never be met from here),
+ * 'points' (the prerequisite chain costs more points than are left).
+ */
+export function diagnoseSkillUpgrade({ plan, skillId, ownedSkills, skillInfo, skillTreeView, jobId, availablePoints }) {
+	const info = skillInfo[skillId];
+	if (!info) {
+		return 'unknown';
+	}
+
+	const ownedLevel = getOwnedLevel(ownedSkills, skillId);
+	if (info.Type === 'Quest' && ownedLevel <= 0) {
+		return 'quest';
+	}
+
+	if (getPlannedLevel(plan, ownedSkills, skillId) >= info.MaxLv) {
+		return 'max';
+	}
+
+	if (availablePoints - calculatePlanCost(plan, ownedSkills) <= 0) {
+		return 'no_points';
+	}
+
+	const options = { plan, skillId, ownedSkills, skillInfo, skillTreeView, jobId };
+	if (stageSkillPlan({ ...options, availablePoints })) {
+		return null;
+	}
+
+	return stageSkillPlan({ ...options, availablePoints: Infinity }) ? 'points' : 'prerequisite';
+}
