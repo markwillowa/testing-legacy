@@ -205553,6 +205553,7 @@ function createPartyFriends(config) {
 			if (countBox) countBox.style.backgroundImage = `url(${url})`;
 		});
 		if (!_preferences.show) this._host.style.display = "none";
+		if (_friends.length) Component.setFriends(_friends.slice());
 		if (renewalParty) for (let i = 0; i < _party.length; i++) restoreDetachedMember(_party[i]);
 	};
 	/**
@@ -205650,13 +205651,12 @@ function createPartyFriends(config) {
 	Component.setFriends = function setFriends(friends) {
 		const root = _root();
 		const count = friends.length;
-		const friendContainer = root.querySelector(".content .friend");
 		_friends.length = friends.length;
+		for (let i = 0; i < count; i++) _friends[i] = friends[i];
+		if (!root) return;
+		const friendContainer = root.querySelector(".content .friend");
 		if (friendContainer) friendContainer.innerHTML = "";
-		for (let i = 0; i < count; i++) {
-			_friends[i] = friends[i];
-			if (friendContainer) friendContainer.insertAdjacentHTML("beforeend", `<div class="node${friends[i].State === 0 ? " online" : ""}"><span class="name">${_escapeHTML(friends[i].Name)}</span></div>`);
-		}
+		for (let i = 0; i < count; i++) if (friendContainer) friendContainer.insertAdjacentHTML("beforeend", `<div class="node${friends[i].State === 0 ? " online" : ""}"><span class="name">${_escapeHTML(friends[i].Name)}</span></div>`);
 		const friendCount = root.querySelector(".friendcount");
 		if (friendCount) friendCount.textContent = String(count);
 		_index = -1;
@@ -205668,7 +205668,9 @@ function createPartyFriends(config) {
 	* @param {boolean} state
 	*/
 	Component.updateFriendState = function updateFriendState(index, state) {
-		const node = _root().querySelectorAll(".content .friend .node")[index];
+		const root = _root();
+		const node = root ? root.querySelectorAll(".content .friend .node")[index] : null;
+		if (!_friends[index]) return;
 		_friends[index].State = state;
 		if (state) {
 			if (node) node.style.backgroundImage = "";
@@ -205688,8 +205690,15 @@ function createPartyFriends(config) {
 	*/
 	Component.updateFriend = function updateFriend(idx, friend) {
 		const root = _root();
-		if (!_friends[idx]) {
-			_friends[idx] = {};
+		if (!_friends[idx]) _friends[idx] = {};
+		if (!root) {
+			_friends[idx].Name = friend.Name;
+			_friends[idx].GID = friend.GID;
+			_friends[idx].AID = friend.AID;
+			_friends[idx].State = friend.State || 0;
+			return;
+		}
+		if (!root.querySelectorAll(".content .friend .node")[idx]) {
 			const friendContainer = root.querySelector(".content .friend");
 			if (friendContainer) friendContainer.insertAdjacentHTML("beforeend", "<div class=\"node\"><span class=\"name\"></span></div>");
 			const friendCount = root.querySelector(".friendcount");
@@ -205716,10 +205725,12 @@ function createPartyFriends(config) {
 	Component.removeFriend = function removeFriend(index) {
 		const root = _root();
 		_friends.splice(index, 1);
-		const nodes = root.querySelectorAll(".content .friend .node");
-		if (nodes[index]) nodes[index].remove();
-		const friendCount = root.querySelector(".friendcount");
-		if (friendCount) friendCount.textContent = String(_friends.length);
+		if (root) {
+			const nodes = root.querySelectorAll(".content .friend .node");
+			if (nodes[index]) nodes[index].remove();
+			const friendCount = root.querySelector(".friendcount");
+			if (friendCount) friendCount.textContent = String(_friends.length);
+		}
 		if (_index === index) _index = -1;
 	};
 	if (renewalParty) {
