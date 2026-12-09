@@ -19,8 +19,9 @@ window.ROConfigBase = {
 	type: 'FRAME',
 	application: 'ONLINE',
 	development: true,
-	// UI theme for the entry screens: 'sugarplum' (pastel candy) or 'classic' (stock look)
-	theme: 'sugarplum',
+	// UI theme for the entry screens: 'classic' draws every window from the GRF interface files.
+	// 'sugarplum' (pastel candy) repaints the intro, server list and character creation with CSS instead.
+	theme: 'classic',
 	// Game files (GRF) come from the testing-client server that serves this page (same origin).
 	remoteClient: window.location.origin + ROBasePath,
 	servers: [
