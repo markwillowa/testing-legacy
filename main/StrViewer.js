@@ -168253,7 +168253,12 @@ var init_FileManager = __esmMin((() => {
 			let list = [];
 			if (typeof grfList === "string") {
 				if (fs) content = fs.readFileSync(grfList);
-				else if ((files = FileSystem.search(grfList)).length) content = new FileReaderSync().readAsText(files[0]);
+				else if ((files = FileSystem.search(grfList)).length) try {
+					content = new FileReaderSync().readAsText(files[0]);
+				} catch (e) {
+					console.warn(`[FileManager] Could not read "${grfList}" (${e && e.name}); loading every GRF instead.`);
+					grfList = /\.grf$/i;
+				}
 				else grfList = /\.grf$/i;
 				if (content) {
 					regex = /(\d+)=([^\s]+)/g;
