@@ -84828,6 +84828,79 @@ var init_gl_matrix = __esmMin((() => {
 	};
 	gl_matrix_default = exports$3;
 }));
+// src/DB/Loaders/LuaAliases.js
+/**
+* ROConfig.systemFiles: custom names for System tables, like WARP's Custom*Lub patches.
+* Keys are the stock names without extension, values the file to load instead, e.g.
+*   systemFiles: { 'System/itemInfo': 'System/iteminfo_EN.lua', 'System/Towninfo': 'System/Towninfo_EN.lub' }
+* Matching ignores case and / vs \\.
+*
+* @param {string} basePath stock path, with or without .lub/.lua
+* @return {string|null} the configured replacement, or null
+*/
+function getSystemOverride(basePath) {
+	const map = Configs.get("systemFiles", null);
+	if (!map || typeof map !== "object") return null;
+	const norm = (p) => String(p).replace(/\\/g, "/").replace(/\.(lub|lua)$/i, "").toLowerCase();
+	const wanted = norm(basePath);
+	for (const key of Object.keys(map)) if (norm(key) === wanted && map[key]) return String(map[key]).replace(/\\/g, "/");
+	return null;
+}
+/**
+* A fixed System path, or its ROConfig.systemFiles replacement.
+* @param {string} path
+* @return {string}
+*/
+function resolveSystemFile(path) {
+	return getSystemOverride(path) || path;
+}
+function getSystemAliases(basePath) {
+	const override = getSystemOverride(basePath);
+	basePath = basePath.replace(/\.(lub|lua)$/i, "");
+	const suffixes = [
+		"",
+		"_true",
+		"_sak",
+		"_Sakray"
+	];
+	const extensions = [".lub", ".lua"];
+	const fileList = [];
+	for (let s = 0; s < suffixes.length; s++) for (let e = 0; e < extensions.length; e++) fileList.push(basePath + suffixes[s] + extensions[e]);
+	if (override) {
+		const extra = /\.(lub|lua)$/i.test(override) ? [override] : [override + ".lub", override + ".lua"];
+		fileList.unshift(...extra);
+	}
+	return fileList;
+}
+function tryLoadLuaAliases(rFunc, files, callBack, onEnd, loadAll = false) {
+	const totalFiles = files.length;
+	if (totalFiles === 0) {
+		if (typeof onEnd === "function") onEnd();
+		return;
+	}
+	let finishedCount = 0;
+	let failedCount = 0;
+	const trackedOnEnd = (isSuccess) => {
+		finishedCount++;
+		if (!isSuccess) failedCount++;
+		if (finishedCount === totalFiles || isSuccess && !loadAll) {
+			if (failedCount === totalFiles) console.error(`[tryLoadLuaAliases] ERROR: All ${totalFiles} tryes to find ${files[0]} failed. Verify your ${files[0]} filename.`);
+			if (typeof onEnd === "function") onEnd();
+		}
+	};
+	function tryNext(index) {
+		if (index >= totalFiles) return;
+		if (files[index].indexOf("System/") !== 0 && files[index].indexOf("SystemEN/") !== 0 && files[index].indexOf("System\\") !== 0 && files[index].indexOf("SystemEN\\") !== 0) files[index] = "System/" + files[index];
+		rFunc(files[index], callBack, (isSuccess) => {
+			trackedOnEnd(isSuccess);
+			if (isSuccess && loadAll || !isSuccess) tryNext(index + 1);
+		});
+	}
+	tryNext(0);
+}
+var init_LuaAliases = __esmMin((() => {
+	init_Configs();
+}));
 // src/Core/Events.js
 var _events$1, _tick$1, _uid, Events;
 var init_Events = __esmMin((() => {
@@ -205423,6 +205496,14 @@ var init_Mail$1 = __esmMin((() => {
 	Mail_default = UIManager.addComponent(Mail);
 }));
 // src/UI/Components/PartyFriends/PartyFriendsCommon.js
+/**
+* Party size shown in the counter. Must match rAthena's MAX_PARTY (src/common/mmo.hpp).
+* ROConfig.maxPartyMembers, default 12.
+*/
+function maxPartyMembers() {
+	const n = parseInt(Configs.get("maxPartyMembers", 12), 10);
+	return n > 0 ? n : 12;
+}
 function createPartyFriends(config) {
 	const { name: componentName, htmlText, cssText, renewalParty = false } = config;
 	/**
@@ -205606,6 +205687,10 @@ function createPartyFriends(config) {
 	* Once append to the DOM, start to position the UI
 	*/
 	Component.onAppend = function onAppend() {
+		const root0 = _root();
+		if (root0 && Configs.get("hideAdventureAgency", false)) root0.querySelectorAll(".agency").forEach((el) => {
+			el.style.display = "none";
+		});
 		const root = _root();
 		_preferences.friend = !_preferences.friend;
 		onChangeTab();
@@ -205654,7 +205739,7 @@ function createPartyFriends(config) {
 		if (friendContent) friendContent.innerHTML = "";
 		if (renewalParty) {
 			const innerCount = root.querySelector(".count-box .inner-count");
-			if (innerCount) innerCount.textContent = "0/12";
+			if (innerCount) innerCount.textContent = `0/${maxPartyMembers()}`;
 		}
 		_preferences.friend = !_preferences.friend;
 		onChangeTab();
@@ -205805,7 +205890,7 @@ function createPartyFriends(config) {
 			if (partyContent) partyContent.innerHTML = "";
 			for (let i = 0; i < _party.length; i++) this.renderPartyMember(_party[i]);
 			const innerCount = root.querySelector(".count-box .inner-count");
-			if (innerCount) innerCount.textContent = `${_party.length}/12`;
+			if (innerCount) innerCount.textContent = `${_party.length}/${maxPartyMembers()}`;
 		};
 		/**
 		* Add members to party
@@ -205837,7 +205922,7 @@ function createPartyFriends(config) {
 				}
 			}
 			const innerCount = root.querySelector(".count-box .inner-count");
-			if (innerCount) innerCount.textContent = `${_party.length}/12`;
+			if (innerCount) innerCount.textContent = `${_party.length}/${maxPartyMembers()}`;
 			let removedCount = 0;
 			for (const aid in _detachedMembers) {
 				let foundInPacket = false;
@@ -205882,7 +205967,7 @@ function createPartyFriends(config) {
 			}
 			if (!hasChanged) return;
 			const innerCount = root.querySelector(".count-box .inner-count");
-			if (innerCount) innerCount.textContent = `${_party.length}/12`;
+			if (innerCount) innerCount.textContent = `${_party.length}/${maxPartyMembers()}`;
 			if (_detachedMembers[player.AID]) _detachedMembers[player.AID].setMember(player.AID, player);
 			else restoreDetachedMember(player);
 			Component.renderPartyMember(player);
@@ -205966,7 +206051,7 @@ function createPartyFriends(config) {
 				const nodes = root.querySelectorAll(".content .party .node");
 				if (nodes[i]) nodes[i].remove();
 				const innerCount = root.querySelector(".count-box .inner-count");
-				if (innerCount) innerCount.textContent = `${_party.length}/12`;
+				if (innerCount) innerCount.textContent = `${_party.length}/${maxPartyMembers()}`;
 				if (_detachedMembers[AID]) _detachedMembers[AID].remove();
 				break;
 			}
@@ -206840,6 +206925,7 @@ function createPartyFriends(config) {
 	return UIManager.addComponent(Component);
 }
 var init_PartyFriendsCommon = __esmMin((() => {
+	init_Configs();
 	init_DBManager();
 	init_Camera();
 	init_MiniMap();
@@ -216174,6 +216260,26 @@ var init_Reputation = __esmMin((() => {
 	Reputation_default = UIManager.addComponent(Reputation);
 }));
 // src/UI/Components/BasicInfo/BasicInfoCommon.js
+/**
+* ROConfig.showExpNumbers: write "current / needed" on the EXP bar (WARP ShowExpNumbers),
+* in ROConfig.expTextColor (default #777777).
+*/
+function showExpNumbers(expEl, current, needed) {
+	let label = expEl.querySelector(".exp_numbers");
+	if (!Configs.get("showExpNumbers", false)) {
+		if (label) label.remove();
+		return;
+	}
+	if (!label) {
+		label = document.createElement("span");
+		label.className = "exp_numbers";
+		label.style.cssText = "position:absolute;left:0;right:0;top:50%;transform:translateY(-50%);text-align:center;font-size:9px;line-height:1;pointer-events:none;white-space:nowrap;";
+		if (getComputedStyle(expEl).position === "static") expEl.style.position = "relative";
+		expEl.appendChild(label);
+	}
+	label.style.color = Configs.get("expTextColor", "#777777");
+	label.textContent = `${Number(current).toLocaleString()} / ${Number(needed).toLocaleString()}`;
+}
 function createBasicInfo(config) {
 	const { name, htmlText, cssText, prefKey, reduceDefault = true, innerId, topbarItemSelector = ".topbar button", topbarDblClick = false, toggleButtonsEvent = "mousedown", buttonsSelector = ".buttons button", buttonsEvent = "mousedown", buttonKeyBy = "class", infoOpensWinStats = true, hasToolbarToggle = false, miniLayout = false, hideIds = [], barScale = 1.27, hasApBar = false } = config;
 	const Component = new GUIComponent(name, cssText);
@@ -216510,6 +216616,7 @@ function createBasicInfo(config) {
 					const bar = expEl.querySelector("div");
 					if (bar) bar.style.width = `${Math.min(100, Math.floor(val1 * 100 / val2))}%`;
 					expEl.title = `${(val1 / val2 * 100).toFixed(1)}%`;
+					showExpNumbers(expEl, val1, val2);
 				}
 				root.querySelectorAll(`.${type}_value`).forEach((el) => {
 					el.textContent = `${Math.min(100, (Math.floor(val1 * 1e3 / val2) * .1).toFixed(1))}%`;
@@ -288026,12 +288133,12 @@ function createDBLoadPlan(DB, context) {
 			loadSignBoardList(DB.LUA_PATH + "SignBoardList.lub", null, () => {
 				loadSignBoardData("SystemEN/Sign_Data.lub", null, onSignBoardEnd);
 			});
-			if (Configs.get("enableCheckAttendance") && PACKETVER.value >= 20180307) loadAttendanceFile("System/CheckAttendance.lub", null, onLoad());
+			if (Configs.get("enableCheckAttendance") && PACKETVER.value >= 20180307) loadAttendanceFile(resolveSystemFile("System/CheckAttendance.lub"), null, onLoad());
 			const onQuestEnd = onLoad();
 			tryLoadLuaAliases(loadQuestInfo, getSystemAliases("System/OngoingQuestInfoList.lub"), null, () => {
 				loadQuestInfo("SystemEN/OngoingQuests.lub", null, onQuestEnd);
 			});
-			if (Configs.get("enableAchievements") && PACKETVER.value >= 20150513) loadLuaValue("System/achievement_list.lub", "achievement_tbl", mergeAchievements, onLoad());
+			if (Configs.get("enableAchievements") && PACKETVER.value >= 20150513) loadLuaValue(resolveSystemFile("System/achievement_list.lub"), "achievement_tbl", mergeAchievements, onLoad());
 			if (Configs.get("enableCashShop") && PACKETVER.value >= 2018e4) loadCashShopBanner(DB.LUA_PATH + "datainfo/tb_cashshop_banner.lub", null, onLoad());
 		} else {
 			loadTable("data/num2itemdisplaynametable.txt", "#", 2, legacyItemRows.unidentifiedDisplayName, onLoad(), true);
@@ -288049,7 +288156,7 @@ function createDBLoadPlan(DB, context) {
 		PrivateAirship.reset();
 		if (PACKETVER.value >= 20180321) tryLoadLuaAliases(loadPrivateAirship, ["System/PrivateAirplane_True.lub", ...getSystemAliases("System/PrivateAirplane.lub")], null, onLoad());
 		const onTownInfoEnd = onLoad();
-		loadTownInfoFile("System/Towninfo.lub", null, () => {
+		loadTownInfoFile(resolveSystemFile("System/Towninfo.lub"), null, () => {
 			loadTownInfoFile("SystemEN/Towninfo.lub", null, onTownInfoEnd);
 		});
 		loadTable("data/metalprocessitemlist.txt", "#", 2, legacyItemRows.processitemlist, onLoad(), true);
@@ -288081,6 +288188,7 @@ function createDBLoadPlan(DB, context) {
 	return { loadLazy };
 }
 var init_DBLoadPlan = __esmMin((() => {
+	init_LuaAliases();
 	init_preload_helper();
 }));
 // src/DB/Bootstrap/DBBootstrap.js
@@ -323213,46 +323321,6 @@ function arrayBufferToBase64(buffer) {
 var init_ClientFont = __esmMin((() => {
 	init_Client();
 }));
-// src/DB/Loaders/LuaAliases.js
-function getSystemAliases(basePath) {
-	basePath = basePath.replace(/\.(lub|lua)$/i, "");
-	const suffixes = [
-		"",
-		"_true",
-		"_sak",
-		"_Sakray"
-	];
-	const extensions = [".lub", ".lua"];
-	const fileList = [];
-	for (let s = 0; s < suffixes.length; s++) for (let e = 0; e < extensions.length; e++) fileList.push(basePath + suffixes[s] + extensions[e]);
-	return fileList;
-}
-function tryLoadLuaAliases(rFunc, files, callBack, onEnd, loadAll = false) {
-	const totalFiles = files.length;
-	if (totalFiles === 0) {
-		if (typeof onEnd === "function") onEnd();
-		return;
-	}
-	let finishedCount = 0;
-	let failedCount = 0;
-	const trackedOnEnd = (isSuccess) => {
-		finishedCount++;
-		if (!isSuccess) failedCount++;
-		if (finishedCount === totalFiles || isSuccess && !loadAll) {
-			if (failedCount === totalFiles) console.error(`[tryLoadLuaAliases] ERROR: All ${totalFiles} tryes to find ${files[0]} failed. Verify your ${files[0]} filename.`);
-			if (typeof onEnd === "function") onEnd();
-		}
-	};
-	function tryNext(index) {
-		if (index >= totalFiles) return;
-		if (files[index].indexOf("System/") !== 0 && files[index].indexOf("SystemEN/") !== 0 && files[index].indexOf("System\\") !== 0 && files[index].indexOf("SystemEN\\") !== 0) files[index] = "System/" + files[index];
-		rFunc(files[index], callBack, (isSuccess) => {
-			trackedOnEnd(isSuccess);
-			if (isSuccess && loadAll || !isSuccess) tryNext(index + 1);
-		});
-	}
-	tryNext(0);
-}
 // src/DB/Loaders/LuaTableLoader.js
 function createLuaTableLoaders(getUserCharpage, grfCharpage) {
 	const userStringDecoder = CodepageManager;
@@ -324307,6 +324375,7 @@ var init_DBServices = __esmMin((() => {
 	init_StatusInfoLoader();
 	init_TableLoader();
 	init_ClientFont();
+	init_LuaAliases();
 	init_LuaTableLoader();
 	init_LuaRuntime();
 	init_OwnerNameResolver();
@@ -327454,6 +327523,7 @@ var vec4$4, _pos$4, _size$4, Life;
 var init_EntityLife = __esmMin((() => {
 	init_gl_matrix();
 	init_DBManager();
+	init_Configs();
 	init_EntityOverlay();
 	vec4$4 = gl_matrix_default.vec4;
 	_pos$4 = /* @__PURE__ */ new Float32Array(4);
@@ -327493,9 +327563,16 @@ var init_EntityLife = __esmMin((() => {
 		* Update life
 		*/
 		update() {
-			const width = 60;
+			let width = 60;
 			let height = 5;
+			let hpHeight = 3;
 			const Entity = this.entity.constructor;
+			const mobBar = Configs.get("bossBarSize", null);
+			if (Array.isArray(mobBar) && this.entity.objecttype === Entity.TYPE_MOB) {
+				width = Math.max(20, parseInt(mobBar[0], 10) || 60);
+				height = Math.max(3, parseInt(mobBar[1], 10) || 5);
+				hpHeight = height - 2;
+			}
 			if (this.hp < 0 || this.hp_max < 0) {
 				this.remove();
 				return;
@@ -327517,29 +327594,29 @@ var init_EntityLife = __esmMin((() => {
 			ctx.fillStyle = "#10189c";
 			ctx.fillRect(0, 0, width, height);
 			ctx.fillStyle = "#424242";
-			ctx.fillRect(1, 1, 58, height - 2);
+			ctx.fillRect(1, 1, width - 2, height - 2);
 			this.canvas.style.zIndex = this.entity.objecttype === Entity.TYPE_PC ? 2 : 1;
 			if (this.entity.objecttype === Entity.TYPE_MOB || this.entity.objecttype === Entity.TYPE_NPC_ABR || this.entity.objecttype === Entity.TYPE_NPC_BIONIC) ctx.fillStyle = hp_per < .25 ? "#FFFF00" : "#FF00E7";
 			else if (this.entity.objecttype === Entity.TYPE_PET) ctx.fillStyle = hp_per < .25 ? "#FFFF00" : "#FFE7E7";
 			else ctx.fillStyle = hp_per < .25 ? "#FF0000" : "#10ef21";
-			ctx.fillRect(1, 1, Math.round(58 * hp_per), 3);
+			ctx.fillRect(1, 1, Math.round((width - 2) * hp_per), hpHeight);
 			if (sp) {
 				ctx.fillStyle = "#10189c";
 				ctx.fillRect(0, 4, width, 1);
 				ctx.fillStyle = "#1863de";
-				ctx.fillRect(1, 5, Math.round(58 * sp_per), 3);
+				ctx.fillRect(1, 5, Math.round((width - 2) * sp_per), 3);
 			}
 			if (ap) {
 				ctx.fillStyle = "#424242";
 				ctx.fillRect(1, 9, width, 1);
 				ctx.fillStyle = "#ffc663";
-				ctx.fillRect(1, 9, Math.round(58 * ap_per), 3);
+				ctx.fillRect(1, 9, Math.round((width - 2) * ap_per), 3);
 			}
 			if (hunger) {
 				ctx.fillStyle = "#424242";
 				ctx.fillRect(1, 9, width, 1);
 				ctx.fillStyle = hunger_per < .25 ? "#FFFF00" : "#FFE7E7";
-				ctx.fillRect(1, 9, Math.round(58 * hunger_per), 3);
+				ctx.fillRect(1, 9, Math.round((width - 2) * hunger_per), 3);
 			}
 		}
 		/**
@@ -327587,6 +327664,7 @@ var vec4$3, _pos$3, _size$3, dpr, procCanvas, procCtx, _isUglyShadow, Display;
 var init_EntityDisplay = __esmMin((() => {
 	init_gl_matrix();
 	init_Map();
+	init_Configs();
 	init_EntityOverlay();
 	vec4$3 = gl_matrix_default.vec4;
 	_pos$3 = /* @__PURE__ */ new Float32Array(4);
@@ -327700,7 +327778,7 @@ var init_EntityDisplay = __esmMin((() => {
 			lines[1] = "";
 			if (this.party_name.length && (style === this.STYLE.DEFAULT || style === this.STYLE.ADMIN || style === this.STYLE.MOB || style === this.STYLE.NPC)) lines[0] += " (" + this.party_name + ")";
 			if (this.guild_name.length && (style === this.STYLE.DEFAULT || style === this.STYLE.ADMIN || style === this.STYLE.MOB || style === this.STYLE.NPC)) {
-				lines[1] = this.guild_name;
+				lines[1] = Configs.get("guildBrackets", false) ? "[" + this.guild_name + "]" : this.guild_name;
 				if (this.guild_rank.length && Map_default.showname) lines[1] += " [" + this.guild_rank + "]";
 			} else if (this.guild_rank.length && (style === this.STYLE.DEFAULT || style === this.STYLE.ADMIN || style === this.STYLE.MOB || style === this.STYLE.NPC)) lines[1] = this.guild_rank;
 			if (Map_default.showname && this.title_name.length && (style === this.STYLE.DEFAULT || style === this.STYLE.ADMIN || style === this.STYLE.MOB || style === this.STYLE.NPC)) lines[0] = "[" + this.title_name + "] " + lines[0];
@@ -338431,7 +338509,7 @@ function onAutoFollow() {
 				Network.sendPacket(pkt);
 			}
 		}
-		Events.setTimeout(onAutoFollow, 500);
+		Events.setTimeout(onAutoFollow, parseInt(Configs.get("followDelay", 500), 10) || 500);
 	}
 }
 /**
@@ -338474,6 +338552,7 @@ function isFreeCell$1(x, y) {
 }
 var _rightClickPosition, MapControl;
 var init_MapControl = __esmMin((() => {
+	init_Configs();
 	init_DBManager();
 	init_UIManager();
 	init_CursorManager();
@@ -346314,11 +346393,17 @@ function onDealSelection(pkt) {
 	};
 	WinDeal.append();
 }
-/**
-* Receive NPC image to display
-* @param {object} pkt - PACKET.ZC.SHOW_IMAGE
-*/
+function bindCutinEscape() {
+	if (_cutinEscBound) return;
+	_cutinEscBound = true;
+	window.addEventListener("keydown", (event) => {
+		if (event.key !== "Escape" || !Configs.get("closeCutinOnEsc", false)) return;
+		const cutin = document.getElementById("cutin");
+		if (cutin && cutin.parentNode) cutin.parentNode.removeChild(cutin);
+	}, true);
+}
 function onCutin(pkt) {
+	bindCutinEscape();
 	const cutin = document.getElementById("cutin");
 	if (cutin) document.body.removeChild(cutin);
 	if (!pkt.imageName.length) return;
@@ -346440,7 +346525,9 @@ function NPCEngine$2() {
 	Network.hookPacket(PACKET.ZC.CLOSE_SCRIPT, onCloseScript);
 	Network.hookPacket(PACKET.ZC.DYNAMICNPC_CREATE_RESULT, onDynamicNPCCreateRequest);
 }
+var _cutinEscBound;
 var init_NPC = __esmMin((() => {
+	init_Configs();
 	init_DBManager();
 	init_SoundManager();
 	init_BGM();
@@ -346456,6 +346543,7 @@ var init_NPC = __esmMin((() => {
 	init_MiniMap();
 	init_ChatBox();
 	init_GUIComponent();
+	_cutinEscBound = false;
 	/**
 	* Next button pressed
 	*
@@ -357843,7 +357931,7 @@ function onRequestStopWalk() {
 * Moving function
 */
 function walkIntervalProcess() {
-	if (_walkLastTick + 200 > Renderer.tick) return;
+	if (_walkLastTick + (parseInt(Configs.get("walkDelay", 200), 10) || 200) > Renderer.tick) return;
 	const isWalkable = Mouse.world.x > -1 && Mouse.world.y > -1;
 	const isCurrentPos = Math.round(SessionStorage_default.Entity.position[0]) === Mouse.world.x && Math.round(SessionStorage_default.Entity.position[1]) === Mouse.world.y;
 	if (isWalkable && !isCurrentPos) {

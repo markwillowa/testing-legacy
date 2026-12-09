@@ -1,8 +1,8 @@
 {
-	"name": "roBrowser Progressive Web App",
-	"short_name": "roBrowser",
+	"name": "My Ragnarok Online",
+	"short_name": "My RO",
 	"start_url": "./",
-	"description": "roBrowser Progressive Web App.",
+	"description": "Play My Ragnarok Online in your browser.",
 	"display": "fullscreen",
 	"theme_color": "#4169e1",
 	"background_color": "#000000",
@@ -21,7 +21,7 @@
 			"type": "image/png",
 			"purpose": "any",
 			"form_factor": "wide",
-			"description": "roBrowser Progressive Web App."
+			"description": "Play My Ragnarok Online in your browser."
 		},
 		{
 			"src": "./screenshotnarrow.png",
@@ -29,7 +29,7 @@
 			"type": "image/png",
 			"purpose": "any",
 			"form_factor": "narrow",
-			"description": "roBrowser Progressive Web App."
+			"description": "Play My Ragnarok Online in your browser."
 		}
 	],
 	"protocol_handlers": [
