@@ -34,7 +34,15 @@ export default Preferences.get(
 		// It ships on, where the client's own initialiser is off: roBrowser has
 		// printed these all along, and turning them off by default would look
 		// like they had broken.
-		li: true
+		li: true,
+
+		// "/notrade": decline every incoming trade request without a prompt.
+		notrade: false,
+
+		// "/notalkmsg": while a chat room is open, keep its messages out of the
+		// main chat window. It ships on because roBrowser has only ever shown
+		// chat room talk inside the chat room window.
+		notalkmsg: true
 	},
 	1.0
 );

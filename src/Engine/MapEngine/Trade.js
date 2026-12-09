@@ -17,6 +17,7 @@ import PACKET from 'Network/PacketStructure.js';
 import Trade from 'UI/Components/Trade/Trade.js';
 import ChatBox from 'UI/Components/ChatBox/ChatBox.js';
 import UIManager from 'UI/UIManager.js';
+import UIPreferences from 'Preferences/UI.js';
 
 /**
  * Convert GID to a random string
@@ -51,6 +52,16 @@ function onTradeRequest(pkt) {
 			_pkt.result = value;
 			Network.sendPacket(_pkt);
 		};
+	}
+
+	if (UIPreferences.notrade) {
+		answer(4)();
+		ChatBox.addText(
+			`(${pkt.name}) trade request declined. [/notrade ON]`,
+			ChatBox.TYPE.INFO,
+			ChatBox.FILTER.PUBLIC_LOG
+		);
+		return;
 	}
 
 	let text = `(${pkt.name}) ${DB.getMessage(93)}`;

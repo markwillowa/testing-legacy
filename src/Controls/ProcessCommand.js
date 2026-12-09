@@ -118,6 +118,36 @@ const CommandStore = {
 			return;
 		}
 	},
+	notrade: {
+		description: 'Automatically declines all trade requests',
+		callback: function () {
+			UIPreferences.notrade = !UIPreferences.notrade;
+			UIPreferences.save();
+			this.addText(
+				UIPreferences.notrade
+					? 'Trade requests will be declined automatically. [/notrade ON]'
+					: 'Trade requests will be shown. [/notrade OFF]',
+				this.TYPE.INFO,
+				this.FILTER.PUBLIC_LOG
+			);
+		}
+	},
+
+	notalkmsg: {
+		description: 'Hides chat room messages from the main chat window',
+		callback: function () {
+			UIPreferences.notalkmsg = !UIPreferences.notalkmsg;
+			UIPreferences.save();
+			this.addText(
+				UIPreferences.notalkmsg
+					? 'Chat room messages will not be shown in the chat window. [/notalkmsg ON]'
+					: 'Chat room messages will be shown in the chat window. [/notalkmsg OFF]',
+				this.TYPE.INFO,
+				this.FILTER.PUBLIC_LOG
+			);
+		}
+	},
+
 	aura: {
 		description: 'Minimizes the aura effect for level 99 and 175 characters',
 		callback: function () {

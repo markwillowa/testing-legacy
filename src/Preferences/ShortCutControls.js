@@ -264,8 +264,10 @@ ShortCuts.Emotions = {
 	component: 'Emoticons',
 	cmd: 'TOGGLE'
 };
+// Alt+0 belongs to Macro10 (Alt+1..Alt+0 are the macro row), so the world map
+// sits on Alt+` instead: two shortcuts on one key made getKeyTable() drop one.
 ShortCuts.WorldMap = {
-	init: { key: KEYS[0], alt: true, ctrl: false, shift: false },
+	init: { key: KEYS['`'], alt: true, ctrl: false, shift: false },
 	cust: false,
 	component: 'WorldMap',
 	cmd: 'TOGGLE'
@@ -370,6 +372,12 @@ ShortCuts.ClanChat = {
 	init: { key: KEYS.G, alt: false, ctrl: true, shift: false },
 	cust: false,
 	component: 'Clan',
+	cmd: 'TOGGLE'
+};
+ShortCuts.CommandList = {
+	init: { key: KEYS.Y, alt: true, ctrl: false, shift: false },
+	cust: false,
+	component: 'CommandList',
 	cmd: 'TOGGLE'
 };
 ShortCuts.Achievement = {

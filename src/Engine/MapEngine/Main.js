@@ -25,6 +25,7 @@ import Damage from 'Renderer/Effects/Damage.js';
 import Altitude from 'Renderer/Map/Altitude.js';
 import ChatBox from 'UI/Components/ChatBox/ChatBox.js';
 import ChatRoom from 'UI/Components/ChatRoom/ChatRoom.js';
+import UIPreferences from 'Preferences/UI.js';
 import Announce from 'UI/Components/Announce/Announce.js';
 import Equipment from 'UI/Components/Equipment/Equipment.js';
 import ChangeCart from 'UI/Components/ChangeCart/ChangeCart.js';
@@ -61,6 +62,9 @@ function onPlayerMove(pkt) {
 function onPlayerMessage(pkt) {
 	if (ChatRoom.isOpen) {
 		ChatRoom.message(pkt.msg);
+		if (!UIPreferences.notalkmsg) {
+			ChatBox.addText(pkt.msg, ChatBox.TYPE.PUBLIC | ChatBox.TYPE.SELF, ChatBox.FILTER.PUBLIC_CHAT, null, false);
+		}
 		return;
 	}
 

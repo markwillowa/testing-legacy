@@ -1064,6 +1064,9 @@ ChatBox.onKeyDown = function OnKeyDown(event) {
 				KEYS.CTRL
 			) {
 				if (ChatBox.processBattleMode(event.which)) {
+					// Keep the browser from acting on the same combo too
+					// (Windows: Alt+E/Alt+F open the browser menu, Alt+D the address bar).
+					event.preventDefault();
 					event.stopImmediatePropagation();
 					return false;
 				}

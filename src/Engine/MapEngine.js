@@ -49,6 +49,7 @@ import ShortCuts from 'UI/Components/ShortCuts/ShortCuts.js';
 import StatusIcons from 'UI/Components/StatusIcons/StatusIcons.js';
 import ChatRoomCreate from 'UI/Components/ChatRoomCreate/ChatRoomCreate.js';
 import Emoticons from 'UI/Components/Emoticons/Emoticons.js';
+import CommandList from 'UI/Components/CommandList/CommandList.js';
 import FPS from 'UI/Components/FPS/FPS.js';
 import PartyFriends from 'UI/Components/PartyFriends/PartyFriends.js';
 import Guild from 'UI/Components/Guild/Guild.js';
@@ -337,6 +338,7 @@ class MapEngine {
 			ShortCut.prepare();
 			ChatRoomCreate.prepare();
 			Emoticons.prepare();
+			CommandList.prepare();
 			FPS.prepare();
 			PartyFriends.prepare();
 			StatusIcons.prepare();
@@ -719,6 +721,7 @@ function onMapChange(pkt) {
 		ShortCut.append();
 		ChatRoomCreate.append();
 		Emoticons.append();
+		CommandList.append();
 		SkillList.append();
 		FPS.append();
 		PartyFriends.append();

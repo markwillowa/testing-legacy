@@ -42,6 +42,7 @@ import MagicRing from 'Renderer/Effects/MagicRing.js';
 import BasicInfo from 'UI/Components/BasicInfo/BasicInfo.js';
 import ChatBox from 'UI/Components/ChatBox/ChatBox.js';
 import ChatRoom from 'UI/Components/ChatRoom/ChatRoom.js';
+import UIPreferences from 'Preferences/UI.js';
 import Escape from 'UI/Components/Escape/Escape.js';
 import HomunInformations from 'UI/Components/HomunInformations/HomunInformations.js';
 import MercenaryInformations from 'UI/Components/MercenaryInformations/MercenaryInformations.js';
@@ -1029,6 +1030,9 @@ function onEntityTalk(pkt) {
 
 	if (ChatRoom.isOpen) {
 		ChatRoom.message(pkt.msg);
+		if (!UIPreferences.notalkmsg) {
+			ChatBox.addText(pkt.msg, ChatBox.TYPE.PUBLIC, ChatBox.FILTER.PUBLIC_CHAT, null, false);
+		}
 		return;
 	}
 

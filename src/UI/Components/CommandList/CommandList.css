@@ -1,0 +1,80 @@
+:host {
+	top: 100px;
+	left: 100px;
+	width: 300px;
+}
+
+#CommandList {
+	position: absolute;
+	width: 300px;
+	background: white;
+	border-radius: 2px;
+	font-size: 11px;
+}
+
+#CommandList .titlebar {
+	width: 100%;
+	height: 17px;
+	background-color: white;
+	background-repeat: repeat-x;
+	border-radius: 3px 3px 0px 0px;
+}
+#CommandList .titlebar .base {
+	width: 11px;
+	height: 11px;
+	border: none;
+	background-color: transparent;
+	background-repeat: no-repeat;
+	vertical-align: middle;
+}
+#CommandList .titlebar .text {
+	text-shadow: 1px 1px white;
+	vertical-align: -2px;
+	display: inline-block;
+	white-space: nowrap;
+	height: 13px;
+	font-size: 11px;
+	font-weight: bold;
+}
+#CommandList .titlebar .left {
+	margin-left: 3px;
+	float: left;
+}
+#CommandList .titlebar .right {
+	float: right;
+	margin-right: 3px;
+}
+#CommandList .titlebar .clear {
+	clear: both;
+}
+
+#CommandList .panel {
+	max-height: 360px;
+	overflow-y: auto;
+	padding: 3px 5px 5px;
+}
+#CommandList .list {
+	width: 100%;
+	border-collapse: collapse;
+}
+#CommandList .list tr {
+	cursor: pointer;
+}
+#CommandList .list tr:hover {
+	background-color: #e6eefa;
+}
+#CommandList .list td {
+	padding: 2px 3px;
+	vertical-align: middle;
+}
+#CommandList .list .cmd {
+	font-weight: bold;
+	white-space: nowrap;
+}
+#CommandList .list .desc {
+	color: #555;
+}
+#CommandList .list input {
+	margin: 0;
+	cursor: pointer;
+}
