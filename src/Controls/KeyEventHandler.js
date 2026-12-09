@@ -215,17 +215,35 @@ const onKeyEvent = event => {
 	KEYS.CTRL = !!event.ctrlKey;
 	KEYS.ALT = !!event.altKey;
 };
-window.addEventListener('keydown', onKeyEvent);
-window.addEventListener('keyup', onKeyEvent);
+// Capture phase, registered at module load (before any component binds its own
+// window capture handler): components such as ChatBox stop key events with
+// stopImmediatePropagation, and a bubble-phase listener here then missed the
+// update. A missed Alt release left KEYS.ALT stuck on, so every plain letter
+// fired its Alt shortcut and opened a pile of windows.
+window.addEventListener('keydown', onKeyEvent, true);
+window.addEventListener('keyup', onKeyEvent, true);
+
+// Mouse events carry the real modifier state too: resync on them so a release
+// that happened outside the page (Alt+Tab, browser menu) cannot stay stuck.
+// SHIFT is left alone: Core/Mobile.js drives it from touch gestures, and touch
+// fires synthetic mouse events.
+const onMouseEvent = event => {
+	KEYS.CTRL = !!event.ctrlKey;
+	KEYS.ALT = !!event.altKey;
+};
+window.addEventListener('mousedown', onMouseEvent, true);
+window.addEventListener('mousemove', onMouseEvent, true);
 
 /**
- * Reset keys state when window got focused
+ * Reset keys state when the window gains or loses focus
  */
-window.addEventListener('focus', () => {
+const resetKeys = () => {
 	KEYS.SHIFT = false;
 	KEYS.CTRL = false;
 	KEYS.ALT = false;
-});
+};
+window.addEventListener('focus', resetKeys);
+window.addEventListener('blur', resetKeys);
 
 /**
  * Get the actual focused element, piercing through Shadow DOM boundaries.

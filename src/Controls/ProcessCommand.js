@@ -148,6 +148,70 @@ const CommandStore = {
 		}
 	},
 
+	skillfail: {
+		description: 'Hides "skill has failed" messages',
+		callback: function () {
+			UIPreferences.skillfail = !UIPreferences.skillfail;
+			UIPreferences.save();
+			this.addText(
+				UIPreferences.skillfail
+					? 'Skill failure messages will be hidden. [/skillfail ON]'
+					: 'Skill failure messages will be shown. [/skillfail OFF]',
+				this.TYPE.INFO,
+				this.FILTER.PUBLIC_LOG
+			);
+		},
+		aliases: ['sf']
+	},
+
+	notalkmsg2: {
+		description: 'Hides public and guild chat from the main chat window',
+		callback: function () {
+			UIPreferences.notalkmsg2 = !UIPreferences.notalkmsg2;
+			UIPreferences.save();
+			this.addText(
+				UIPreferences.notalkmsg2
+					? 'Public and guild chat will not be shown in the chat window. [/notalkmsg2 ON]'
+					: 'Public and guild chat will be shown in the chat window. [/notalkmsg2 OFF]',
+				this.TYPE.INFO,
+				this.FILTER.PUBLIC_LOG
+			);
+		},
+		aliases: ['nm2']
+	},
+
+	q1: {
+		description: 'Right-click uses the skill on the F9 hotkey',
+		callback: function () {
+			ControlPreferences.q1 = !ControlPreferences.q1;
+			ControlPreferences.save();
+			this.addText(
+				ControlPreferences.q1
+					? 'Right-click will use the F9 hotkey skill. [/q1 ON]'
+					: 'Right-click is back to normal. [/q1 OFF]',
+				this.TYPE.INFO,
+				this.FILTER.PUBLIC_LOG
+			);
+		},
+		aliases: ['quickspell1']
+	},
+
+	q2: {
+		description: 'Mouse wheel uses the skills on the F7 and F8 hotkeys',
+		callback: function () {
+			ControlPreferences.q2 = !ControlPreferences.q2;
+			ControlPreferences.save();
+			this.addText(
+				ControlPreferences.q2
+					? 'Mouse wheel will use the F7 (up) and F8 (down) hotkey skills. [/q2 ON]'
+					: 'Mouse wheel zooms the camera again. [/q2 OFF]',
+				this.TYPE.INFO,
+				this.FILTER.PUBLIC_LOG
+			);
+		},
+		aliases: ['quickspell2']
+	},
+
 	aura: {
 		description: 'Minimizes the aura effect for level 99 and 175 characters',
 		callback: function () {

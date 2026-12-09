@@ -662,6 +662,10 @@ function adler32(data) {
  * @param {object} pkt - PACKET.ZC.NOTIFY_HP_TO_GROUPM
  */
 function onMemberTalk(pkt) {
+	// "/notalkmsg2" keeps guild chat out of the chat window
+	if (UIPreferences.notalkmsg2) {
+		return;
+	}
 	ChatBox.addText(pkt.msg, ChatBox.TYPE.GUILD, ChatBox.FILTER.GUILD);
 }
 

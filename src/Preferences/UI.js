@@ -42,7 +42,14 @@ export default Preferences.get(
 		// "/notalkmsg": while a chat room is open, keep its messages out of the
 		// main chat window. It ships on because roBrowser has only ever shown
 		// chat room talk inside the chat room window.
-		notalkmsg: true
+		notalkmsg: true,
+
+		// "/skillfail": hide the "skill has failed" messages in the chat window.
+		skillfail: false,
+
+		// "/notalkmsg2": keep other players' public chat and guild chat out of
+		// the main chat window (speech bubbles still show over their heads).
+		notalkmsg2: false
 	},
 	1.0
 );

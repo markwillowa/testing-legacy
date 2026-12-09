@@ -20,6 +20,11 @@ export default Preferences.get(
 		noshift: false,
 		snap: false,
 		itemsnap: false,
+		// "/q1": a right-click on the map uses the skill on the F9 hotkey.
+		q1: false,
+		// "/q2": the mouse wheel uses the F7 (up) and F8 (down) hotkey skills
+		// instead of zooming.
+		q2: false,
 		/* Joystick */
 		attackTargetMode: 0,
 		joyQuick: 0,

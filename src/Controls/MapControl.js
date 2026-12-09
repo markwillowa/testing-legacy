@@ -257,9 +257,34 @@ function onMouseUp(event) {
 
 				if (entity && entity !== Session.Entity) {
 					entity.onContextMenu();
+				} else if (Preferences.q1) {
+					// "/q1": a plain right-click uses the F9 hotkey skill
+					useHotkeySlot(8);
 				}
 			}
+			// One mousedown, one mouseup: a later right-click whose mousedown
+			// never got here (UI, skill cancel) must not match this position.
+			_rightClickPosition[0] = -1;
+			_rightClickPosition[1] = -1;
 			break;
+	}
+}
+
+/**
+ * Minimum time between two "/q2" wheel skills (ms)
+ */
+const WHEEL_SKILL_DELAY = 200;
+let _lastWheelSkill = 0;
+
+/**
+ * Use a hotkey bar slot, as if its key (F1..F9 row) was pressed
+ *
+ * @param {number} index - slot index (6 = F7, 7 = F8, 8 = F9)
+ */
+function useHotkeySlot(index) {
+	const shortCut = UIManager.getComponent('ShortCut');
+	if (shortCut && shortCut.onShortCut) {
+		shortCut.onShortCut({ cmd: 'EXECUTE' + index });
 	}
 }
 
@@ -275,6 +300,17 @@ function onMouseWheel(event) {
 		}
 		return;
 	}
+	// "/q2": wheel up uses the F7 hotkey skill, wheel down the F8 one
+	if (Preferences.q2 && event.deltaY !== 0) {
+		const now = Date.now();
+		// A single notch fires several wheel events on many mice and trackpads
+		if (now - _lastWheelSkill >= WHEEL_SKILL_DELAY) {
+			_lastWheelSkill = now;
+			useHotkeySlot(event.deltaY < 0 ? 6 : 7);
+		}
+		return;
+	}
+
 	// Zooming on the scene
 	const delta = event.deltaY < 0 ? 1 : event.deltaY > 0 ? -1 : 0;
 

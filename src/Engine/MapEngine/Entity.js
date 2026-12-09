@@ -1039,7 +1039,10 @@ function onEntityTalk(pkt) {
 	type = ChatBox.TYPE.PUBLIC;
 	const entity = EntityManager.get(pkt.GID);
 
-	ChatBox.addText(pkt.msg, type, ChatBox.FILTER.PUBLIC_CHAT, null, false);
+	// "/notalkmsg2": the speech bubble still shows, the chat window line does not
+	if (!UIPreferences.notalkmsg2) {
+		ChatBox.addText(pkt.msg, type, ChatBox.FILTER.PUBLIC_CHAT, null, false);
+	}
 
 	if (entity) {
 		pkt.msg = pkt.msg.replace(

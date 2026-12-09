@@ -43,6 +43,7 @@ import RainWeatherEffect from 'Renderer/Effects/RainWeather.js';
 import PokJukWeatherEffect from 'Renderer/Effects/PokJukWeatherEffect.js';
 import SakuraWeatherEffect from 'Renderer/Effects/SakuraWeatherEffect.js';
 import CloudWeatherEffect from 'Renderer/Effects/CloudWeatherEffect.js';
+import UIPreferences from 'Preferences/UI.js';
 
 /**
  * Spam an effect
@@ -284,7 +285,8 @@ function onSkillResult(pkt) {
 		}
 	}
 
-	if (error) {
+	// "/skillfail" hides the failure message (the skill still fails as before)
+	if (error && !UIPreferences.skillfail) {
 		if (pkt.itemId > 0 && pkt.NUM > 0 && error === 1536) {
 			// USESKILL_FAIL_NEED_ITEM — pkt.itemId + pkt.NUM
 			const itemInfo = DB.getItemInfo(pkt.itemId);
