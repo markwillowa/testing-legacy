@@ -16,7 +16,6 @@ import Configs from 'Core/Configs.js';
 
 import SugarplumBase from './Sugarplum/base.css?raw';
 import SugarplumIntro from './Sugarplum/Intro.css?raw';
-import SugarplumWinLogin from './Sugarplum/WinLogin.css?raw';
 import SugarplumWinList from './Sugarplum/WinList.css?raw';
 import SugarplumCharSelect from './Sugarplum/CharSelect.css?raw';
 import SugarplumCharCreate from './Sugarplum/CharCreate.css?raw';
@@ -31,9 +30,6 @@ const THEMES = {
 		base: SugarplumBase,
 		components: {
 			Intro: SugarplumIntro,
-			WinLogin: SugarplumWinLogin,
-			WinLoginV2: SugarplumWinLogin,
-			WinLoginV3: SugarplumWinLogin,
 			WinList: SugarplumWinList,
 			CharSelectV4: SugarplumCharSelect,
 			CharCreatev4: SugarplumCharCreate
