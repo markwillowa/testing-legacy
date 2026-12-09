@@ -334885,6 +334885,32 @@ var init_Queue = __esmMin((() => {
 		this.next();
 	};
 }));
+// src/Engine/RemoteAdminList.js
+/**
+* ROConfig.adminListUrl: extra GM account IDs (GM sprite) from a JSON URL, e.g. AetherCP's
+* /play/gm-accounts.json, which lists the rAthena accounts of group 99. Accepts
+* { account_ids: [...] } or a plain array; merged into the static adminList. A failure only
+* logs a warning: the static list still applies.
+*
+* @param {string|null} url
+*/
+function loadRemoteAdminList(url) {
+	if (!url || typeof fetch !== "function") return Promise.resolve();
+	return fetch(url, {
+		credentials: "omit",
+		cache: "no-cache"
+	}).then((res) => res.ok ? res.json() : Promise.reject(/* @__PURE__ */ new Error("HTTP " + res.status))).then((data) => {
+		const ids = Array.isArray(data) ? data : data && data.account_ids;
+		if (!Array.isArray(ids)) return;
+		ids.forEach((id) => {
+			const n = parseInt(id, 10);
+			if (n > 0 && SessionStorage_default.AdminList.indexOf(n) === -1) SessionStorage_default.AdminList.push(n);
+		});
+	}).catch((err) => console.warn("[LOGIN] Could not load the GM list from " + url + ": " + err.message));
+}
+var init_RemoteAdminList = __esmMin((() => {
+	init_SessionStorage();
+}));
 // src/UI/Components/MobileUI/MobileUI.html?raw
 var MobileUI_default$2;
 var init_MobileUI$2 = __esmMin((() => {
@@ -367618,6 +367644,7 @@ var init_LoginEngine = __esmMin((() => {
 	init_Configs();
 	init_Thread();
 	init_SessionStorage();
+	init_RemoteAdminList();
 	init_CharEngine();
 	init_NetworkManager();
 	init_PacketVerManager();
@@ -367694,7 +367721,8 @@ var init_LoginEngine = __esmMin((() => {
 				return;
 			}
 			if (audioExt) BGM.setAvailableExtensions(audioExt);
-			SessionStorage_default.AdminList = server.adminList || [];
+			SessionStorage_default.AdminList = (server.adminList || []).slice();
+			loadRemoteAdminList(server.adminListUrl || Configs.get("adminListUrl", null));
 			Plugins.init();
 			Controller.selectUIVersion();
 			Background.setLoginBackground();
