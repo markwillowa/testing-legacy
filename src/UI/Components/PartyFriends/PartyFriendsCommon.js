@@ -344,6 +344,11 @@ export function createPartyFriends(config) {
 			this._host.style.display = 'none';
 		}
 
+		// Draw a friend list that arrived before the window was built
+		if (_friends.length) {
+			Component.setFriends(_friends.slice());
+		}
+
 		if (renewalParty) {
 			// Restore detached members for same-map teleports
 			for (let i = 0; i < _party.length; i++) {
@@ -485,13 +490,22 @@ export function createPartyFriends(config) {
 	Component.setFriends = function setFriends(friends) {
 		const root = _root();
 		const count = friends.length;
-		const friendContainer = root.querySelector('.content .friend');
 
 		_friends.length = friends.length;
+		for (let i = 0; i < count; i++) {
+			_friends[i] = friends[i];
+		}
+
+		// The friend list arrives on login, before the window is built: keep the
+		// data, onAppend() draws it once the window exists.
+		if (!root) {
+			return;
+		}
+
+		const friendContainer = root.querySelector('.content .friend');
 		if (friendContainer) friendContainer.innerHTML = '';
 
 		for (let i = 0; i < count; i++) {
-			_friends[i] = friends[i];
 			if (friendContainer) {
 				friendContainer.insertAdjacentHTML(
 					'beforeend',
@@ -515,9 +529,11 @@ export function createPartyFriends(config) {
 	 */
 	Component.updateFriendState = function updateFriendState(index, state) {
 		const root = _root();
-		const nodes = root.querySelectorAll('.content .friend .node');
-		const node = nodes[index];
+		const node = root ? root.querySelectorAll('.content .friend .node')[index] : null;
 
+		if (!_friends[index]) {
+			return;
+		}
 		_friends[index].State = state;
 
 		// The list itself always follows; only the chat line is behind /li, the
@@ -559,7 +575,18 @@ export function createPartyFriends(config) {
 		// Add it
 		if (!_friends[idx]) {
 			_friends[idx] = {};
+		}
 
+		if (!root) {
+			// No window yet: keep the data, onAppend() draws it.
+			_friends[idx].Name = friend.Name;
+			_friends[idx].GID = friend.GID;
+			_friends[idx].AID = friend.AID;
+			_friends[idx].State = friend.State || 0;
+			return;
+		}
+
+		if (!root.querySelectorAll('.content .friend .node')[idx]) {
 			const friendContainer = root.querySelector('.content .friend');
 			if (friendContainer) {
 				friendContainer.insertAdjacentHTML('beforeend', '<div class="node"><span class="name"></span></div>');
@@ -595,11 +622,13 @@ export function createPartyFriends(config) {
 		const root = _root();
 		_friends.splice(index, 1);
 
-		const nodes = root.querySelectorAll('.content .friend .node');
-		if (nodes[index]) nodes[index].remove();
+		if (root) {
+			const nodes = root.querySelectorAll('.content .friend .node');
+			if (nodes[index]) nodes[index].remove();
 
-		const friendCount = root.querySelector('.friendcount');
-		if (friendCount) friendCount.textContent = String(_friends.length);
+			const friendCount = root.querySelector('.friendcount');
+			if (friendCount) friendCount.textContent = String(_friends.length);
+		}
 
 		if (_index === index) {
 			_index = -1;
