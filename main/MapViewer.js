@@ -78029,11 +78029,6 @@ var WinList_default$3;
 var init_WinList$3 = __esmMin((() => {
 	WinList_default$3 = "/* Sugarplum: server select */\r\n\r\n:host {\r\n	width: 300px;\r\n	height: 236px;\r\n}\r\n\r\n#serverlist {\r\n	width: 300px;\r\n	height: 236px;\r\n	font-family: var(--sp-font-body);\r\n	color: var(--sp-ink);\r\n	background: var(--sp-card);\r\n	border-radius: var(--sp-radius);\r\n	box-shadow: var(--sp-ring), var(--sp-shadow);\r\n	overflow: hidden;\r\n}\r\n\r\n#serverlist .head,\r\n#serverlist .bottom {\r\n	background-image: none !important;\r\n}\r\n#serverlist .head {\r\n	width: 300px;\r\n	height: 50px;\r\n}\r\n#serverlist .head::before {\r\n	content: 'Choose a server';\r\n	position: absolute;\r\n	left: 20px;\r\n	top: 14px;\r\n	font-family: var(--sp-font-display);\r\n	font-weight: 800;\r\n	font-size: 19px;\r\n	color: var(--sp-ink);\r\n}\r\n\r\n#serverlist .content {\r\n	top: 50px;\r\n	left: 14px;\r\n	width: 272px;\r\n	height: 128px;\r\n	padding: 6px;\r\n	box-sizing: border-box;\r\n	background: var(--sp-sunken);\r\n	border: 2px solid var(--sp-line);\r\n	border-radius: var(--sp-radius-sm);\r\n}\r\n#serverlist .list {\r\n	width: 100%;\r\n	height: 100%;\r\n	background: transparent;\r\n	overflow-y: auto;\r\n}\r\n#serverlist .menu_node {\r\n	width: auto;\r\n	height: auto;\r\n	padding: 7px 12px;\r\n	margin-bottom: 4px;\r\n	border-radius: 10px;\r\n	font-weight: 800;\r\n	color: var(--sp-ink);\r\n	cursor: pointer;\r\n}\r\n#serverlist .menu_node:hover {\r\n	background: rgba(255, 143, 184, 0.14);\r\n	color: var(--sp-primary-deep);\r\n}\r\n/* WinList.js marks the selected row with an inline #cde0ff background */\r\n#serverlist .menu_node[style*='205, 224, 255'] {\r\n	background: linear-gradient(180deg, #ffc2d8, var(--sp-primary)) !important;\r\n	color: #fff;\r\n}\r\n\r\n#serverlist .bottom {\r\n	position: absolute;\r\n	top: auto;\r\n	bottom: 0;\r\n	width: 300px;\r\n	height: 56px;\r\n}\r\n\r\n#serverlist .btn {\r\n	bottom: 12px;\r\n	height: 34px;\r\n	width: 92px;\r\n	border-radius: 999px;\r\n	font-family: var(--sp-font-display);\r\n	font-weight: 800;\r\n	font-size: 15px;\r\n	color: #fff;\r\n	display: flex;\r\n	align-items: center;\r\n	justify-content: center;\r\n	cursor: pointer;\r\n	transition:\r\n		transform 0.15s,\r\n		filter 0.15s;\r\n}\r\n#serverlist .btn:hover {\r\n	transform: translateY(-2px);\r\n	filter: brightness(1.05);\r\n}\r\n#serverlist .ok {\r\n	right: 112px;\r\n	background: linear-gradient(180deg, #ffc2d8, var(--sp-primary)) !important;\r\n	box-shadow: inset 0 -4px 0 var(--sp-primary-deep);\r\n	text-shadow: 0 1px 0 rgba(150, 30, 80, 0.35);\r\n}\r\n#serverlist .ok::after {\r\n	content: 'OK';\r\n}\r\n#serverlist .cancel {\r\n	right: 14px;\r\n	color: var(--sp-muted);\r\n	background: #fff !important;\r\n	box-shadow:\r\n		inset 0 -3px 0 var(--sp-line),\r\n		0 4px 10px -4px rgba(44, 82, 140, 0.35);\r\n}\r\n#serverlist .cancel::after {\r\n	content: 'Cancel';\r\n}\r\n";
 }));
-// src/UI/Themes/Sugarplum/WinPopup.css?raw
-var WinPopup_default$3;
-var init_WinPopup$3 = __esmMin((() => {
-	WinPopup_default$3 = "/* Sugarplum: message boxes (errors, confirmations) */\r\n\r\n:host {\r\n	width: 300px;\r\n	height: 150px;\r\n}\r\n\r\n#win_popup {\r\n	width: 300px;\r\n	height: 150px;\r\n	font-family: var(--sp-font-body);\r\n	font-weight: 700;\r\n	color: var(--sp-ink);\r\n	background: var(--sp-card) !important;\r\n	border-radius: var(--sp-radius);\r\n	box-shadow: var(--sp-ring), var(--sp-shadow);\r\n}\r\n\r\n#win_popup .container {\r\n	top: 18px;\r\n	left: 16px;\r\n	width: 268px;\r\n	height: 76px;\r\n}\r\n#win_popup .text {\r\n	padding: 4px 4px 0 4px;\r\n	font-size: 14px;\r\n	line-height: 1.45;\r\n}\r\n\r\n#win_popup .buttonscontainer {\r\n	top: auto;\r\n	bottom: 0;\r\n	width: 300px;\r\n	height: 52px;\r\n}\r\n#win_popup .btns {\r\n	bottom: 14px;\r\n	right: 16px;\r\n	display: flex;\r\n	gap: 8px;\r\n}\r\n\r\n#win_popup .btn {\r\n	width: auto;\r\n	min-width: 76px;\r\n	height: 32px;\r\n	padding: 0 16px;\r\n	margin: 0;\r\n	border-radius: 999px;\r\n	font-family: var(--sp-font-display);\r\n	font-weight: 800;\r\n	font-size: 14px;\r\n	color: #fff;\r\n	cursor: pointer;\r\n	background: linear-gradient(180deg, #ffc2d8, var(--sp-primary)) !important;\r\n	box-shadow: inset 0 -4px 0 var(--sp-primary-deep);\r\n	text-shadow: 0 1px 0 rgba(150, 30, 80, 0.35);\r\n	transition:\r\n		transform 0.15s,\r\n		filter 0.15s;\r\n}\r\n#win_popup .btn:hover {\r\n	transform: translateY(-2px);\r\n	filter: brightness(1.05);\r\n}\r\n/* Negative answers in white */\r\n#win_popup .btn[data-background^='btn_cancel'],\r\n#win_popup .btn[data-background^='btn_no'],\r\n#win_popup .btn[data-background^='btn_close'] {\r\n	color: var(--sp-muted);\r\n	text-shadow: none;\r\n	background: #fff !important;\r\n	box-shadow:\r\n		inset 0 -3px 0 var(--sp-line),\r\n		0 4px 10px -4px rgba(44, 82, 140, 0.35);\r\n}\r\n\r\n/* Labels (the stock buttons are images with the word baked in) */\r\n#win_popup .btn[data-background^='btn_ok']::after {\r\n	content: 'OK';\r\n}\r\n#win_popup .btn[data-background^='btn_yes']::after {\r\n	content: 'Yes';\r\n}\r\n#win_popup .btn[data-background^='btn_no']::after {\r\n	content: 'No';\r\n}\r\n#win_popup .btn[data-background^='btn_cancel']::after {\r\n	content: 'Cancel';\r\n}\r\n#win_popup .btn[data-background^='btn_close']::after {\r\n	content: 'Close';\r\n}\r\n#win_popup .btn[data-background^='btn_exit']::after {\r\n	content: 'Exit';\r\n}\r\n";
-}));
 // src/UI/Themes/Sugarplum/CharSelect.css?raw
 var CharSelect_default$3;
 var init_CharSelect$4 = __esmMin((() => {
@@ -78085,7 +78080,6 @@ var init_Themes = __esmMin((() => {
 	init_Intro$3();
 	init_WinLogin$4();
 	init_WinList$3();
-	init_WinPopup$3();
 	init_CharSelect$4();
 	init_CharCreate$4();
 	THEMES = { sugarplum: {
@@ -78097,7 +78091,6 @@ var init_Themes = __esmMin((() => {
 			WinLoginV2: WinLogin_default$3,
 			WinLoginV3: WinLogin_default$3,
 			WinList: WinList_default$3,
-			WinPopup: WinPopup_default$3,
 			CharSelectV4: CharSelect_default$3,
 			CharCreatev4: CharCreate_default$3
 		}
@@ -84879,7 +84872,7 @@ function getSystemOverride(basePath) {
 	if (!map || typeof map !== "object") return null;
 	const norm = (p) => String(p).replace(/\\/g, "/").replace(/\.(lub|lua)$/i, "").toLowerCase();
 	const wanted = norm(basePath);
-	for (const key of Object.keys(map)) if (norm(key) === wanted && map[key]) return String(map[key]).replace(/\\/g, "/");
+	for (const key of Object.keys(map)) if (norm(key) === wanted && map[key]) return String(map[key]).replace(/\\/g, "/").replace(/^system\//i, "System/");
 	return null;
 }
 /**
@@ -84921,7 +84914,7 @@ function tryLoadLuaAliases(rFunc, files, callBack, onEnd, loadAll = false) {
 		if (!isSuccess) failedCount++;
 		if (finishedCount === totalFiles || isSuccess && !loadAll) {
 			if (failedCount === totalFiles) console.error(`[tryLoadLuaAliases] ERROR: All ${totalFiles} tryes to find ${files[0]} failed. Verify your ${files[0]} filename.`);
-			if (typeof onEnd === "function") onEnd();
+			if (typeof onEnd === "function") onEnd(failedCount === totalFiles);
 		}
 	};
 	function tryNext(index) {
@@ -288060,6 +288053,60 @@ var init_EffectTable = __esmMin((() => {
 }));
 // src/DB/Bootstrap/DBLoadPlan.js
 function createDBLoadPlan(DB, context) {
+	/**
+	* Item names, descriptions and slots from the GRF text tables (data/*.txt).
+	* Used when loadLua is off, and as the fallback when no System/itemInfo exists.
+	*
+	* @param {function} done called once every table has finished
+	*/
+	function loadLegacyItemTables(done) {
+		const rows = context.legacyItemRows;
+		const tables = [
+			[
+				"data/num2itemdisplaynametable.txt",
+				rows.unidentifiedDisplayName,
+				true
+			],
+			[
+				"data/num2itemresnametable.txt",
+				rows.unidentifiedResourceName,
+				false
+			],
+			[
+				"data/num2itemdesctable.txt",
+				rows.unidentifiedDescriptionName,
+				true
+			],
+			[
+				"data/idnum2itemdisplaynametable.txt",
+				rows.identifiedDisplayName,
+				true
+			],
+			[
+				"data/idnum2itemresnametable.txt",
+				rows.identifiedResourceName,
+				false
+			],
+			[
+				"data/idnum2itemdesctable.txt",
+				rows.identifiedDescriptionName,
+				true
+			],
+			[
+				"data/itemslotcounttable.txt",
+				rows.slotCount,
+				false
+			]
+		];
+		let pending = tables.length;
+		const finish = () => {
+			if (--pending === 0 && typeof done === "function") done();
+		};
+		tables.forEach(([file, row, trimSpace]) => {
+			if (trimSpace) context.loadTable(file, "#", 2, row, finish, true);
+			else context.loadTable(file, "#", 2, row, finish);
+		});
+	}
 	const { mergeAchievements, Configs, Ez2streffect, mergeAccessoryNames, legacyItemRows, setJokeRow, setLegacyMapMusic, setLegacyMapName, setMapAlias, mergeMonsterNames, MsgEmotionCSV, MsgStringTable, setMsgStringTable, mergeSkillIds, NaviLinkDistanceTable, NaviLinkTable, NaviMapTable, NaviMobTable, NaviNpcDistanceTable, NaviNpcTable, Network, PACKET, PACKETVER, PrivateAirship, mergeRandomOptions, ReputeGroup, ReputeInfo, mergeRobeNames, setScreamRow, parseBuyingStoreItem, fillNaviTable, getSystemAliases, loadAttendanceFile, loadBSONFile, loadCSV, loadCashShopBanner, loadEnchantListFile, loadFontFromClient, loadHatEffectInfo, loadItemDBTable, loadItemInfo, loadItemReformFile, loadLaphineSysFile, loadLaphineUpgFile, loadLuaTable, loadLuaValue, loadMapTbl, loadMoveInfoTable, loadPetEvolution, loadPetInfo, loadPrivateAirship, loadQuestInfo, loadSignBoardData, loadSignBoardList, loadSkillInfoList, loadSkillTreeView, loadStateIconInfo, loadTable, loadTitleTable, loadTownInfoFile, loadWeaponTable, loadWorldMapInfo, loadXMLFile, mergeEz2Effects, ownerNames, parseFogEntry, parseIndoorEntry, parseQuestEntry, parseLegacySkillDescription, setPetTalkTable, setSkillDescription, tryLoadLuaAliases, getUserCharpage, userCharpage } = context;
 	const resolveUserCharpage = getUserCharpage ?? userCharpage;
 	function loadLazy(onLoad) {
@@ -288086,7 +288133,13 @@ function createDBLoadPlan(DB, context) {
 				tryLoadLuaAliases(loadItemInfo, iteminfoNames, null, onLoad(), true);
 			} else {
 				iteminfoNames = iteminfoNames.concat(getSystemAliases("System/itemInfo.lub"));
-				tryLoadLuaAliases(loadItemInfo, iteminfoNames, null, onLoad());
+				const onItemInfoEnd = onLoad();
+				tryLoadLuaAliases(loadItemInfo, iteminfoNames, null, (allFailed) => {
+					if (allFailed) {
+						console.warn("[DB] No System/itemInfo found, using the item text tables from the GRF.");
+						loadLegacyItemTables(onItemInfoEnd);
+					} else onItemInfoEnd();
+				});
 			}
 			loadLuaTable([DB.LUA_PATH + "datainfo/accessoryid.lub", DB.LUA_PATH + "datainfo/accname.lub"], "AccNameTable", mergeAccessoryNames, onLoad(), null, false);
 			loadLuaTable([DB.LUA_PATH + "datainfo/spriterobeid.lub", DB.LUA_PATH + "datainfo/spriterobename.lub"], "RobeNameTable", mergeRobeNames, onLoad(), null, false);
@@ -288166,13 +288219,7 @@ function createDBLoadPlan(DB, context) {
 			if (Configs.get("enableAchievements") && PACKETVER.value >= 20150513) loadLuaValue(resolveSystemFile("System/achievement_list.lub"), "achievement_tbl", mergeAchievements, onLoad());
 			if (Configs.get("enableCashShop") && PACKETVER.value >= 2018e4) loadCashShopBanner(DB.LUA_PATH + "datainfo/tb_cashshop_banner.lub", null, onLoad());
 		} else {
-			loadTable("data/num2itemdisplaynametable.txt", "#", 2, legacyItemRows.unidentifiedDisplayName, onLoad(), true);
-			loadTable("data/num2itemresnametable.txt", "#", 2, legacyItemRows.unidentifiedResourceName, onLoad());
-			loadTable("data/num2itemdesctable.txt", "#", 2, legacyItemRows.unidentifiedDescriptionName, onLoad(), true);
-			loadTable("data/idnum2itemdisplaynametable.txt", "#", 2, legacyItemRows.identifiedDisplayName, onLoad(), true);
-			loadTable("data/idnum2itemresnametable.txt", "#", 2, legacyItemRows.identifiedResourceName, onLoad());
-			loadTable("data/idnum2itemdesctable.txt", "#", 2, legacyItemRows.identifiedDescriptionName, onLoad(), true);
-			loadTable("data/itemslotcounttable.txt", "#", 2, legacyItemRows.slotCount, onLoad());
+			loadLegacyItemTables(onLoad());
 			loadTable("data/skilldesctable.txt", "#", 2, parseLegacySkillDescription, onLoad(), true);
 			loadTable("data/questid2display.txt", "#", 6, parseQuestEntry, onLoad(), true);
 		}
