@@ -80,7 +80,15 @@ class FileManager {
 			if (fs) {
 				content = fs.readFileSync(grfList);
 			} else if ((files = FileSystem.search(grfList)).length) {
-				content = new FileReaderSync().readAsText(files[0]);
+				// A local file picked earlier (or saved by the browser) can stop being readable:
+				// moved, locked by another program, or a cloud "online-only" file. Fall back to
+				// loading every GRF instead of crashing the loader thread.
+				try {
+					content = new FileReaderSync().readAsText(files[0]);
+				} catch (e) {
+					console.warn(`[FileManager] Could not read "${grfList}" (${e && e.name}); loading every GRF instead.`);
+					grfList = /\.grf$/i;
+				}
 			} else {
 				grfList = /\.grf$/i;
 			}
