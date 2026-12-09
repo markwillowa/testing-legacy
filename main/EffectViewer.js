@@ -79103,6 +79103,8 @@ var init_Controls = __esmMin((() => {
 		noshift: false,
 		snap: false,
 		itemsnap: false,
+		q1: false,
+		q2: false,
 		attackTargetMode: 0,
 		joyQuick: 0,
 		joyDeadline: .1,
@@ -85278,7 +85280,7 @@ var init_Background = __esmMin((() => {
 	};
 }));
 // src/Controls/KeyEventHandler.js
-var KEYS, onKeyEvent;
+var KEYS, onKeyEvent, onMouseEvent, resetKeys;
 var init_KeyEventHandler = __esmMin((() => {
 	KEYS = {
 		CTRL: false,
@@ -85443,16 +85445,21 @@ var init_KeyEventHandler = __esmMin((() => {
 		KEYS.CTRL = !!event.ctrlKey;
 		KEYS.ALT = !!event.altKey;
 	};
-	window.addEventListener("keydown", onKeyEvent);
-	window.addEventListener("keyup", onKeyEvent);
-	/**
-	* Reset keys state when window got focused
-	*/
-	window.addEventListener("focus", () => {
+	window.addEventListener("keydown", onKeyEvent, true);
+	window.addEventListener("keyup", onKeyEvent, true);
+	onMouseEvent = (event) => {
+		KEYS.CTRL = !!event.ctrlKey;
+		KEYS.ALT = !!event.altKey;
+	};
+	window.addEventListener("mousedown", onMouseEvent, true);
+	window.addEventListener("mousemove", onMouseEvent, true);
+	resetKeys = () => {
 		KEYS.SHIFT = false;
 		KEYS.CTRL = false;
 		KEYS.ALT = false;
-	});
+	};
+	window.addEventListener("focus", resetKeys);
+	window.addEventListener("blur", resetKeys);
 	/**
 	* Get the actual focused element, piercing through Shadow DOM boundaries.
 	* In Light DOM, document.activeElement returns the focused element directly.
@@ -150509,7 +150516,9 @@ var init_UI = __esmMin((() => {
 		guildMemberListSorted: true,
 		li: true,
 		notrade: false,
-		notalkmsg: true
+		notalkmsg: true,
+		skillfail: false,
+		notalkmsg2: false
 	}, 1);
 }));
 // src/Core/PerfProbe.js
@@ -227254,6 +227263,7 @@ function adler32(data) {
 * @param {object} pkt - PACKET.ZC.NOTIFY_HP_TO_GROUPM
 */
 function onMemberTalk(pkt) {
+	if (UI_default.notalkmsg2) return;
 	ChatBox_default.addText(pkt.msg, ChatBox_default.TYPE.GUILD, ChatBox_default.FILTER.GUILD);
 }
 /**
@@ -251553,6 +251563,42 @@ var init_ProcessCommand = __esmMin((() => {
 				UI_default.save();
 				this.addText(UI_default.notalkmsg ? "Chat room messages will not be shown in the chat window. [/notalkmsg ON]" : "Chat room messages will be shown in the chat window. [/notalkmsg OFF]", this.TYPE.INFO, this.FILTER.PUBLIC_LOG);
 			}
+		},
+		skillfail: {
+			description: "Hides \"skill has failed\" messages",
+			callback: function() {
+				UI_default.skillfail = !UI_default.skillfail;
+				UI_default.save();
+				this.addText(UI_default.skillfail ? "Skill failure messages will be hidden. [/skillfail ON]" : "Skill failure messages will be shown. [/skillfail OFF]", this.TYPE.INFO, this.FILTER.PUBLIC_LOG);
+			},
+			aliases: ["sf"]
+		},
+		notalkmsg2: {
+			description: "Hides public and guild chat from the main chat window",
+			callback: function() {
+				UI_default.notalkmsg2 = !UI_default.notalkmsg2;
+				UI_default.save();
+				this.addText(UI_default.notalkmsg2 ? "Public and guild chat will not be shown in the chat window. [/notalkmsg2 ON]" : "Public and guild chat will be shown in the chat window. [/notalkmsg2 OFF]", this.TYPE.INFO, this.FILTER.PUBLIC_LOG);
+			},
+			aliases: ["nm2"]
+		},
+		q1: {
+			description: "Right-click uses the skill on the F9 hotkey",
+			callback: function() {
+				Controls_default.q1 = !Controls_default.q1;
+				Controls_default.save();
+				this.addText(Controls_default.q1 ? "Right-click will use the F9 hotkey skill. [/q1 ON]" : "Right-click is back to normal. [/q1 OFF]", this.TYPE.INFO, this.FILTER.PUBLIC_LOG);
+			},
+			aliases: ["quickspell1"]
+		},
+		q2: {
+			description: "Mouse wheel uses the skills on the F7 and F8 hotkeys",
+			callback: function() {
+				Controls_default.q2 = !Controls_default.q2;
+				Controls_default.save();
+				this.addText(Controls_default.q2 ? "Mouse wheel will use the F7 (up) and F8 (down) hotkey skills. [/q2 ON]" : "Mouse wheel zooms the camera again. [/q2 OFF]", this.TYPE.INFO, this.FILTER.PUBLIC_LOG);
+			},
+			aliases: ["quickspell2"]
 		},
 		aura: {
 			description: "Minimizes the aura effect for level 99 and 175 characters",
@@ -338517,8 +338563,20 @@ function onMouseUp(event) {
 			if (_rightClickPosition[0] === Mouse.screen.x && _rightClickPosition[1] === Mouse.screen.y && !KEYS.SHIFT) {
 				entity = EntityManager.getOverEntity();
 				if (entity && entity !== SessionStorage_default.Entity) entity.onContextMenu();
+				else if (Controls_default.q1) useHotkeySlot(8);
 			}
+			_rightClickPosition[0] = -1;
+			_rightClickPosition[1] = -1;
 	}
+}
+/**
+* Use a hotkey bar slot, as if its key (F1..F9 row) was pressed
+*
+* @param {number} index - slot index (6 = F7, 7 = F8, 8 = F9)
+*/
+function useHotkeySlot(index) {
+	const shortCut = UIManager.getComponent("ShortCut");
+	if (shortCut && shortCut.onShortCut) shortCut.onShortCut({ cmd: "EXECUTE" + index });
 }
 /**
 * Zoom feature
@@ -338527,6 +338585,14 @@ function onMouseWheel(event) {
 	if (Mouse.state === Mouse.MOUSE_STATE.USESKILL) {
 		if (event.deltaY < 0) SkillTargetSelection_default.setSkillLevelDelta(1);
 		else SkillTargetSelection_default.setSkillLevelDelta(-1);
+		return;
+	}
+	if (Controls_default.q2 && event.deltaY !== 0) {
+		const now = Date.now();
+		if (now - _lastWheelSkill >= WHEEL_SKILL_DELAY) {
+			_lastWheelSkill = now;
+			useHotkeySlot(event.deltaY < 0 ? 6 : 7);
+		}
 		return;
 	}
 	const delta = event.deltaY < 0 ? 1 : event.deltaY > 0 ? -1 : 0;
@@ -338632,7 +338698,7 @@ function isFreeCell$1(x, y) {
 	});
 	return free;
 }
-var _rightClickPosition, MapControl;
+var _rightClickPosition, MapControl, WHEEL_SKILL_DELAY, _lastWheelSkill;
 var init_MapControl = __esmMin((() => {
 	init_Configs();
 	init_DBManager();
@@ -338689,6 +338755,8 @@ var init_MapControl = __esmMin((() => {
 			window.addEventListener("mouseup", onMouseUpCapture, true);
 		}
 	};
+	WHEEL_SKILL_DELAY = 200;
+	_lastWheelSkill = 0;
 }));
 // src/UI/Components/Vending/VendingModelMessage/VendingModelMessage.html?raw
 var VendingModelMessage_default$2;
@@ -340884,14 +340952,30 @@ var init_ShortCuts = __esmMin((() => {
 // src/UI/Components/CommandList/CommandList.html?raw
 var CommandList_default$2;
 var init_CommandList$2 = __esmMin((() => {
-	CommandList_default$2 = "<div id=\"CommandList\">\r\n	<div class=\"titlebar\" data-background=\"basic_interface/titlebar_mid.bmp\">\r\n		<div class=\"left\">\r\n			<button\r\n				class=\"base\"\r\n				data-background=\"basic_interface/sys_base_off.bmp\"\r\n				data-hover=\"basic_interface/sys_base_on.bmp\"\r\n			></button>\r\n			<span class=\"text\">Command List</span>\r\n		</div>\r\n		<div class=\"right\">\r\n			<button\r\n				class=\"base close\"\r\n				data-background=\"basic_interface/sys_close_off.bmp\"\r\n				data-hover=\"basic_interface/sys_close_on.bmp\"\r\n			></button>\r\n		</div>\r\n		<div class=\"clear\"></div>\r\n	</div>\r\n	<div class=\"panel\">\r\n		<table class=\"list\"></table>\r\n	</div>\r\n</div>\r\n";
+	CommandList_default$2 = "<div id=\"CommandList\">\r\n	<div class=\"titlebar\" data-background=\"basic_interface/titlebar_mid.bmp\">\r\n		<div class=\"left\">\r\n			<button\r\n				class=\"base\"\r\n				data-background=\"basic_interface/sys_base_off.bmp\"\r\n				data-hover=\"basic_interface/sys_base_on.bmp\"\r\n			></button>\r\n			<span class=\"text\">Command List</span>\r\n		</div>\r\n		<div class=\"right\">\r\n			<button\r\n				class=\"base close\"\r\n				data-background=\"basic_interface/sys_close_off.bmp\"\r\n				data-hover=\"basic_interface/sys_close_on.bmp\"\r\n			></button>\r\n		</div>\r\n		<div class=\"clear\"></div>\r\n	</div>\r\n	<div class=\"body\">\r\n		<div class=\"tabs\">\r\n			<div class=\"tab active\" data-tab=\"toggle\"><span>ON/OFF</span></div>\r\n			<div class=\"tab\" data-tab=\"exe\"><span>EXE</span></div>\r\n		</div>\r\n		<div class=\"panel\">\r\n			<div class=\"grid toggle\"></div>\r\n			<div class=\"grid exe\" style=\"display: none\"></div>\r\n		</div>\r\n	</div>\r\n</div>\r\n";
 }));
 // src/UI/Components/CommandList/CommandList.css?raw
 var CommandList_default$1;
 var init_CommandList$1 = __esmMin((() => {
-	CommandList_default$1 = ":host {\r\n	top: 100px;\r\n	left: 100px;\r\n	width: 300px;\r\n}\r\n\r\n#CommandList {\r\n	position: absolute;\r\n	width: 300px;\r\n	background: white;\r\n	border-radius: 2px;\r\n	font-size: 11px;\r\n}\r\n\r\n#CommandList .titlebar {\r\n	width: 100%;\r\n	height: 17px;\r\n	background-color: white;\r\n	background-repeat: repeat-x;\r\n	border-radius: 3px 3px 0px 0px;\r\n}\r\n#CommandList .titlebar .base {\r\n	width: 11px;\r\n	height: 11px;\r\n	border: none;\r\n	background-color: transparent;\r\n	background-repeat: no-repeat;\r\n	vertical-align: middle;\r\n}\r\n#CommandList .titlebar .text {\r\n	text-shadow: 1px 1px white;\r\n	vertical-align: -2px;\r\n	display: inline-block;\r\n	white-space: nowrap;\r\n	height: 13px;\r\n	font-size: 11px;\r\n	font-weight: bold;\r\n}\r\n#CommandList .titlebar .left {\r\n	margin-left: 3px;\r\n	float: left;\r\n}\r\n#CommandList .titlebar .right {\r\n	float: right;\r\n	margin-right: 3px;\r\n}\r\n#CommandList .titlebar .clear {\r\n	clear: both;\r\n}\r\n\r\n#CommandList .panel {\r\n	max-height: 360px;\r\n	overflow-y: auto;\r\n	padding: 3px 5px 5px;\r\n}\r\n#CommandList .list {\r\n	width: 100%;\r\n	border-collapse: collapse;\r\n}\r\n#CommandList .list tr {\r\n	cursor: pointer;\r\n}\r\n#CommandList .list tr:hover {\r\n	background-color: #e6eefa;\r\n}\r\n#CommandList .list td {\r\n	padding: 2px 3px;\r\n	vertical-align: middle;\r\n}\r\n#CommandList .list .cmd {\r\n	font-weight: bold;\r\n	white-space: nowrap;\r\n}\r\n#CommandList .list .desc {\r\n	color: #555;\r\n}\r\n#CommandList .list input {\r\n	margin: 0;\r\n	cursor: pointer;\r\n}\r\n";
+	CommandList_default$1 = ":host {\r\n	top: 100px;\r\n	left: 100px;\r\n	width: 248px;\r\n}\r\n\r\n#CommandList {\r\n	position: absolute;\r\n	width: 248px;\r\n	background: white;\r\n	border-radius: 2px;\r\n	font-size: 12px;\r\n	box-shadow: 0 0 0 1px #b5bfcf;\r\n}\r\n\r\n#CommandList .titlebar {\r\n	width: 100%;\r\n	height: 17px;\r\n	background-color: white;\r\n	background-repeat: repeat-x;\r\n	border-radius: 3px 3px 0px 0px;\r\n}\r\n#CommandList .titlebar .base {\r\n	width: 11px;\r\n	height: 11px;\r\n	border: none;\r\n	background-color: transparent;\r\n	background-repeat: no-repeat;\r\n	vertical-align: middle;\r\n}\r\n#CommandList .titlebar .text {\r\n	text-shadow: 1px 1px white;\r\n	vertical-align: -2px;\r\n	display: inline-block;\r\n	white-space: nowrap;\r\n	height: 13px;\r\n	font-size: 11px;\r\n	font-weight: bold;\r\n}\r\n#CommandList .titlebar .left {\r\n	margin-left: 3px;\r\n	float: left;\r\n}\r\n#CommandList .titlebar .right {\r\n	float: right;\r\n	margin-right: 3px;\r\n}\r\n#CommandList .titlebar .clear {\r\n	clear: both;\r\n}\r\n\r\n/* Body: vertical tab strip on the left, command grid on the right */\r\n#CommandList .body {\r\n	display: flex;\r\n	height: 164px;\r\n	padding: 2px 2px 4px 0;\r\n}\r\n\r\n#CommandList .tabs {\r\n	width: 18px;\r\n	flex: none;\r\n	display: flex;\r\n	flex-direction: column;\r\n}\r\n#CommandList .tab {\r\n	height: 56px;\r\n	margin-bottom: 2px;\r\n	border: 1px solid #b5bfcf;\r\n	border-left: none;\r\n	border-radius: 0 3px 3px 0;\r\n	background: #e7ebf2;\r\n	color: #555;\r\n	cursor: pointer;\r\n	display: flex;\r\n	align-items: center;\r\n	justify-content: center;\r\n}\r\n#CommandList .tab span {\r\n	writing-mode: vertical-rl;\r\n	transform: rotate(180deg);\r\n	font-size: 10px;\r\n	white-space: nowrap;\r\n}\r\n#CommandList .tab.active {\r\n	background: white;\r\n	color: #000;\r\n	font-weight: bold;\r\n}\r\n\r\n#CommandList .panel {\r\n	flex: 1;\r\n	overflow-y: scroll;\r\n	padding-left: 6px;\r\n}\r\n\r\n#CommandList .grid {\r\n	display: grid;\r\n	grid-template-columns: 1fr 1fr;\r\n	grid-auto-rows: 20px;\r\n	column-gap: 4px;\r\n}\r\n\r\n#CommandList .item {\r\n	display: flex;\r\n	align-items: center;\r\n	white-space: nowrap;\r\n	cursor: pointer;\r\n	overflow: hidden;\r\n}\r\n#CommandList .item:hover .name {\r\n	color: #1c5bb5;\r\n}\r\n#CommandList .item .name {\r\n	margin-left: 6px;\r\n}\r\n\r\n/* ON/OFF badge */\r\n#CommandList .badge {\r\n	flex: none;\r\n	width: 20px;\r\n	height: 12px;\r\n	line-height: 12px;\r\n	border-radius: 6px;\r\n	font-size: 8px;\r\n	font-weight: bold;\r\n	text-align: center;\r\n	color: #8a8a8a;\r\n	background: #eeeeee;\r\n	border: 1px solid #b4b4b4;\r\n}\r\n#CommandList .item.on .badge {\r\n	color: #2f7d22;\r\n	background: #e3f4dc;\r\n	border-color: #6fb35f;\r\n}\r\n\r\n/* EXE tab: one-shot commands, no state */\r\n#CommandList .exe .badge {\r\n	color: #3a5f9a;\r\n	background: #e6eefa;\r\n	border-color: #8aa4cf;\r\n}\r\n";
 }));
 // src/UI/Components/CommandList/CommandList.js
+function makeItem(cmd, title, badgeText) {
+	const item = document.createElement("div");
+	item.className = "item";
+	item.dataset.cmd = cmd;
+	item.title = title || "";
+	item.innerHTML = "<span class=\"badge\"></span><span class=\"name\"></span>";
+	item.querySelector(".badge").textContent = badgeText;
+	item.querySelector(".name").textContent = "/" + cmd;
+	item.addEventListener("mousedown", (event) => event.stopImmediatePropagation());
+	item.addEventListener("click", (event) => {
+		event.preventDefault();
+		ProcessCommand_default.processCommand.call(ChatBox_default, cmd);
+		CommandList.refresh();
+	});
+	return item;
+}
 var CommandList, _preferences$12, CommandList_default;
 var init_CommandList = __esmMin((() => {
 	init_Preferences$1();
@@ -340917,7 +341001,11 @@ var init_CommandList = __esmMin((() => {
 		show: false
 	}, 1);
 	/**
-	* The toggles, in display order. `state` reads the preference the command flips.
+	* ON/OFF tab, in display order (filled left to right, two per row, matching the
+	* official Alt+Y window: /notrade /noshift, /noctrl /skillfail, ...).
+	* `state` reads the preference the command flips; the description shows as a
+	* tooltip. A command this client does not register is skipped by the
+	* isEnabled() filter.
 	*/
 	CommandList.commands = [
 		{
@@ -340926,9 +341014,9 @@ var init_CommandList = __esmMin((() => {
 			state: () => UI_default.notrade
 		},
 		{
-			cmd: "notalkmsg",
-			label: "Hide chat room talk in chat window",
-			state: () => UI_default.notalkmsg
+			cmd: "noshift",
+			label: "Support skills without Shift",
+			state: () => Controls_default.noshift
 		},
 		{
 			cmd: "noctrl",
@@ -340936,9 +341024,89 @@ var init_CommandList = __esmMin((() => {
 			state: () => Controls_default.noctrl
 		},
 		{
-			cmd: "noshift",
-			label: "Support skills without Shift",
-			state: () => Controls_default.noshift
+			cmd: "skillfail",
+			label: "Hide skill failure messages",
+			state: () => UI_default.skillfail
+		},
+		{
+			cmd: "notalkmsg",
+			label: "Hide chat room talk in chat window",
+			state: () => UI_default.notalkmsg
+		},
+		{
+			cmd: "notalkmsg2",
+			label: "Hide public and guild chat in chat window",
+			state: () => UI_default.notalkmsg2
+		},
+		{
+			cmd: "showname",
+			label: "Bold name font",
+			state: () => Map_default.showname
+		},
+		{
+			cmd: "fog",
+			label: "Fog",
+			state: () => Map_default.fog
+		},
+		{
+			cmd: "aura",
+			label: "Simplified level 99 aura",
+			state: () => Map_default.aura > 1
+		},
+		{
+			cmd: "aura2",
+			label: "Level 99 aura off",
+			state: () => Map_default.aura === 0
+		},
+		{
+			cmd: "window",
+			label: "Window snapping",
+			state: () => UI_default.windowmagnet
+		},
+		{
+			cmd: "miss",
+			label: "Show \"miss\"",
+			state: () => Map_default.miss
+		},
+		{
+			cmd: "q1",
+			label: "Right-click uses the F9 hotkey skill",
+			state: () => Controls_default.q1
+		},
+		{
+			cmd: "q2",
+			label: "Mouse wheel uses the F7/F8 hotkey skills",
+			state: () => Controls_default.q2
+		},
+		{
+			cmd: "effect",
+			label: "Skill effects",
+			state: () => Map_default.effect
+		},
+		{
+			cmd: "bgm",
+			label: "Background music",
+			state: () => Audio_default.BGM.play
+		},
+		{
+			cmd: "sound",
+			label: "Sound effects",
+			state: () => Audio_default.Sound.play
+		},
+		{
+			cmd: "mineffect",
+			label: "Minimized effects",
+			state: () => Map_default.mineffect
+		},
+		{
+			cmd: "lightmap",
+			label: "Lightmap",
+			state: () => Map_default.lightmap
+		},
+		{
+			cmd: "li",
+			label: "Friend/guild login messages",
+			state: () => UI_default.li
 		},
 		{
 			cmd: "snap",
@@ -340951,77 +341119,43 @@ var init_CommandList = __esmMin((() => {
 			state: () => Controls_default.itemsnap
 		},
 		{
-			cmd: "li",
-			label: "Friend/guild login messages",
-			state: () => UI_default.li
-		},
-		{
-			cmd: "window",
-			label: "Window snapping",
-			state: () => UI_default.windowmagnet
-		},
-		{
-			cmd: "sound",
-			label: "Sound effects",
-			state: () => Audio_default.Sound.play
-		},
-		{
-			cmd: "bgm",
-			label: "Background music",
-			state: () => Audio_default.BGM.play
-		},
-		{
-			cmd: "effect",
-			label: "Skill effects",
-			state: () => Map_default.effect
-		},
-		{
-			cmd: "mineffect",
-			label: "Minimized effects",
-			state: () => Map_default.mineffect
-		},
-		{
-			cmd: "miss",
-			label: "Show \"miss\"",
-			state: () => Map_default.miss
-		},
-		{
-			cmd: "fog",
-			label: "Fog",
-			state: () => Map_default.fog
-		},
-		{
-			cmd: "lightmap",
-			label: "Lightmap",
-			state: () => Map_default.lightmap
-		},
-		{
-			cmd: "showname",
-			label: "Bold name font",
-			state: () => Map_default.showname
-		},
-		{
 			cmd: "camera",
 			label: "Smooth camera",
 			state: () => Camera_default.smooth
 		}
 	];
+	/**
+	* EXE tab: one-shot commands that need no argument.
+	*/
+	CommandList.exeCommands = [
+		"stand",
+		"bangbang",
+		"bingbing",
+		"who",
+		"memo",
+		"q",
+		"leave",
+		"exall",
+		"inall",
+		"hoai",
+		"merai",
+		"alchemist",
+		"blacksmith",
+		"taekwon"
+	];
 	CommandList.init = function init() {
 		const root = this.getRoot();
-		const list = root.querySelector(".list");
-		CommandList.commands.filter((entry) => ProcessCommand_default.isEnabled(entry.cmd)).forEach((entry) => {
-			const row = document.createElement("tr");
-			row.dataset.cmd = entry.cmd;
-			row.innerHTML = "<td><input type=\"checkbox\" /></td><td class=\"cmd\"></td><td class=\"desc\"></td>";
-			row.querySelector(".cmd").textContent = "/" + entry.cmd;
-			row.querySelector(".desc").textContent = entry.label;
-			row.addEventListener("mousedown", (event) => event.stopImmediatePropagation());
-			row.addEventListener("click", (event) => {
-				event.preventDefault();
-				ProcessCommand_default.processCommand.call(ChatBox_default, entry.cmd);
-				CommandList.refresh();
+		const toggleGrid = root.querySelector(".grid.toggle");
+		const exeGrid = root.querySelector(".grid.exe");
+		CommandList.commands.filter((entry) => ProcessCommand_default.isEnabled(entry.cmd)).forEach((entry) => toggleGrid.appendChild(makeItem(entry.cmd, entry.label, "OFF")));
+		CommandList.exeCommands.filter((cmd) => ProcessCommand_default.isEnabled(cmd)).forEach((cmd) => exeGrid.appendChild(makeItem(cmd, "", "EXE")));
+		root.querySelectorAll(".tab").forEach((tab) => {
+			tab.addEventListener("mousedown", (event) => event.stopImmediatePropagation());
+			tab.addEventListener("click", () => {
+				root.querySelectorAll(".tab").forEach((t) => t.classList.toggle("active", t === tab));
+				toggleGrid.style.display = tab.dataset.tab === "toggle" ? "" : "none";
+				exeGrid.style.display = tab.dataset.tab === "exe" ? "" : "none";
 			});
-			list.appendChild(row);
 		});
 		root.querySelectorAll(".base").forEach((btn) => {
 			btn.addEventListener("mousedown", (event) => event.stopImmediatePropagation());
@@ -341051,9 +341185,10 @@ var init_CommandList = __esmMin((() => {
 		CommandList.commands.forEach((entry) => {
 			byCmd[entry.cmd] = entry;
 		});
-		this.getRoot().querySelectorAll(".list tr").forEach((row) => {
-			const entry = byCmd[row.dataset.cmd];
-			row.querySelector("input").checked = !!entry.state();
+		this.getRoot().querySelectorAll(".grid.toggle .item").forEach((item) => {
+			const on = !!byCmd[item.dataset.cmd].state();
+			item.classList.toggle("on", on);
+			item.querySelector(".badge").textContent = on ? "ON" : "OFF";
 		});
 	};
 	CommandList.onShortCut = function onShortCut(key) {
@@ -348045,7 +348180,7 @@ function onEntityTalk(pkt) {
 	}
 	type = ChatBox_default.TYPE.PUBLIC;
 	const entity = EntityManager.get(pkt.GID);
-	ChatBox_default.addText(pkt.msg, type, ChatBox_default.FILTER.PUBLIC_CHAT, null, false);
+	if (!UI_default.notalkmsg2) ChatBox_default.addText(pkt.msg, type, ChatBox_default.FILTER.PUBLIC_CHAT, null, false);
 	if (entity) {
 		pkt.msg = pkt.msg.replace(/<ITEMLINK>.*?<\/ITEMLINK>|<ITEML>.*?<\/ITEML>|<ITEM>.*?<\/ITEM>/gi, function(match) {
 			return "<" + DB.getItemNameFromLink(match) + ">";
@@ -352966,7 +353101,7 @@ function onSkillResult(pkt) {
 			break;
 		case 83: error = 661;
 	}
-	if (error) {
+	if (error && !UI_default.skillfail) {
 		if (pkt.itemId > 0 && pkt.NUM > 0 && error === 1536) {
 			const itemInfo = DB.getItemInfo(pkt.itemId);
 			const itemName = itemInfo.identifiedDisplayName || itemInfo.unidentifiedDisplayName || `Item ${pkt.itemId}`;
@@ -353427,6 +353562,7 @@ var init_Skill = __esmMin((() => {
 	init_PokJukWeatherEffect();
 	init_SakuraWeatherEffect();
 	init_CloudWeatherEffect();
+	init_UI();
 	/**
 	* Send back informations from server
 	* The user want to modify the shortcut
