@@ -51,6 +51,12 @@
 	color: var(--fr-ink);
 	background: var(--fr-btn-hover);
 	border-color: var(--fr-focus);
+}
+/* No zoom or spin on hover; keep the fit-to-screen scale */
+#intro .btn_about:hover {
+	transform: scale(var(--cx, 1), var(--cy, 1));
+}
+#intro .btn_settings:hover {
 	transform: none;
 }
 #intro .btn_about {
@@ -132,11 +138,12 @@
 	box-shadow: none;
 	transition: none;
 }
+/* Same size in every state: keep the launcher's fit-to-screen scale (--cx / --cy), no lift */
 #intro .btn_play:hover,
 #intro .btn_play:active {
 	background: var(--fr-primary-hover);
 	box-shadow: none;
-	transform: translateX(-50%);
+	transform: translateX(-50%) scale(var(--cx, 1), var(--cy, 1));
 }
 
 /* Overlays */
