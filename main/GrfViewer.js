@@ -78305,7 +78305,7 @@ var init_Themes = __esmMin((() => {
 		frost: {
 			fonts: null,
 			base: base_default,
-			background: "themes/frost/background.jpg",
+			background: "../pwa/background.jpg",
 			backgroundColor: "#4a6f93",
 			loadingBox: {
 				font: "13px \"Trebuchet MS\", Tahoma, Verdana, sans-serif",
