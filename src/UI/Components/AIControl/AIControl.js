@@ -2,8 +2,9 @@
  * UI/Components/AIControl/AIControl.js
  *
  * AI Control window (Alt+B, or the AI Control item): sets up this server's Auto AI.
- * Tabs: Hunt (monsters on the map, quick potion lines), Skills, Potions (HP / SP lists,
- * buff items), Bot (mode, safety, death and rest rules), Gather (plants), PvP, Loot.
+ * Tabs: Hunt (every monster on the map, 8 at a time, quick potion lines), Skills (with Normal
+ * Attack), Potions (HP / SP lists, buying more, buff items), Bot (mode, map, teleport, going
+ * home, recovery), Roam (activities and chat lines), PvP (arenas), Loot.
  *
  * The settings live on the server (rAthena src/map/autoai.cpp). Each change sends one text
  * command (PACKET.CZ.AI_CONTROL, 0x0cf0) and the server answers with all settings
@@ -39,13 +40,30 @@ AIControl.render = () => htmlText;
 AIControl.mouseMode = GUIComponent.MouseMode.STOP;
 
 const _preferences = Preferences.get('AIControl', { x: 120, y: 80, mode: 'hunt' }, 1.0);
+// Gather was replaced by Roam
+if (_preferences.mode === 'gather') {
+	_preferences.mode = 'roam';
+}
 
 /** Buff item slots shown (the server keeps up to 8) */
 const BUFF_SLOTS = 5;
 /** Bag cards per page */
 const BAG_PAGE = 8;
-/** Most monster rules, plants and loot list items (same as the server) */
-const MAX_RULES = 20;
+/** Monster cards per page on the Hunt tab */
+const MOB_PAGE = 8;
+/** Most loot list items (same as the server) */
+const MAX_LOOT = 20;
+/** Most monster rules (same as the server) */
+const MAX_RULES = 40;
+/** Roam chat lines and their length (same as the server) */
+const MAX_CHAT = 10;
+const CHAT_LEN = 60;
+/** Skill list entry for a normal attack */
+const NORMAL_ATTACK = 0;
+/** Teleport skill, Fly Wing, Butterfly Wing */
+const AL_TELEPORT = 26;
+const FLY_WING = 601;
+const BUTTERFLY_WING = 602;
 /** Items never offered as buff items: Fly Wing, Butterfly Wing, Old Blue Box, Dead Branch, Bloody Branch, AI Control (7350) */
 const SKIP_BUFF_ITEMS = [601, 602, 603, 604, 12103, 7350];
 /** "When it wears off" or every N minutes */
@@ -59,41 +77,54 @@ const BUFF_INTERVALS = [
 /** Monster rules */
 const RULE = { NONE: 0, HUNT: 1, AVOID: 2 };
 /** Flags of a monster in the map list */
-const MOB_FLAG = { BOSS: 1, AGGRESSIVE: 2, PLANT: 4 };
+const MOB_FLAG = { BOSS: 1, AGGRESSIVE: 2, PLANT: 4, MVP: 8 };
+const RACES = ['Formless', 'Undead', 'Brute', 'Plant', 'Insect', 'Fish', 'Demon', 'Demi-Human', 'Angel', 'Dragon'];
+const ELEMENTS = ['Neutral', 'Water', 'Earth', 'Fire', 'Wind', 'Poison', 'Holy', 'Shadow', 'Ghost', 'Undead'];
+const SIZES = ['Small', 'Medium', 'Large'];
 
 /** Window options: [default, min, max], as on the server (ai_opt_info) */
 const OPTS = {
-	loot: [1, 0, 3],
+	loot: [1, 0, 4],
+	lootcards: [0, 0, 1],
 	lootrange: [14, 1, 14],
 	lootweight: [90, 50, 90],
 	ondeath: [0, 0, 1],
 	maxdeath: [0, 0, 99],
 	sithp: [0, 0, 90],
 	sitsp: [0, 0, 90],
-	nopots: [0, 0, 1],
-	overweight: [0, 0, 1],
+	nopots: [0, 0, 2],
+	overweight: [0, 0, 2],
+	home: [0, 0, 4],
+	buyhp: [0, 0, 500],
+	buysp: [0, 0, 500],
 	avoidboss: [0, 0, 1],
 	avoidpc: [0, 0, 15],
-	gfight: [1, 0, 1],
 	pparty: [1, 0, 1],
 	pguild: [1, 0, 1],
 	pmobs: [0, 0, 1],
 	pweak: [1, 0, 1],
-	prun: [0, 0, 10]
+	prun: [0, 0, 10],
+	rfight: [1, 0, 1],
+	rsit: [1, 0, 1],
+	rchat: [0, 0, 1],
+	rchatmin: [5, 1, 60],
+	remote: [1, 0, 1],
+	rnpc: [1, 0, 1],
+	rmaps: [0, 0, 1]
 };
 
 const MODE_NOTES = {
-	roam: 'Walks around the map and only fights back.',
+	roam: 'Walks around like a player: sits, chats, looks at NPCs. Set it up on the Roam tab.',
 	hunt: 'Hunts the monsters picked on the Hunt tab (or all), uses your skills and loots.',
-	gather: 'Gathers the plants picked on the Gather tab (or all).',
-	pvp: 'Fights players; set it up on the PvP tab. Only on PvP, GvG and battleground maps.'
+	pvp: 'Goes into the PvP arena picked on the PvP tab and fights players there.'
 };
 
 const LOOT_NOTES = [
 	'The AI picks up nothing.',
 	'The AI picks up everything it can reach.',
 	'The AI picks up only the items on the list.',
-	'The AI picks up everything except the items on the list.'
+	'The AI picks up everything except the items on the list.',
+	'The AI picks up cards only.'
 ];
 
 function defaultOpts() {
@@ -109,7 +140,14 @@ const _state = {
 	mode: 'none',
 	logoutStop: 0,
 	map: '',
-	skills: [], // { id, lv }
+	huntmap: '',
+	errand: '',
+	where: '',
+	pvpmap: '',
+	canwarp: 0,
+	cango: 0,
+	savemap: '',
+	skills: [], // { id, lv } (id 0 = normal attack)
 	buffs: [], // { id, minutes }
 	hp: { pct: 50, items: [] },
 	sp: { pct: 20, items: [] },
@@ -117,19 +155,23 @@ const _state = {
 	idle: 15,
 	fleehp: 0,
 	fleesp: 0,
-	max: { skills: 10, buffs: 8, pots: 3 },
+	max: { skills: 10, buffs: 8, pots: 4 },
 	opt: defaultOpts(),
 	mobs: new Map(), // mob id -> RULE
-	gather: [], // plant mob ids
 	lootlist: [], // item ids
+	roamchat: [], // chat lines
 	deaths: 0,
-	maplist: [] // { id, lv, count, flags, name }
+	maplist: [], // { id, lv, count, flags, alive, hp, race, element, elementLv, size, baseExp, jobExp, name }
+	fields: [], // { name, spawns }
+	arenas: [], // { name, users }
+	pvpnpc: null // "name@map", '' (none found) or null (not sent: @warp)
 };
 
 /** Where a click on a bag item goes: list 'hp' | 'sp' | 'buff', slot index */
 const _target = { list: 'hp', slot: 0 };
 let _page = 0;
 let _lootPage = 0;
+let _mobPage = 0;
 let _tab = 'hunt';
 /** Open across map changes (the AI teleports a lot) */
 let _open = false;
@@ -145,7 +187,7 @@ AIControl.parseState = function parseState(text) {
 			? list
 					.split(',')
 					.map(p => p.split(':').map(n => parseInt(n, 10)))
-					.filter(p => p[0] > 0)
+					.filter(p => p[0] >= 0 && !Number.isNaN(p[0]))
 			: [];
 	const ids = list =>
 		list
@@ -154,6 +196,7 @@ AIControl.parseState = function parseState(text) {
 					.map(n => parseInt(n, 10))
 					.filter(n => n > 0)
 			: [];
+	const num = v => parseInt(v, 10) || 0;
 
 	String(text || '')
 		.split('\n')
@@ -166,19 +209,35 @@ AIControl.parseState = function parseState(text) {
 			const value = line.slice(eq + 1);
 			switch (key) {
 				case 'mode':
-					_state.mode = value || 'none';
+					_state.mode = value === 'gather' ? 'roam' : value || 'none';
 					break;
 				case 'logoutstop':
-					_state.logoutStop = parseInt(value, 10) || 0;
+					_state.logoutStop = num(value);
 					break;
 				case 'map':
-					_state.map = value;
+				case 'huntmap':
+				case 'errand':
+				case 'where':
+				case 'pvpmap':
+				case 'savemap':
+					_state[key] = value;
+					break;
+				case 'canwarp':
+				case 'cango':
+					_state[key] = num(value);
+					break;
+				case 'pvpnpc':
+					_state.pvpnpc = value;
 					break;
 				case 'skills':
-					_state.skills = pairs(value).map(([id, lv]) => ({ id, lv }));
+					_state.skills = pairs(value)
+						.filter(([id, lv]) => id === NORMAL_ATTACK || lv > 0)
+						.map(([id, lv]) => ({ id, lv: lv || 1 }));
 					break;
 				case 'buffs':
-					_state.buffs = pairs(value).map(([id, minutes]) => ({ id, minutes: minutes || 0 }));
+					_state.buffs = pairs(value)
+						.filter(([id]) => id > 0)
+						.map(([id, minutes]) => ({ id, minutes: minutes || 0 }));
 					break;
 				case 'hp':
 				case 'sp': {
@@ -187,52 +246,82 @@ AIControl.parseState = function parseState(text) {
 					break;
 				}
 				case 'return':
-					_state.ret = parseInt(value, 10) || 0;
+					_state.ret = num(value);
 					break;
 				case 'idle':
 				case 'fleehp':
 				case 'fleesp':
 				case 'deaths':
-					_state[key] = parseInt(value, 10) || 0;
+					_state[key] = num(value);
 					break;
 				case 'max': {
 					const [skills, buffs, pots] = value.split(',').map(n => parseInt(n, 10));
-					_state.max = { skills: skills || 10, buffs: buffs || 8, pots: pots || 3 };
+					_state.max = { skills: skills || 10, buffs: buffs || 8, pots: pots || 4 };
 					break;
 				}
 				case 'opt':
 					value.split(',').forEach(part => {
 						const [name, v] = part.split(':');
 						if (name in OPTS && v !== undefined) {
-							_state.opt[name] = parseInt(v, 10) || 0;
+							_state.opt[name] = num(v);
 						}
 					});
 					break;
 				case 'mobs':
-					_state.mobs = new Map(pairs(value).filter(([, rule]) => rule === RULE.HUNT || rule === RULE.AVOID));
-					break;
-				case 'gather':
-					_state.gather = ids(value);
+					_state.mobs = new Map(
+						pairs(value).filter(([id, rule]) => id > 0 && (rule === RULE.HUNT || rule === RULE.AVOID))
+					);
 					break;
 				case 'lootlist':
 					_state.lootlist = ids(value);
 					break;
+				case 'roamchat':
+					_state.roamchat = value ? value.split('|').filter(Boolean) : [];
+					break;
+				case 'fields':
+					_state.fields = value
+						? value.split(';').map(part => {
+								const [name, spawns] = part.split(',');
+								return { name, spawns: num(spawns) };
+							})
+						: [];
+					break;
+				case 'arenas':
+					_state.arenas = value
+						? value.split(';').map(part => {
+								const [name, users] = part.split(',');
+								return { name, users: num(users) };
+							})
+						: [];
+					break;
 				case 'maplist':
 					_state.maplist = [];
+					_state.pvpnpc = null;
 					break;
 				case 'mob': {
-					// id,level,count,flags,name (the name may hold commas)
+					// id,level,spawned,flags,alive,hp,race,element,element lv,size,base exp,job exp,name
+					// (older servers: id,level,count,flags,name). The name may hold commas.
 					const parts = value.split(',');
 					const id = parseInt(parts[0], 10);
-					if (id > 0) {
-						_state.maplist.push({
-							id,
-							lv: parseInt(parts[1], 10) || 0,
-							count: parseInt(parts[2], 10) || 0,
-							flags: parseInt(parts[3], 10) || 0,
-							name: parts.slice(4).join(',')
-						});
+					if (!(id > 0)) {
+						break;
 					}
+					const full = parts.length >= 13;
+					_state.maplist.push({
+						id,
+						lv: num(parts[1]),
+						count: num(parts[2]),
+						flags: num(parts[3]),
+						alive: full ? num(parts[4]) : -1,
+						hp: full ? num(parts[5]) : 0,
+						race: full ? num(parts[6]) : -1,
+						element: full ? num(parts[7]) : -1,
+						elementLv: full ? num(parts[8]) : 0,
+						size: full ? num(parts[9]) : -1,
+						baseExp: full ? num(parts[10]) : 0,
+						jobExp: full ? num(parts[11]) : 0,
+						name: parts.slice(full ? 12 : 4).join(',')
+					});
 					break;
 				}
 			}
@@ -288,11 +377,11 @@ function sendMobs() {
 	const list = [..._state.mobs].map(([id, rule]) => `${id}:${rule}`);
 	send('mobs ' + (list.length ? list.join(',') : '-'));
 }
-function sendGather() {
-	send('gather ' + (_state.gather.length ? _state.gather.join(',') : '-'));
-}
 function sendLoot() {
 	send('lootlist ' + (_state.lootlist.length ? _state.lootlist.join(',') : '-'));
+}
+function sendChat() {
+	send('roamchat ' + (_state.roamchat.length ? _state.roamchat.join('|') : '-'));
 }
 
 // ── Data from the client ──────────────────────────────────────────
@@ -319,9 +408,16 @@ function setItemIcon(node, id) {
 	});
 }
 function skillName(id) {
+	if (id === NORMAL_ATTACK) {
+		return 'Normal Attack';
+	}
 	return (SkillInfo[id] && SkillInfo[id].SkillName) || DB.getSkillName(id) || `Skill #${id}`;
 }
 function setSkillIcon(node, id) {
+	if (id === NORMAL_ATTACK) {
+		node.classList.add('attack');
+		return;
+	}
 	if (SkillInfo[id] && SkillInfo[id].Name) {
 		Client.loadFile(`${DB.INTERFACE_PATH}item/${SkillInfo[id].Name}.bmp`, data => {
 			node.style.backgroundImage = `url(${data})`;
@@ -335,10 +431,20 @@ function monsterName(mob) {
 	const name = typeof DB.getMonsterName === 'function' ? DB.getMonsterName(mob.id) : '';
 	return name && name !== 'Unknown' ? name : `Monster #${mob.id}`;
 }
+/** Readable map name ("Prontera Field 8 (prt_fild08)") */
+function mapLabel(name) {
+	const nice = typeof DB.getMapName === 'function' ? DB.getMapName(`${name}.gat`, '') : '';
+	return nice && nice !== name ? `${nice} (${name})` : name;
+}
 /** Learned skills the AI can use (not passive) */
 function learnedSkills() {
 	const list = typeof SkillList.getSkills === 'function' ? SkillList.getSkills() : [];
 	return list.filter(sk => sk.level > 0 && sk.type);
+}
+function skillLevel(id) {
+	const list = typeof SkillList.getSkills === 'function' ? SkillList.getSkills() : [];
+	const sk = list.find(s => s.SKID === id);
+	return sk ? sk.level : 0;
 }
 /** One entry per item id, identified items only */
 function uniqueBag(filter) {
@@ -407,8 +513,11 @@ function makeSlot(list, index, id, extra) {
 			text.appendChild(extra);
 		}
 		setItemIcon(icon, id);
+		slot.title = itemName(id);
 	} else {
-		text.appendChild(el('span', 'name', '(empty – click to fill)'));
+		text.appendChild(el('span', 'name', 'Empty'));
+		text.appendChild(el('span', 'sub', 'Click, then pick from the bag'));
+		slot.title = 'Click this slot, then click an item in the bag below';
 	}
 	slot.appendChild(text);
 	const tools = el('span', 'tools');
@@ -443,8 +552,11 @@ function drawPotions(root, kind) {
 		slots.appendChild(makeSlot(kind, i, items[i]));
 	}
 	if (!items.length) {
-		slots.firstChild.querySelector('.name').textContent = '(empty – best in bag)';
+		slots.firstChild.querySelector('.name').textContent = 'Best one in the bag';
 	}
+	root.querySelectorAll('.potrange').forEach(node => {
+		node.textContent = `(1 → ${_state.max.pots})`;
+	});
 }
 
 function drawBuffs(root) {
@@ -493,9 +605,22 @@ function valueText(key, v) {
 			return `${v} cells`;
 		case 'lootweight':
 			return `${v}%`;
+		case 'rchatmin':
+			return `${v} min`;
 		default:
 			return String(v);
 	}
+}
+
+/** Puts a value in a select, adding an option for it when the list has none */
+function setSelect(select, value) {
+	const v = String(value);
+	if (![...select.options].some(o => o.value === v)) {
+		const opt = el('option', '', v);
+		opt.value = v;
+		select.appendChild(opt);
+	}
+	select.value = v;
 }
 
 /** Every option control (checkboxes, selects, steppers) and the safety values */
@@ -504,7 +629,7 @@ function drawOptions(root) {
 		box.checked = !!_state.opt[box.dataset.opt];
 	});
 	root.querySelectorAll('select[data-opt]').forEach(select => {
-		select.value = String(_state.opt[select.dataset.opt]);
+		setSelect(select, _state.opt[select.dataset.opt]);
 	});
 	root.querySelectorAll('.val[data-val]').forEach(node => {
 		const key = node.dataset.val;
@@ -520,53 +645,156 @@ function drawOptions(root) {
 		ret.appendChild(opt);
 	}
 	ret.value = String(_state.ret);
-	root.querySelector('.keep-on').checked = !_state.logoutStop;
+	root.querySelector('select.logout').value = String(_state.logoutStop ? 1 : 0);
 }
 
-/** Monster cards: grid 'hunt' (everything but plants) or 'gather' (plants) */
-function drawMobGrid(root, kind) {
-	const grid = root.querySelector(`.mobgrid[data-grid="${kind}"]`);
-	grid.innerHTML = '';
-	const plants = kind === 'gather';
-	const list = _state.maplist
-		.filter(mob => !!(mob.flags & MOB_FLAG.PLANT) === plants)
-		.sort((a, b) => a.lv - b.lv || a.id - b.id);
+/** Bot tab notes: map choice, teleport, going home, weight */
+function drawBotNotes(root) {
+	// Map to hunt / roam on
+	const where = root.querySelector('select.where');
+	where.innerHTML = '';
+	const here = el('option', '', `Where I start it${_state.map ? ` (now ${_state.map})` : ''}`);
+	here.value = '';
+	where.appendChild(here);
+	const groups = [
+		['Fields', f => /fild|^mjolnir_/.test(f.name)],
+		['Dungeons & others', f => !/fild|^mjolnir_/.test(f.name)]
+	];
+	groups.forEach(([label, test]) => {
+		const list = _state.fields.filter(test);
+		if (!list.length) {
+			return;
+		}
+		const group = el('optgroup');
+		group.label = label;
+		list.forEach(f => {
+			const opt = el('option', '', mapLabel(f.name));
+			opt.value = f.name;
+			group.appendChild(opt);
+		});
+		where.appendChild(group);
+	});
+	if (_state.where && ![...where.options].some(o => o.value === _state.where)) {
+		const opt = el('option', '', _state.where);
+		opt.value = _state.where;
+		where.appendChild(opt);
+	}
+	where.value = _state.where;
+	root.querySelector('.wherenote').textContent = !_state.where
+		? 'Plays on the map you are on when you press START.'
+		: _state.canwarp
+			? `You have @warp: the AI warps to ${_state.where}.`
+			: `No @warp: the AI walks to ${_state.where} through the portals.`;
 
-	list.forEach(mob => {
+	// Teleport: skill or Fly Wings
+	const tpLv = skillLevel(AL_TELEPORT);
+	const fly = countOf(FLY_WING);
+	const tp = root.querySelector('.tpnote');
+	tp.textContent =
+		tpLv > 0
+			? `Teleports with the Teleport skill (Lv ${tpLv}).`
+			: fly > 0
+				? `Teleports with Fly Wings (${fly} in the bag).`
+				: 'Cannot teleport: needs the Teleport skill or Fly Wings. The AI walks instead.';
+	tp.classList.toggle('warn', !(tpLv > 0 || fly > 0));
+
+	// Going home
+	const ways = [];
+	if (_state.cango) {
+		ways.push(_state.canwarp ? '@warp' : '@go');
+	}
+	const wings = countOf(BUTTERFLY_WING);
+	if (wings) {
+		ways.push(`Butterfly Wing ×${wings}`);
+	}
+	if (tpLv >= 2) {
+		ways.push('Teleport Lv 2');
+	}
+	ways.push('walking');
+	root.querySelector('.homenote').textContent =
+		`Save point: ${_state.savemap || '?'}. Can use: ${ways.join(', ')}.` +
+		(_state.opt.home === 0 ? ' The first one that works is used.' : '');
+
+	root.querySelector('.weightnote').textContent =
+		_state.opt.overweight === 2
+			? `Goes to the nearest Kafra at ${_state.opt.lootweight}% weight, stores loot (not equipped, favorite or usable items) and comes back.`
+			: 'At 90% weight.';
+}
+
+/** Hunt tab: every monster on the map, 8 per page */
+function drawMobGrid(root) {
+	const grid = root.querySelector('.mobgrid');
+	grid.innerHTML = '';
+	const list = _state.maplist.slice().sort((a, b) => a.lv - b.lv || a.id - b.id);
+	const pages = Math.max(1, Math.ceil(list.length / MOB_PAGE));
+	_mobPage = Math.min(Math.max(0, _mobPage), pages - 1);
+	const box = root.querySelector('.box.mobs');
+	box.querySelector('.pageinfo').textContent = `${_mobPage + 1} / ${pages}`;
+	box.querySelector('.prev').disabled = _mobPage === 0;
+	box.querySelector('.next').disabled = _mobPage >= pages - 1;
+	box.querySelector('.maptitle').textContent = _state.map
+		? `Monsters on ${_state.map} (${list.length})`
+		: 'Monsters on this map';
+
+	list.slice(_mobPage * MOB_PAGE, (_mobPage + 1) * MOB_PAGE).forEach(mob => {
 		const card = el('div', 'mob');
 		card.dataset.id = mob.id;
-		if (plants) {
-			card.classList.toggle('picked', _state.gather.includes(mob.id));
-		} else {
-			const rule = _state.mobs.get(mob.id) || RULE.NONE;
-			card.classList.toggle('hunt', rule === RULE.HUNT);
-			card.classList.toggle('avoid', rule === RULE.AVOID);
-		}
+		const rule = _state.mobs.get(mob.id) || RULE.NONE;
+		card.classList.toggle('hunt', rule === RULE.HUNT);
+		card.classList.toggle('avoid', rule === RULE.AVOID);
 		const name = monsterName(mob);
-		card.title = `${name} (#${mob.id}) – Lv ${mob.lv}, ${mob.count} on the map`;
-		card.appendChild(el('div', 'name', name));
-		const sub = el('div', 'sub', `Lv ${mob.lv} · ×${mob.count}`);
-		if (mob.flags & MOB_FLAG.BOSS) {
-			sub.appendChild(el('span', 'tag boss', 'Boss'));
-		} else if (mob.flags & MOB_FLAG.AGGRESSIVE) {
-			sub.appendChild(el('span', 'tag aggr', 'Aggr'));
+
+		const head = el('div', 'name', name);
+		card.appendChild(head);
+		const tags = el('div', 'tags');
+		tags.appendChild(el('span', 'lv', `Lv ${mob.lv}`));
+		if (mob.flags & MOB_FLAG.MVP) {
+			tags.appendChild(el('span', 'tag boss', 'MVP'));
+		} else if (mob.flags & MOB_FLAG.BOSS) {
+			tags.appendChild(el('span', 'tag boss', 'Boss'));
 		}
-		card.appendChild(sub);
+		if (mob.flags & MOB_FLAG.AGGRESSIVE) {
+			tags.appendChild(el('span', 'tag aggr', 'Aggr'));
+		}
+		if (mob.flags & MOB_FLAG.PLANT) {
+			tags.appendChild(el('span', 'tag plant', 'Plant'));
+		}
+		card.appendChild(tags);
+
+		const lines = [];
+		if (mob.hp) {
+			lines.push(`HP ${mob.hp.toLocaleString()}`);
+		}
+		if (mob.race >= 0) {
+			lines.push(
+				[
+					RACES[mob.race] || '?',
+					`${ELEMENTS[mob.element] || '?'} ${mob.elementLv || ''}`.trim(),
+					SIZES[mob.size] || '?'
+				].join(' · ')
+			);
+		}
+		if (mob.baseExp || mob.jobExp) {
+			lines.push(`EXP ${mob.baseExp.toLocaleString()} / ${mob.jobExp.toLocaleString()}`);
+		}
+		const count =
+			mob.alive >= 0
+				? `${mob.alive} alive${mob.count ? ` / ${mob.count} spawn` : ' (event)'}`
+				: `×${mob.count} on the map`;
+		lines.push(count);
+		lines.forEach(text => card.appendChild(el('div', 'sub', text)));
+		card.title = `${name} (#${mob.id})\n${lines.join('\n')}`;
 		grid.appendChild(card);
 	});
 
-	const note = root.querySelector(plants ? '.plantnote' : '.mobnote');
+	const note = root.querySelector('.mobnote');
 	if (!list.length) {
-		note.textContent = plants ? 'No plants spawn on this map.' : 'No monsters spawn on this map.';
-	} else if (plants) {
-		note.textContent = _state.gather.length
-			? `Gathers ${_state.gather.length} picked plant(s).`
-			: 'Nothing picked: gathers every plant.';
+		note.textContent = 'No monsters on this map right now.';
 	} else {
 		const hunt = [..._state.mobs.values()].filter(r => r === RULE.HUNT).length;
 		note.textContent = hunt
 			? `Hunts only the ${hunt} green monster(s); fights back anything that attacks.`
-			: 'Nothing picked: hunts every monster except the red ones.';
+			: 'Nothing picked: hunts every monster except the red ones (plants only when green).';
 	}
 }
 
@@ -628,9 +856,25 @@ function drawLoot(root) {
 	if (!_state.lootlist.length) {
 		list.appendChild(el('div', 'note', 'The list is empty.'));
 	}
-	root.querySelector('.lootcount').textContent = `(${_state.lootlist.length} / ${MAX_RULES})`;
-	root.querySelector('.lootnote').textContent = LOOT_NOTES[_state.opt.loot] || '';
+	root.querySelector('.lootcount').textContent = `(${_state.lootlist.length} / ${MAX_LOOT})`;
+	let note = LOOT_NOTES[_state.opt.loot] || '';
+	if (_state.opt.lootcards && _state.opt.loot !== 4 && _state.opt.loot !== 1) {
+		note += ' Cards are always picked up.';
+	}
+	root.querySelector('.lootnote').textContent = note;
 	_lootPage = drawItemBag(root.querySelector('.lootbag'), lootBagItems(), _lootPage, 'Nothing else in your bag.');
+}
+
+function skillRow(id, title) {
+	const row = el('div', 'skill');
+	row.dataset.id = id;
+	if (title) {
+		row.title = title;
+	}
+	const icon = el('span', 'icon');
+	setSkillIcon(icon, id);
+	row.appendChild(icon);
+	return row;
 }
 
 function drawSkills(root) {
@@ -645,22 +889,21 @@ function drawSkills(root) {
 	};
 
 	_state.skills.forEach((s, i) => {
-		const row = el('div', 'skill');
+		const row = skillRow(s.id);
 		row.dataset.index = i;
-		const icon = el('span', 'icon');
-		setSkillIcon(icon, s.id);
-		row.appendChild(icon);
 		row.appendChild(el('span', 'name', `${i + 1}. ${skillName(s.id)}`));
 		const tools = el('span', 'tools');
-		const lv = el('select', 'level');
-		const top = Math.max(maxLv(s.id), s.lv);
-		for (let l = top; l >= 1; l--) {
-			const opt = el('option', '', `Lv ${l}`);
-			opt.value = l;
-			lv.appendChild(opt);
+		if (s.id !== NORMAL_ATTACK) {
+			const lv = el('select', 'level');
+			const top = Math.max(maxLv(s.id), s.lv);
+			for (let l = top; l >= 1; l--) {
+				const opt = el('option', '', `Lv ${l}`);
+				opt.value = l;
+				lv.appendChild(opt);
+			}
+			lv.value = String(s.lv);
+			tools.appendChild(lv);
 		}
-		lv.value = String(s.lv);
-		tools.appendChild(lv);
 		tools.appendChild(button('up', '▲', 'Use earlier'));
 		tools.appendChild(button('down', '▼', 'Use later'));
 		tools.appendChild(button('del', '✕', 'Remove'));
@@ -671,23 +914,82 @@ function drawSkills(root) {
 		chosen.appendChild(el('div', 'note', 'No skills: the AI uses normal attacks.'));
 	}
 
+	const hasAttack = _state.skills.some(s => s.id === NORMAL_ATTACK);
+	if (!hasAttack) {
+		const row = skillRow(NORMAL_ATTACK, 'Add to the AI');
+		row.appendChild(el('span', 'name', 'Normal Attack'));
+		row.appendChild(el('span', 'tools', 'always'));
+		known.appendChild(row);
+	}
 	const available = learned.filter(sk => !_state.skills.some(s => s.id === sk.SKID));
 	available.forEach(sk => {
-		const row = el('div', 'skill');
-		row.dataset.id = sk.SKID;
-		row.title = 'Add to the AI';
-		const icon = el('span', 'icon');
-		setSkillIcon(icon, sk.SKID);
-		row.appendChild(icon);
+		const row = skillRow(sk.SKID, 'Add to the AI');
 		row.appendChild(el('span', 'name', skillName(sk.SKID)));
 		row.appendChild(el('span', 'tools', `Lv ${sk.level}`));
 		known.appendChild(row);
 	});
-	if (!available.length) {
+	if (!available.length && hasAttack) {
 		known.appendChild(
 			el('div', 'note', learned.length ? 'Every skill is in the AI list.' : 'No active skills learned.')
 		);
 	}
+
+	root.querySelector('.skillnote').textContent = !_state.skills.length
+		? ''
+		: hasAttack
+			? 'Takes turns down the list: each skill once, then one normal attack swing, and so on.'
+			: 'Skills first, in this order; normal attacks only when no skill can be used (no SP, cooldown). Add Normal Attack to mix them in.';
+}
+
+function drawRoam(root) {
+	const list = root.querySelector('.list.chat');
+	list.innerHTML = '';
+	_state.roamchat.forEach((line, i) => {
+		const row = el('div', 'skill');
+		row.dataset.index = i;
+		row.appendChild(el('span', 'icon chaticon', '“'));
+		row.appendChild(el('span', 'name', line));
+		const tools = el('span', 'tools');
+		tools.appendChild(button('del', '✕', 'Remove'));
+		row.appendChild(tools);
+		list.appendChild(row);
+	});
+	if (!_state.roamchat.length) {
+		list.appendChild(el('div', 'note', 'No chat lines.'));
+	}
+	root.querySelector('.chatcount').textContent = `(${_state.roamchat.length} / ${MAX_CHAT})`;
+}
+
+function drawPvp(root) {
+	const list = root.querySelector('.list.arenas');
+	list.innerHTML = '';
+	const any = el('div', 'skill arena' + (!_state.pvpmap ? ' picked' : ''));
+	any.dataset.map = '';
+	any.appendChild(el('span', 'icon pvpicon', '⚔'));
+	any.appendChild(el('span', 'name', 'First arena found'));
+	list.appendChild(any);
+	_state.arenas.forEach(a => {
+		const row = el('div', 'skill arena' + (_state.pvpmap === a.name ? ' picked' : ''));
+		row.dataset.map = a.name;
+		row.appendChild(el('span', 'icon pvpicon', '⚔'));
+		row.appendChild(el('span', 'name', mapLabel(a.name)));
+		row.appendChild(el('span', 'tools', `${a.users} in`));
+		list.appendChild(row);
+	});
+	if (!_state.arenas.length) {
+		list.appendChild(el('div', 'note', 'This server has no PvP arena.'));
+	}
+
+	const note = root.querySelector('.pvpnote');
+	if (_state.canwarp) {
+		note.textContent = 'You have @warp: the AI warps into the arena.';
+	} else if (_state.pvpnpc) {
+		const [name, map] = _state.pvpnpc.split('@');
+		note.textContent = `No @warp: the AI walks to ${name} (${map}) and enters from there.`;
+	} else {
+		note.textContent = 'No @warp and no PvP NPC found: start it on a PvP map.';
+	}
+	note.classList.toggle('warn', !_state.canwarp && !_state.pvpnpc);
 }
 
 function drawTabs(root) {
@@ -704,6 +1006,7 @@ function drawFooter(root) {
 	root.querySelectorAll('.mode').forEach(b => b.classList.toggle('active', b.dataset.mode === mode));
 	root.querySelector('.modenote').textContent = MODE_NOTES[mode] || '';
 	root.querySelector('.modelabel').textContent = `Mode: ${mode.charAt(0).toUpperCase()}${mode.slice(1)}`;
+	root.querySelector('.errand').textContent = running && _state.errand ? _state.errand : '';
 	root.querySelector('.deaths').textContent = running && _state.deaths ? `Deaths: ${_state.deaths}` : '';
 	const start = root.querySelector('.start');
 	start.textContent = running ? 'STOP' : 'START';
@@ -722,14 +1025,16 @@ AIControl.refresh = function refresh() {
 	}
 	const root = this.getRoot();
 	drawTabs(root);
-	drawMobGrid(root, 'hunt');
-	drawMobGrid(root, 'gather');
+	drawMobGrid(root);
 	drawPotions(root, 'hp');
 	drawPotions(root, 'sp');
 	drawBuffs(root);
 	drawBag(root);
 	drawSkills(root);
 	drawOptions(root);
+	drawBotNotes(root);
+	drawRoam(root);
+	drawPvp(root);
 	drawLoot(root);
 	drawFooter(root);
 };
@@ -764,12 +1069,26 @@ function placeItem(id) {
 
 /** Add an item to the loot list */
 function addLoot(id) {
-	if (!(id > 0) || _state.lootlist.includes(id) || _state.lootlist.length >= MAX_RULES) {
+	if (!(id > 0) || _state.lootlist.includes(id) || _state.lootlist.length >= MAX_LOOT) {
 		return;
 	}
 	_state.lootlist.push(id);
 	sendLoot();
 	drawLoot(AIControl.getRoot());
+}
+
+/** Add a roam chat line */
+function addChat(text) {
+	const line = String(text || '')
+		.replace(/[|,\r\n]/g, ' ')
+		.trim()
+		.slice(0, CHAT_LEN);
+	if (!line || _state.roamchat.includes(line) || _state.roamchat.length >= MAX_CHAT) {
+		return;
+	}
+	_state.roamchat.push(line);
+	sendChat();
+	drawRoam(AIControl.getRoot());
 }
 
 /** Hunt grid: normal → hunt → avoid → normal */
@@ -784,19 +1103,7 @@ function cycleMob(id) {
 		_state.mobs.set(id, next);
 	}
 	sendMobs();
-	drawMobGrid(AIControl.getRoot(), 'hunt');
-}
-
-function togglePlant(id) {
-	if (_state.gather.includes(id)) {
-		_state.gather = _state.gather.filter(g => g !== id);
-	} else if (_state.gather.length < MAX_RULES) {
-		_state.gather.push(id);
-	} else {
-		return;
-	}
-	sendGather();
-	drawMobGrid(AIControl.getRoot(), 'gather');
+	drawMobGrid(AIControl.getRoot());
 }
 
 function onClick(event) {
@@ -814,14 +1121,20 @@ function onClick(event) {
 		return;
 	}
 
+	// Hunt: monster cards and their pages
 	const mob = t.closest('.mob');
 	if (mob) {
-		const id = parseInt(mob.dataset.id, 10);
-		if (mob.closest('.mobgrid').dataset.grid === 'gather') {
-			togglePlant(id);
-		} else {
-			cycleMob(id);
-		}
+		cycleMob(parseInt(mob.dataset.id, 10));
+		return;
+	}
+	if (t.closest('.box.mobs .prev')) {
+		_mobPage -= 1;
+		drawMobGrid(root);
+		return;
+	}
+	if (t.closest('.box.mobs .next')) {
+		_mobPage += 1;
+		drawMobGrid(root);
 		return;
 	}
 
@@ -896,6 +1209,30 @@ function onClick(event) {
 		return;
 	}
 
+	// Roam chat lines
+	if (t.closest('.chat-add')) {
+		const input = root.querySelector('.chat-line');
+		addChat(input.value);
+		input.value = '';
+		return;
+	}
+	const chatRow = t.closest('.list.chat .skill');
+	if (chatRow && t.closest('.del')) {
+		_state.roamchat.splice(parseInt(chatRow.dataset.index, 10), 1);
+		sendChat();
+		drawRoam(root);
+		return;
+	}
+
+	// PvP arena
+	const arena = t.closest('.list.arenas .arena');
+	if (arena) {
+		_state.pvpmap = arena.dataset.map;
+		send(`pvpmap ${_state.pvpmap || '-'}`);
+		drawPvp(root);
+		return;
+	}
+
 	// Number steppers: safety fields or options
 	const step = t.closest('.step');
 	if (step) {
@@ -926,7 +1263,7 @@ function onClick(event) {
 		}
 		const id = parseInt(known.dataset.id, 10);
 		const sk = learnedSkills().find(s => s.SKID === id);
-		_state.skills.push({ id, lv: sk ? sk.level : 1 });
+		_state.skills.push({ id, lv: id === NORMAL_ATTACK ? 1 : sk ? sk.level : 1 });
 		sendSkills();
 		drawSkills(root);
 		return;
@@ -949,7 +1286,7 @@ function onClick(event) {
 		return;
 	}
 
-	// Mode, map, start / stop
+	// Mode, start / stop
 	const mode = t.closest('.mode');
 	if (mode) {
 		_preferences.mode = mode.dataset.mode;
@@ -957,15 +1294,11 @@ function onClick(event) {
 		drawFooter(root);
 		return;
 	}
-	if (t.closest('.choose-map')) {
-		send('map');
-		return;
-	}
 	if (t.closest('.start')) {
 		if (_state.mode !== 'none') {
 			send('stop');
 		} else {
-			send(`start ${_preferences.mode} ${root.querySelector('.keep-on').checked ? 0 : 1}`);
+			send(`start ${_preferences.mode} ${_state.logoutStop ? 1 : 0}`);
 		}
 	}
 }
@@ -980,7 +1313,13 @@ function onChange(event) {
 		const value = t.type === 'checkbox' ? (t.checked ? 1 : 0) : parseInt(t.value, 10) || 0;
 		_state.opt[key] = Math.min(max, Math.max(min, value));
 		sendOpt(key);
+		// "Buy more" needs an amount: 50 unless one is set on the Potions tab
+		if (key === 'nopots' && value === 2 && !_state.opt.buyhp) {
+			_state.opt.buyhp = 50;
+			sendOpt('buyhp');
+		}
 		drawOptions(root);
+		drawBotNotes(root);
 		drawLoot(root);
 		return;
 	}
@@ -1011,6 +1350,17 @@ function onChange(event) {
 		send(`return ${_state.ret}`);
 		return;
 	}
+	if (t.classList.contains('where')) {
+		_state.where = t.value;
+		send(`where ${_state.where || '-'}`);
+		drawBotNotes(root);
+		return;
+	}
+	if (t.classList.contains('logout')) {
+		// Sent with START (and kept by the server as the last choice)
+		_state.logoutStop = t.value === '1' ? 1 : 0;
+		return;
+	}
 	if (t.classList.contains('level')) {
 		const row = t.closest('.skill');
 		const s = _state.skills[parseInt(row.dataset.index, 10)];
@@ -1018,10 +1368,6 @@ function onChange(event) {
 			s.lv = parseInt(t.value, 10) || 1;
 			sendSkills();
 		}
-		return;
-	}
-	if (t.classList.contains('keep-on')) {
-		_state.logoutStop = t.checked ? 0 : 1;
 	}
 }
 
@@ -1033,11 +1379,14 @@ function onInput(event) {
 }
 
 function onKeyDown(event) {
-	// Typing an item id: keep the keys away from the game's shortcuts
-	if (event.target.classList.contains('loot-id')) {
+	// Typing an item id or a chat line: keep the keys away from the game's shortcuts
+	const t = event.target;
+	if (t.classList.contains('loot-id') || t.classList.contains('chat-line')) {
 		event.stopImmediatePropagation();
 		if (event.key === 'Enter') {
-			AIControl.getRoot().querySelector('.loot-add').click();
+			AIControl.getRoot()
+				.querySelector(t.classList.contains('loot-id') ? '.loot-add' : '.chat-add')
+				.click();
 		}
 	}
 }

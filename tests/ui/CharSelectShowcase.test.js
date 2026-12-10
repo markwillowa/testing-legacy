@@ -31,3 +31,21 @@ describe('character select showcase', () => {
 		expect(CharSelectV4.contentBox(slotWith(0, 0, 0, 0))).toBeNull();
 	});
 });
+
+describe('character select slots', () => {
+	it('gives a slot its own size back once another character is picked', () => {
+		const slot = document.createElement('canvas');
+		// What the selection art puts on the selected slot
+		Object.assign(slot.style, {
+			width: '157px',
+			height: '197px',
+			backgroundSize: 'contain',
+			backgroundRepeat: 'no-repeat'
+		});
+		CharSelectV4.resetSlotStyle(slot);
+		expect(slot.style.width).toBe('');
+		expect(slot.style.height).toBe('');
+		expect(slot.style.backgroundSize).toBe('');
+		expect(slot.style.backgroundRepeat).toBe('');
+	});
+});

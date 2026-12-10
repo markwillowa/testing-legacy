@@ -1269,10 +1269,16 @@ export function createCharSelect(config) {
 		let entity = _slots[_index];
 		shouldRunBackgroundChange = false;
 
-		if (entity) {
+		if (entity && prevIndex !== index) {
+			// The selection art also sized the slot: give the slot its own size back, or the
+			// previous character stays shifted as if still selected
+			const prevSlot = root.querySelector(`#slot${prevIndex}`);
+			if (prevSlot) {
+				resetSlotStyle(prevSlot);
+			}
 			Client.loadFile(`${DB.INTERFACE_PATH}select_character_ver3/img_slot_normal.bmp`, dataURI => {
-				const prevSlot = root.querySelector(`#slot${prevIndex}`);
-				if (prevSlot) {
+				// Still not the selected slot once the picture arrives
+				if (prevSlot && _index !== prevIndex) {
 					prevSlot.style.backgroundImage = `url(${dataURI})`;
 				}
 			});
@@ -1355,11 +1361,29 @@ export function createCharSelect(config) {
 		charinfo.style.setProperty('--sp-perc', `${percent(info.sp, info.maxsp)}%`);
 	}
 
+	/**
+	 * Undo what the selection art put on a slot (size, picture fit)
+	 *
+	 * @param {HTMLElement} slot
+	 */
+	function resetSlotStyle(slot) {
+		slot.style.width = '';
+		slot.style.height = '';
+		slot.style.backgroundSize = '';
+		slot.style.backgroundRepeat = '';
+	}
+	Component.resetSlotStyle = resetSlotStyle;
+
 	function changeBackgroundEverySecond() {
 		const root = Component.getRoot();
-		const backgroundchange = root.querySelector(`#slot${_curindex}`);
+		const selected = _curindex;
+		const backgroundchange = root.querySelector(`#slot${selected}`);
 		if (backgroundchange && shouldRunBackgroundChange === true) {
 			Client.loadFile(`${DB.INTERFACE_PATH}select_character_ver3/img_slot_select${img}.bmp`, dataURI => {
+				// Another slot was picked while the picture loaded: leave this one alone
+				if (_index !== selected) {
+					return;
+				}
 				backgroundchange.style.backgroundImage = `url(${dataURI})`;
 				backgroundchange.style.width = '157px';
 				backgroundchange.style.height = '197px';

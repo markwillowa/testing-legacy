@@ -11,19 +11,24 @@
 		<button class="tab" type="button" data-tab="skills">Skills</button>
 		<button class="tab" type="button" data-tab="potions">Potions</button>
 		<button class="tab" type="button" data-tab="bot">Bot</button>
-		<button class="tab" type="button" data-tab="gather">Gather</button>
+		<button class="tab" type="button" data-tab="roam">Roam</button>
 		<button class="tab" type="button" data-tab="pvp">PvP</button>
 		<button class="tab" type="button" data-tab="loot">Loot</button>
 	</div>
 
-	<!-- 1. Monsters on this map, quick potion lines -->
+	<!-- 1. Every monster on this map, 8 at a time; quick potion lines -->
 	<div class="page" data-page="hunt">
-		<section class="box">
+		<section class="box mobs">
 			<header>
-				Monsters on this map
+				<span class="maptitle">Monsters on this map</span>
 				<small>click: <b class="hunt">hunt</b> &rarr; <b class="avoid">avoid</b> &rarr; normal</small>
+				<span class="pager">
+					<button type="button" class="prev" title="Previous">&lsaquo;</button>
+					<span class="pageinfo"></span>
+					<button type="button" class="next" title="Next">&rsaquo;</button>
+				</span>
 			</header>
-			<div class="mobgrid" data-grid="hunt"></div>
+			<div class="mobgrid"></div>
 			<div class="note mobnote"></div>
 		</section>
 		<section class="box quick">
@@ -41,7 +46,7 @@
 		</section>
 	</div>
 
-	<!-- 2. Skills -->
+	<!-- 2. Skills (Normal Attack is an entry of its own) -->
 	<div class="page" data-page="skills" style="display: none">
 		<div class="columns two">
 			<section class="box">
@@ -53,31 +58,58 @@
 				<div class="list chosen"></div>
 			</section>
 		</div>
+		<div class="note skillnote"></div>
 	</div>
 
 	<!-- 3. Potions and buff items -->
 	<div class="page items" data-page="potions" style="display: none">
 		<div class="columns three">
 			<section class="box hp">
-				<header>Auto HP <small>(1 &rarr; 3)</small></header>
+				<header>Auto HP <small class="potrange"></small></header>
 				<div class="threshold hp" data-kind="hp">
 					<label><input type="checkbox" class="pot-on" data-kind="hp" /> Below <b class="pct"></b></label>
 					<input type="range" class="pot-pct" data-kind="hp" min="5" max="95" step="5" />
 				</div>
 				<div class="slots" data-list="hp"></div>
+				<div class="buy">
+					<span>Buy more when out</span>
+					<select data-opt="buyhp">
+						<option value="0">Off</option>
+						<option value="20">20</option>
+						<option value="50">50</option>
+						<option value="100">100</option>
+						<option value="200">200</option>
+						<option value="300">300</option>
+					</select>
+				</div>
 			</section>
 			<section class="box sp">
-				<header>Auto SP <small>(1 &rarr; 3)</small></header>
+				<header>Auto SP <small class="potrange"></small></header>
 				<div class="threshold sp" data-kind="sp">
 					<label><input type="checkbox" class="pot-on" data-kind="sp" /> Below <b class="pct"></b></label>
 					<input type="range" class="pot-pct" data-kind="sp" min="5" max="95" step="5" />
 				</div>
 				<div class="slots" data-list="sp"></div>
+				<div class="buy">
+					<span>Buy more when out</span>
+					<select data-opt="buysp">
+						<option value="0">Off</option>
+						<option value="20">20</option>
+						<option value="50">50</option>
+						<option value="100">100</option>
+						<option value="200">200</option>
+						<option value="300">300</option>
+					</select>
+				</div>
 			</section>
 			<section class="box buff">
 				<header>Buff items</header>
 				<div class="slots" data-list="buff"></div>
 			</section>
+		</div>
+		<div class="note buynote">
+			Buying: when none of the list's potions is left, the AI goes to the nearest shop that sells one, buys up to
+			that many, and comes back. If no shop sells them, it does nothing.
 		</div>
 		<section class="box bag">
 			<header>
@@ -92,21 +124,32 @@
 		</section>
 	</div>
 
-	<!-- 4. Bot: mode and behaviour -->
+	<!-- 4. Bot: mode, map, behaviour -->
 	<div class="page" data-page="bot" style="display: none">
-		<section class="box">
-			<header>Mode</header>
-			<div class="modes">
-				<button type="button" class="mode" data-mode="roam">Roam</button>
-				<button type="button" class="mode" data-mode="hunt">Hunt</button>
-				<button type="button" class="mode" data-mode="gather">Gather</button>
-				<button type="button" class="mode" data-mode="pvp">PvP</button>
-			</div>
-			<div class="note modenote"></div>
-		</section>
 		<div class="columns two">
 			<section class="box rows">
-				<header>Safety &amp; teleport</header>
+				<header>Mode &amp; map</header>
+				<div class="modes">
+					<button type="button" class="mode" data-mode="roam">Roam</button>
+					<button type="button" class="mode" data-mode="hunt">Hunt</button>
+					<button type="button" class="mode" data-mode="pvp">PvP</button>
+				</div>
+				<div class="row note modenote"></div>
+				<div class="row wide">
+					<span>Map</span>
+					<select class="where"></select>
+				</div>
+				<div class="row note wherenote"></div>
+				<div class="row wide">
+					<span>At logout</span>
+					<select class="logout">
+						<option value="0">Keep playing</option>
+						<option value="1">Stop the AI</option>
+					</select>
+				</div>
+			</section>
+			<section class="box rows">
+				<header>Teleport &amp; going home</header>
 				<div class="row">
 					<span>No monster &rarr; teleport</span>
 					<button type="button" class="step" data-field="idle" data-step="-5">-</button>
@@ -134,6 +177,18 @@
 				<label class="row check"
 					><input type="checkbox" data-opt="avoidboss" /> Teleport away from bosses / MVPs</label
 				>
+				<div class="row note tpnote"></div>
+				<div class="row wide">
+					<span>Go home by</span>
+					<select data-opt="home">
+						<option value="0">Best available</option>
+						<option value="1">@go / @warp</option>
+						<option value="2">Butterfly Wing</option>
+						<option value="3">Teleport Lv 2</option>
+						<option value="4">Walking</option>
+					</select>
+				</div>
+				<div class="row note homenote"></div>
 				<div class="row wide">
 					<span>Rest at save point</span>
 					<select class="return">
@@ -145,90 +200,138 @@
 					</select>
 				</div>
 			</section>
+		</div>
+		<section class="box rows recovery">
+			<header>Recovery</header>
+			<div class="columns two flat">
+				<div>
+					<div class="row wide">
+						<span>When you die</span>
+						<select data-opt="ondeath">
+							<option value="0">Stop the AI</option>
+							<option value="1">Respawn, heal up, go back</option>
+						</select>
+					</div>
+					<div class="row">
+						<span>Stop after deaths</span>
+						<button type="button" class="step" data-opt="maxdeath" data-step="-1">-</button>
+						<b class="val" data-val="maxdeath"></b>
+						<button type="button" class="step" data-opt="maxdeath" data-step="1">+</button>
+					</div>
+					<div class="row">
+						<span>Sit to rest HP &lt;</span>
+						<button type="button" class="step" data-opt="sithp" data-step="-5">-</button>
+						<b class="val" data-val="sithp"></b>
+						<button type="button" class="step" data-opt="sithp" data-step="5">+</button>
+					</div>
+					<div class="row">
+						<span>Sit to rest SP &lt;</span>
+						<button type="button" class="step" data-opt="sitsp" data-step="-5">-</button>
+						<b class="val" data-val="sitsp"></b>
+						<button type="button" class="step" data-opt="sitsp" data-step="5">+</button>
+					</div>
+				</div>
+				<div>
+					<div class="row wide">
+						<span>Out of HP potions</span>
+						<select data-opt="nopots">
+							<option value="0">Keep going</option>
+							<option value="2">Buy more, come back</option>
+							<option value="1">Go home and stop</option>
+						</select>
+					</div>
+					<div class="row wide">
+						<span>Bag too heavy</span>
+						<select data-opt="overweight">
+							<option value="0">Stop here</option>
+							<option value="2">Store at Kafra, come back</option>
+							<option value="1">Go home and stop</option>
+						</select>
+					</div>
+					<div class="row note weightnote"></div>
+				</div>
+			</div>
+		</section>
+	</div>
+
+	<!-- 5. Roam -->
+	<div class="page" data-page="roam" style="display: none">
+		<div class="columns two">
 			<section class="box rows">
-				<header>Recovery</header>
-				<div class="row wide">
-					<span>When you die</span>
-					<select data-opt="ondeath">
-						<option value="0">Stop the AI</option>
-						<option value="1">Respawn, back to hunting</option>
-					</select>
-				</div>
-				<div class="row">
-					<span>Stop after deaths</span>
-					<button type="button" class="step" data-opt="maxdeath" data-step="-1">-</button>
-					<b class="val" data-val="maxdeath"></b>
-					<button type="button" class="step" data-opt="maxdeath" data-step="1">+</button>
-				</div>
-				<div class="row">
-					<span>Sit to rest HP &lt;</span>
-					<button type="button" class="step" data-opt="sithp" data-step="-5">-</button>
-					<b class="val" data-val="sithp"></b>
-					<button type="button" class="step" data-opt="sithp" data-step="5">+</button>
-				</div>
-				<div class="row">
-					<span>Sit to rest SP &lt;</span>
-					<button type="button" class="step" data-opt="sitsp" data-step="-5">-</button>
-					<b class="val" data-val="sitsp"></b>
-					<button type="button" class="step" data-opt="sitsp" data-step="5">+</button>
-				</div>
-				<div class="row wide">
-					<span>Out of HP potions</span>
-					<select data-opt="nopots">
-						<option value="0">Keep going</option>
-						<option value="1">Go to save point, stop</option>
-					</select>
-				</div>
-				<div class="row wide">
-					<span>90% weight</span>
-					<select data-opt="overweight">
-						<option value="0">Stop here</option>
-						<option value="1">Go to save point, stop</option>
-					</select>
-				</div>
-				<label class="row check keep"
-					><input type="checkbox" class="keep-on" /> Keep playing after logout</label
+				<header>While roaming</header>
+				<label class="row check"
+					><input type="checkbox" data-opt="rfight" /> Fight back monsters that attack</label
 				>
+				<label class="row check"
+					><input type="checkbox" data-opt="rsit" /> Sit down for a while now and then</label
+				>
+				<label class="row check"><input type="checkbox" data-opt="remote" /> Look around and use emotes</label>
+				<label class="row check"
+					><input type="checkbox" data-opt="rnpc" /> Walk up to NPCs and check them</label
+				>
+				<label class="row check"
+					><input type="checkbox" data-opt="rmaps" /> Wander through portals to other maps</label
+				>
+				<label class="row check"><input type="checkbox" data-opt="rchat" /> Say a chat line now and then</label>
+				<div class="row">
+					<span>A chat line every</span>
+					<button type="button" class="step" data-opt="rchatmin" data-step="-1">-</button>
+					<b class="val" data-val="rchatmin"></b>
+					<button type="button" class="step" data-opt="rchatmin" data-step="1">+</button>
+				</div>
+				<div class="row note">
+					Roam walks around the map you start it on (or the map picked on the Bot tab).
+				</div>
+			</section>
+			<section class="box">
+				<header>Chat lines <small class="chatcount"></small></header>
+				<div class="list chat"></div>
+				<div class="addid">
+					<input type="text" class="chat-line" maxlength="60" placeholder="brb, afk, anyone party?..." />
+					<button type="button" class="chat-add">Add</button>
+				</div>
 			</section>
 		</div>
 	</div>
 
-	<!-- 5. Gather -->
-	<div class="page" data-page="gather" style="display: none">
-		<section class="box">
-			<header>Plants on this map <small>(click to pick; none picked = all)</small></header>
-			<div class="mobgrid" data-grid="gather"></div>
-			<div class="note plantnote"></div>
-		</section>
-		<section class="box rows">
-			<header>Gathering</header>
-			<label class="row check"><input type="checkbox" data-opt="gfight" /> Fight back monsters that attack</label>
-			<div class="row note">What gets picked up is set on the Loot tab.</div>
-		</section>
-	</div>
-
 	<!-- 6. PvP -->
 	<div class="page" data-page="pvp" style="display: none">
-		<section class="box rows">
-			<header>PvP <small>(PvP, GvG and battleground maps only)</small></header>
-			<label class="row check"><input type="checkbox" data-opt="pparty" /> Leave party members alone</label>
-			<label class="row check"><input type="checkbox" data-opt="pguild" /> Leave guild members alone</label>
-			<label class="row check"><input type="checkbox" data-opt="pweak" /> Go for the weakest player first</label>
-			<label class="row check"><input type="checkbox" data-opt="pmobs" /> Hunt monsters too</label>
-			<div class="row">
-				<span>Enemies near &rarr; teleport</span>
-				<button type="button" class="step" data-opt="prun" data-step="-1">-</button>
-				<b class="val" data-val="prun"></b>
-				<button type="button" class="step" data-opt="prun" data-step="1">+</button>
-			</div>
-		</section>
+		<div class="columns two">
+			<section class="box">
+				<header>PvP arenas <small>(click to pick)</small></header>
+				<div class="list arenas"></div>
+				<div class="note pvpnote"></div>
+			</section>
+			<section class="box rows">
+				<header>Fighting</header>
+				<label class="row check"><input type="checkbox" data-opt="pparty" /> Leave party members alone</label>
+				<label class="row check"><input type="checkbox" data-opt="pguild" /> Leave guild members alone</label>
+				<label class="row check"
+					><input type="checkbox" data-opt="pweak" /> Go for the weakest player first</label
+				>
+				<label class="row check"><input type="checkbox" data-opt="pmobs" /> Hunt monsters too</label>
+				<div class="row">
+					<span>Enemies near &rarr; teleport</span>
+					<button type="button" class="step" data-opt="prun" data-step="-1">-</button>
+					<b class="val" data-val="prun"></b>
+					<button type="button" class="step" data-opt="prun" data-step="1">+</button>
+				</div>
+				<div class="row wide">
+					<span>When you die</span>
+					<select data-opt="ondeath">
+						<option value="0">Stop the AI</option>
+						<option value="1">Heal at save point, go back</option>
+					</select>
+				</div>
+			</section>
+		</div>
 	</div>
 
 	<!-- 7. Loot -->
 	<div class="page" data-page="loot" style="display: none">
 		<div class="columns two">
 			<section class="box rows">
-				<header>Looting <small>(hunt and gather)</small></header>
+				<header>Looting <small>(hunt)</small></header>
 				<div class="row wide">
 					<span>Pick up</span>
 					<select data-opt="loot">
@@ -236,8 +339,10 @@
 						<option value="1">Everything</option>
 						<option value="2">Only the list</option>
 						<option value="3">All but the list</option>
+						<option value="4">Cards only</option>
 					</select>
 				</div>
+				<label class="row check"><input type="checkbox" data-opt="lootcards" /> Always pick up cards</label>
 				<div class="row">
 					<span>Walk for loot up to</span>
 					<button type="button" class="step" data-opt="lootrange" data-step="-1">-</button>
@@ -276,9 +381,9 @@
 
 	<footer>
 		<span class="modelabel"></span>
+		<span class="errand"></span>
 		<span class="deaths"></span>
 		<span class="spacer"></span>
-		<button type="button" class="choose-map">Choose map&hellip;</button>
 		<button type="button" class="start">START</button>
 	</footer>
 </div>

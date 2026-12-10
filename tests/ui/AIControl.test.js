@@ -47,6 +47,13 @@ const STATE = [
 	'mode=none',
 	'logoutstop=0',
 	'map=prt_fild08',
+	'huntmap=',
+	'errand=',
+	'where=',
+	'pvpmap=',
+	'canwarp=0',
+	'cango=0',
+	'savemap=prontera',
 	'skills=',
 	'buffs=645:0',
 	'hp=40|',
@@ -55,16 +62,25 @@ const STATE = [
 	'idle=15',
 	'fleehp=30',
 	'fleesp=10',
-	'max=10,8,3',
-	'opt=loot:1,lootrange:14,lootweight:90,ondeath:0,maxdeath:0,sithp:0,sitsp:0,nopots:0,overweight:0,avoidboss:0,avoidpc:0,gfight:1,pparty:1,pguild:1,pmobs:0,pweak:1,prun:0',
+	'max=10,8,4',
+	'opt=loot:1,lootcards:0,lootrange:14,lootweight:90,ondeath:0,maxdeath:0,sithp:0,sitsp:0,nopots:0,overweight:0,home:0,buyhp:0,buysp:0,avoidboss:0,avoidpc:0,pparty:1,pguild:1,pmobs:0,pweak:1,prun:0,rfight:1,rsit:1,rchat:0,rchatmin:5,remote:1,rnpc:1,rmaps:0',
 	'mobs=1002:2',
-	'gather=',
 	'lootlist=',
+	'roamchat=brb|afk',
+	'deaths=0',
 	'maplist=',
-	'mob=1002,1,70,0,Poring',
-	'mob=1113,3,20,2,Drops',
-	'mob=1084,1,10,4,Black Mushroom',
-	'mob=1159,25,1,3,Phreeoni, the Big'
+	'mob=1002,1,70,0,52,55,3,2,1,1,27,20,Poring',
+	'mob=1113,3,20,2,18,55,3,3,1,1,35,32,Drops',
+	'mob=1084,1,10,4,10,5,3,2,1,0,1,1,Black Mushroom',
+	'mob=1159,25,1,3,1,1200,2,2,1,2,300,200,Phreeoni, the Big',
+	'mob=1031,4,0,0,6,60,3,1,1,1,40,30,Poporing',
+	'mob=1063,2,30,0,30,40,2,3,1,0,30,20,Lunatic',
+	'mob=1049,9,30,0,28,200,2,3,1,0,90,70,Picky',
+	'mob=1052,8,20,2,20,500,4,2,1,0,80,60,Rocker',
+	'mob=1076,10,20,2,20,400,1,9,1,1,90,70,Skeleton',
+	'fields=prt_fild08,150;pay_dun00,90',
+	'arenas=pvp_y_1-1,3;pvp_y_2-1,0',
+	'pvpnpc=PVP Narrator@prontera'
 ].join('\n');
 
 const root = () => AIControl.getRoot();
@@ -92,7 +108,8 @@ describe('AI Control window', () => {
 		expect(state.sp).toEqual({ pct: 30, items: [505] });
 		expect(state.buffs).toEqual([{ id: 645, minutes: 0 }]);
 		expect(state.fleehp).toBe(30);
-		expect(state.max).toEqual({ skills: 10, buffs: 8, pots: 3 });
+		expect(state.max).toEqual({ skills: 10, buffs: 8, pots: 4 });
+		expect(state.roamchat).toEqual(['brb', 'afk']);
 	});
 
 	it('opens when the server says so and draws the settings', () => {
@@ -120,20 +137,33 @@ describe('AI Control window', () => {
 		expect(sent).toEqual(['buffs 645:0,657:0']);
 	});
 
-	it('adds only active learned skills', () => {
+	it('adds Normal Attack and active learned skills', () => {
 		const known = [...root().querySelectorAll('.list.known .skill')].map(s => s.dataset.id);
-		expect(known).toEqual(['46']);
+		expect(known).toEqual(['0', '46']);
 		click('.list.known .skill[data-id="46"]');
-		expect(sent).toEqual(['skills 46:10']);
+		click('.list.known .skill[data-id="0"]');
+		expect(sent).toEqual(['skills 46:10', 'skills 46:10,0:1']);
+		expect(root().querySelector('.list.chosen .skill[data-id="0"] .name').textContent).toBe('2. Normal Attack');
+		expect(root().querySelector('.list.chosen .skill[data-id="0"] select')).toBeNull();
+		expect(root().querySelector('.skillnote').textContent).toContain('Takes turns');
+	});
+
+	it('shows four potion slots per list', () => {
+		expect(root().querySelectorAll('.slots[data-list="hp"] .slot').length).toBe(4);
+		expect(root().querySelectorAll('.slots[data-list="sp"] .slot').length).toBe(4);
 	});
 
 	it('starts with the chosen mode and logout choice, and stops when running', () => {
-		click('.mode[data-mode="gather"]');
+		click('.mode[data-mode="roam"]');
+		const logout = root().querySelector('select.logout');
+		logout.value = '1';
+		logout.dispatchEvent(new Event('change', { bubbles: true }));
 		click('.start');
-		expect(sent).toEqual(['start gather 0']);
+		expect(sent).toEqual(['start roam 1']);
+		expect(root().querySelector('.choose-map')).toBeNull();
 
 		sent.length = 0;
-		AIControl.onState({ open: 0, text: STATE.replace('mode=none', 'mode=gather') });
+		AIControl.onState({ open: 0, text: STATE.replace('mode=none', 'mode=roam') });
 		expect(root().querySelector('.start').textContent).toBe('STOP');
 		click('.start');
 		expect(sent).toEqual(['stop']);
@@ -147,34 +177,93 @@ describe('AI Control tabs', () => {
 		sent.length = 0;
 	});
 
-	it('reads the map monsters, rules and options', () => {
+	it('reads the map monsters with their details, rules and options', () => {
 		const state = AIControl.parseState(STATE);
-		expect(state.maplist.map(m => m.id)).toEqual([1002, 1113, 1084, 1159]);
-		expect(state.maplist[3]).toEqual({ id: 1159, lv: 25, count: 1, flags: 3, name: 'Phreeoni, the Big' });
+		expect(state.maplist.length).toBe(9);
+		expect(state.maplist[3]).toEqual({
+			id: 1159,
+			lv: 25,
+			count: 1,
+			flags: 3,
+			alive: 1,
+			hp: 1200,
+			race: 2,
+			element: 2,
+			elementLv: 1,
+			size: 2,
+			baseExp: 300,
+			jobExp: 200,
+			name: 'Phreeoni, the Big'
+		});
 		expect(state.mobs.get(1002)).toBe(2);
 		expect(state.opt.lootrange).toBe(14);
+		expect(state.fields).toEqual([
+			{ name: 'prt_fild08', spawns: 150 },
+			{ name: 'pay_dun00', spawns: 90 }
+		]);
+		expect(state.arenas[0]).toEqual({ name: 'pvp_y_1-1', users: 3 });
 	});
 
-	it('shows the monsters, not the plants, on the Hunt tab', () => {
-		const ids = [...root().querySelectorAll('.mobgrid[data-grid="hunt"] .mob')].map(c => c.dataset.id);
-		expect(ids).toEqual(['1002', '1113', '1159']);
+	it('shows every monster on the map, plants and event monsters too, 8 a page', () => {
+		const ids = () => [...root().querySelectorAll('.mobgrid .mob')].map(c => c.dataset.id);
+		// By level: 1002, 1084 (plant), 1063, 1113, 1031 (alive, no spawn), 1052, 1049, 1076 | 1159
+		expect(ids()).toEqual(['1002', '1084', '1063', '1113', '1031', '1052', '1049', '1076']);
+		expect(root().querySelector('.box.mobs .pageinfo').textContent).toBe('1 / 2');
 		expect(root().querySelector('.mob[data-id="1002"]').classList.contains('avoid')).toBe(true);
+		expect(root().querySelector('.mob[data-id="1084"] .tag.plant')).not.toBeNull();
+		expect(root().querySelector('.mob[data-id="1031"]').textContent).toContain('6 alive (event)');
+		expect(root().querySelector('.mob[data-id="1002"]').textContent).toContain('Plant · Earth 1 · Medium');
+		click('.box.mobs .next');
+		expect(ids()).toEqual(['1159']);
 		expect(root().querySelector('.mob[data-id="1159"] .tag.boss')).not.toBeNull();
+		click('.box.mobs .prev');
+		expect(ids().length).toBe(8);
 	});
 
 	it('cycles a monster through hunt, avoid and normal', () => {
-		click('.mobgrid[data-grid="hunt"] .mob[data-id="1113"]');
-		click('.mobgrid[data-grid="hunt"] .mob[data-id="1113"]');
-		click('.mobgrid[data-grid="hunt"] .mob[data-id="1113"]');
+		click('.mobgrid .mob[data-id="1113"]');
+		click('.mobgrid .mob[data-id="1113"]');
+		click('.mobgrid .mob[data-id="1113"]');
 		expect(sent).toEqual(['mobs 1002:2,1113:1', 'mobs 1002:2,1113:2', 'mobs 1002:2']);
 	});
 
-	it('picks plants on the Gather tab', () => {
-		const ids = [...root().querySelectorAll('.mobgrid[data-grid="gather"] .mob')].map(c => c.dataset.id);
-		expect(ids).toEqual(['1084']);
-		click('.mobgrid[data-grid="gather"] .mob[data-id="1084"]');
-		click('.mobgrid[data-grid="gather"] .mob[data-id="1084"]');
-		expect(sent).toEqual(['gather 1084', 'gather -']);
+	it('picks the map on the Bot tab and tells how it gets there', () => {
+		const where = root().querySelector('select.where');
+		expect([...where.options].map(o => o.value)).toEqual(['', 'prt_fild08', 'pay_dun00']);
+		where.value = 'pay_dun00';
+		where.dispatchEvent(new Event('change', { bubbles: true }));
+		expect(sent).toEqual(['where pay_dun00']);
+		expect(root().querySelector('.wherenote').textContent).toContain('walks to pay_dun00');
+		AIControl.onState({ open: 0, text: STATE.replace('where=', 'where=pay_dun00').replace('canwarp=0', 'canwarp=1') });
+		expect(root().querySelector('.wherenote').textContent).toContain('warps to pay_dun00');
+	});
+
+	it('says when the AI cannot teleport', () => {
+		expect(root().querySelector('.tpnote').textContent).toContain('needs the Teleport skill or Fly Wings');
+		expect(root().querySelector('.homenote').textContent).toContain('Save point: prontera');
+	});
+
+	it('buys potions: "Buy more" on the Bot tab sets an amount', () => {
+		const nopots = root().querySelector('select[data-opt="nopots"]');
+		nopots.value = '2';
+		nopots.dispatchEvent(new Event('change', { bubbles: true }));
+		expect(sent).toEqual(['opt nopots 2', 'opt buyhp 50']);
+		expect(root().querySelector('select[data-opt="buyhp"]').value).toBe('50');
+	});
+
+	it('edits the roam chat lines', () => {
+		root().querySelector('.chat-line').value = 'anyone party?';
+		click('.chat-add');
+		click('.list.chat .skill[data-index="0"] .del');
+		expect(sent).toEqual(['roamchat brb|afk|anyone party?', 'roamchat afk|anyone party?']);
+	});
+
+	it('picks a PvP arena and shows how it gets in', () => {
+		click('.list.arenas .arena[data-map="pvp_y_2-1"]');
+		expect(sent).toEqual(['pvpmap pvp_y_2-1']);
+		expect(root().querySelector('.pvpnote').textContent).toContain('PVP Narrator');
+		click('.list.arenas .arena[data-map=""]');
+		expect(sent).toEqual(['pvpmap pvp_y_2-1', 'pvpmap -']);
 	});
 
 	it('switches pages with the tabs', () => {
@@ -196,6 +285,8 @@ describe('AI Control tabs', () => {
 		click('.step[data-opt="sithp"][data-step="5"]');
 		click('.step[data-opt="lootrange"][data-step="1"]'); // already the most
 		expect(sent).toEqual(['opt avoidboss 1', 'opt ondeath 1', 'opt sithp 5', 'opt lootrange 14']);
+		// The same option on two tabs shows the same value
+		expect(root().querySelectorAll('select[data-opt="ondeath"]')[1].value).toBe('1');
 		expect(root().querySelector('.val[data-val="sithp"]').textContent).toBe('5%');
 	});
 
@@ -209,6 +300,14 @@ describe('AI Control tabs', () => {
 		click('.list.loot .skill[data-id="657"] .del');
 		expect(sent).toEqual(['opt loot 2', 'lootlist 657', 'lootlist 657,7005', 'lootlist 7005']);
 		expect(root().querySelector('.lootnote').textContent).toContain('only the items on the list');
+	});
+
+	it('picks up cards only', () => {
+		const loot = root().querySelector('select[data-opt="loot"]');
+		loot.value = '4';
+		loot.dispatchEvent(new Event('change', { bubbles: true }));
+		expect(sent).toEqual(['opt loot 4']);
+		expect(root().querySelector('.lootnote').textContent).toBe('The AI picks up cards only.');
 	});
 });
 

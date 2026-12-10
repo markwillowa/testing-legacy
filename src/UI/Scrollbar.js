@@ -237,12 +237,43 @@ class ScrollBar {
 		const width = skin.width || 13;
 		scrollbar.style.width = `${width}px`;
 
-		if (skin.btnHeight || skin.btnWidth) {
-			const bHeight = skin.btnHeight || (skin.name === 'default' ? 12 : 13);
-			const bWidth = skin.btnWidth || width;
-			Object.assign(upBtn.style, { height: `${bHeight}px`, width: `${bWidth}px`, margin: '0 auto' });
-			Object.assign(downBtn.style, { height: `${bHeight}px`, width: `${bWidth}px`, margin: '0 auto' });
-		}
+		// Lists often style every div inside them (`.content div { height; padding; ... }`, with an
+		// id selector). Inline geometry keeps those rules off the scrollbar's own parts.
+		const neutral = {
+			padding: '0',
+			margin: '0',
+			minHeight: '0',
+			lineHeight: '0',
+			boxShadow: 'none',
+			float: 'none'
+		};
+		Object.assign(scrollbar.style, neutral, {
+			display: 'flex',
+			flexDirection: 'column',
+			position: 'absolute',
+			background: 'none',
+			border: 'none'
+		});
+		Object.assign(track.style, neutral, { flex: '1 1 auto', position: 'relative', height: 'auto' });
+		Object.assign(thumb.style, neutral, { position: 'absolute', left: '0', width: '100%', minHeight: '10px' });
+
+		const bHeight = skin.btnHeight || 12;
+		const bDownHeight = skin.btnHeight || 13;
+		const bWidth = skin.btnWidth || width;
+		Object.assign(upBtn.style, neutral, {
+			flex: '0 0 auto',
+			height: `${bHeight}px`,
+			width: `${bWidth}px`,
+			margin: '0 auto',
+			border: 'none'
+		});
+		Object.assign(downBtn.style, neutral, {
+			flex: '0 0 auto',
+			height: `${bDownHeight}px`,
+			width: `${bWidth}px`,
+			margin: '0 auto',
+			border: 'none'
+		});
 
 		track.appendChild(thumb);
 		scrollbar.appendChild(upBtn);
@@ -269,11 +300,24 @@ class ScrollBar {
 		}
 
 		// Apply background styles from skin
-		Object.assign(upBtn.style, { backgroundImage: `url(${skin.up})`, backgroundColor: 'transparent' });
-		Object.assign(downBtn.style, { backgroundImage: `url(${skin.down})`, backgroundColor: 'transparent' });
+		Object.assign(upBtn.style, {
+			backgroundImage: `url(${skin.up})`,
+			backgroundColor: 'transparent',
+			backgroundRepeat: 'no-repeat'
+		});
+		Object.assign(downBtn.style, {
+			backgroundImage: `url(${skin.down})`,
+			backgroundColor: 'transparent',
+			backgroundRepeat: 'no-repeat'
+		});
 
 		if (skin.mid) {
-			Object.assign(track.style, { backgroundImage: `url(${skin.mid})`, backgroundColor: 'transparent' });
+			Object.assign(track.style, {
+				backgroundImage: `url(${skin.mid})`,
+				backgroundColor: 'transparent',
+				backgroundRepeat: 'repeat-y',
+				width: '100%'
+			});
 		} else {
 			Object.assign(track.style, {
 				backgroundImage: 'none',
@@ -300,6 +344,20 @@ class ScrollBar {
 			});
 		}
 
+		/**
+		 * Height of the content alone. The bar sits inside the scrolled element at
+		 * top = scrollTop, so it counts in scrollHeight: once the list gets shorter (items
+		 * removed, a sell list emptied) it would keep the old height and leave blank rows to
+		 * scroll through. Hiding it while measuring also lets the browser clamp scrollTop.
+		 */
+		const contentHeight = () => {
+			const shown = scrollbar.style.display;
+			scrollbar.style.display = 'none';
+			const sh = element.scrollHeight;
+			scrollbar.style.display = shown;
+			return sh;
+		};
+
 		let isDragging = false;
 		let startY = 0;
 		let startThumbY = 0;
@@ -312,7 +370,7 @@ class ScrollBar {
 		 */
 		const updateThumb = () => {
 			const h = element.clientHeight;
-			const sh = element.scrollHeight;
+			const sh = contentHeight();
 
 			if (sh <= h) {
 				scrollbar.style.display = 'none';
@@ -320,7 +378,7 @@ class ScrollBar {
 				return;
 			}
 
-			scrollbar.style.display = '';
+			scrollbar.style.display = 'flex';
 			element.style.paddingRight = `${element._roOriginalPaddingRight + (skin.width || 13)}px`;
 
 			const st = element.scrollTop;
@@ -385,7 +443,7 @@ class ScrollBar {
 
 		element.addEventListener('wheel', e => {
 			const h = element.clientHeight;
-			const sh = element.scrollHeight;
+			const sh = contentHeight();
 			if (sh <= h) {
 				return;
 			}
@@ -429,7 +487,7 @@ class ScrollBar {
 			}
 
 			const h = element.clientHeight;
-			const sh = element.scrollHeight;
+			const sh = contentHeight();
 			const trackHeight = track.clientHeight;
 			const thumbHeight = thumb.clientHeight;
 
