@@ -342130,7 +342130,8 @@ function drawMobGrid(root) {
 	box.querySelector(".pageinfo").textContent = `${_mobPage + 1} / ${pages}`;
 	box.querySelector(".prev").disabled = _mobPage === 0;
 	box.querySelector(".next").disabled = _mobPage >= pages - 1;
-	box.querySelector(".maptitle").textContent = _state.map ? `Monsters on ${_state.map} (${list.length})` : "Monsters on this map";
+	const listMap = _state.listmap || _state.map;
+	box.querySelector(".maptitle").textContent = listMap ? `Monsters on ${listMap} (${list.length})` : "Monsters on this map";
 	list.slice(_mobPage * MOB_PAGE, (_mobPage + 1) * MOB_PAGE).forEach((mob) => {
 		const card = el("div", "mob");
 		card.dataset.id = mob.id;
@@ -342555,6 +342556,7 @@ function onClick(event) {
 	if (mode) {
 		_preferences$12.mode = mode.dataset.mode;
 		_preferences$12.save();
+		if (_state.mode !== "none" && _state.mode !== _preferences$12.mode) send(`mode ${_preferences$12.mode}`);
 		drawFooter(root);
 		return;
 	}
@@ -342869,7 +342871,7 @@ var init_AIControl = __esmMin((() => {
 		]
 	};
 	MODE_NOTES = {
-		roam: "Walks around like a player: sits, chats, looks at NPCs. Set it up on the Roam tab.",
+		roam: "Walks around like a player: sits, chats, looks at NPCs. Never hunts: only fights back when attacked (Roam tab).",
 		hunt: "Hunts the monsters picked on the Hunt tab (or all), uses your skills and loots.",
 		pvp: "Goes into the PvP arena picked on the PvP tab and fights players there."
 	};
@@ -342885,6 +342887,7 @@ var init_AIControl = __esmMin((() => {
 		logoutStop: 0,
 		map: "",
 		huntmap: "",
+		listmap: "",
 		errand: "",
 		where: "",
 		pvpmap: "",
@@ -342951,6 +342954,7 @@ var init_AIControl = __esmMin((() => {
 					_state.logoutStop = num(value);
 					break;
 				case "map":
+				case "listmap":
 				case "huntmap":
 				case "errand":
 				case "where":
