@@ -30,7 +30,64 @@
 	color: var(--fr-primary-ink);
 	background-color: var(--fr-primary);
 }
+
+/* Layout: the choices get their own scrolling list with padding, and OK / Cancel sit in a row
+   under it instead of on top of the list's bottom corner. The window grows with the list up
+   to 8 choices, then the list scrolls. */
+:host {
+	height: auto;
+}
+#NpcMenu {
+	width: 300px;
+	height: auto;
+	padding: 0;
+}
+#NpcMenu .container {
+	display: flex;
+	flex-wrap: wrap;
+	justify-content: flex-end;
+	gap: 8px;
+	height: auto;
+	padding: 10px;
+}
 #NpcMenu .middle {
+	flex: 0 0 100%;
+	overflow: visible;
+}
+#NpcMenu .title {
+	width: auto;
+	padding: 0 0 6px;
+}
+#NpcMenu .title:empty {
+	display: none;
+}
+#NpcMenu .content {
+	box-sizing: border-box;
+	width: 100%;
+	height: auto;
+	max-height: 196px;
+	margin: 0;
+	padding: 4px;
+	overflow-x: hidden;
+	overflow-y: auto;
 	scrollbar-width: thin;
 	scrollbar-color: var(--fr-edge) var(--fr-field);
+}
+#NpcMenu .content div {
+	height: auto;
+	min-height: 18px;
+	padding: 3px 8px;
+	line-height: 18px;
+}
+#NpcMenu .btn {
+	position: static;
+	width: 64px;
+	height: 22px;
+	line-height: 20px;
+}
+#NpcMenu .ok {
+	order: 1;
+}
+#NpcMenu .cancel {
+	order: 2;
 }

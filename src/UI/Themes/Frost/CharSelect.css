@@ -5,12 +5,15 @@
    data-info (job, level) on each slot, data-name / data-joblevel and --hp-perc /
    --sp-perc on .charinfo, the .showcase canvas and the .page_prev / .page_next arrows. */
 
-/* One spacing grid for the whole screen: margin to the screen edge, gap between blocks,
-   width of the two side panels, height of the Exit bar and of START */
+/* One spacing grid for the whole screen: margin to the top / bottom edge, inset of the side
+   panels from the left / right edge (grows on wide screens so nothing hugs the edge), gap
+   between blocks, width of the two side panels, roster card height, Exit bar and START height */
 #CharSelectV4 {
 	--cs-margin: 24px;
+	--cs-inset: clamp(24px, 6vw, 112px);
 	--cs-gap: 12px;
-	--cs-side: 300px;
+	--cs-side: 280px;
+	--cs-card-h: 150px;
 	--cs-exit-h: 30px;
 	--cs-start-h: 56px;
 	font-family: var(--fr-font);
@@ -41,7 +44,7 @@
 #CharSelectV4 .btn.cancel {
 	position: fixed;
 	top: var(--cs-margin);
-	left: var(--cs-margin);
+	left: var(--cs-inset);
 	right: auto;
 	width: auto;
 	height: var(--cs-exit-h);
@@ -67,7 +70,7 @@
 /* ── Stats (left) ────────────────────────────────────────────── */
 #CharSelectV4 .charinfo {
 	position: fixed;
-	left: var(--cs-margin);
+	left: var(--cs-inset);
 	top: calc(var(--cs-margin) + var(--cs-exit-h) + var(--cs-gap));
 	width: var(--cs-side);
 	height: auto;
@@ -262,10 +265,10 @@
 }
 /* 300px from the center, but never over the side panels (each ends margin + side width in) */
 #CharSelectV4 .page_prev {
-	left: max(calc(var(--cs-margin) + var(--cs-side) + var(--cs-gap)), calc(50% - 300px));
+	left: max(calc(var(--cs-inset) + var(--cs-side) + var(--cs-gap)), calc(50% - 300px));
 }
 #CharSelectV4 .page_next {
-	right: max(calc(var(--cs-margin) + var(--cs-side) + var(--cs-gap)), calc(50% - 300px));
+	right: max(calc(var(--cs-inset) + var(--cs-side) + var(--cs-gap)), calc(50% - 300px));
 }
 #CharSelectV4 .page_prev::after {
 	content: '\25C0';
@@ -275,20 +278,21 @@
 }
 
 /* ── Roster (right) ──────────────────────────────────────────── */
+/* Inset like the stats panel and level with it; only as tall as its cards, scrolling above START */
 #CharSelectV4 .char_list {
 	position: fixed;
-	top: var(--cs-margin);
-	right: var(--cs-margin);
-	bottom: calc(var(--cs-margin) + var(--cs-start-h) + var(--cs-gap));
+	top: calc(var(--cs-margin) + var(--cs-exit-h) + var(--cs-gap));
+	right: var(--cs-inset);
+	bottom: auto;
 	width: var(--cs-side);
 	min-width: 0;
 	max-width: none;
 	height: auto;
-	max-height: none;
+	max-height: calc(100vh - var(--cs-margin) - var(--cs-exit-h) - 2 * var(--cs-gap) - var(--cs-start-h) - var(--cs-margin));
 	padding: var(--cs-gap);
 	display: grid;
 	grid-template-columns: 1fr 1fr;
-	grid-auto-rows: 170px;
+	grid-auto-rows: var(--cs-card-h);
 	gap: var(--cs-gap);
 	align-content: start;
 	overflow-x: hidden;
@@ -314,10 +318,12 @@
 	background: #fff6e2;
 	border: 3px solid var(--fr-primary);
 }
+/* The sprite scales into the space above the name and job line */
 #CharSelectV4 .char_canvas canvas {
 	display: block;
 	width: 100%;
-	height: auto;
+	height: calc(100% - 34px);
+	object-fit: contain;
 	margin: 0;
 	background: transparent !important;
 	box-shadow: none !important;
@@ -379,7 +385,7 @@
 }
 #CharSelectV4 .btn.ok {
 	top: auto;
-	right: var(--cs-margin);
+	right: var(--cs-inset);
 	bottom: var(--cs-margin);
 	width: var(--cs-side);
 	height: var(--cs-start-h);
@@ -418,11 +424,11 @@
 }
 #CharSelectV4 .btn.delete,
 #CharSelectV4 .btn.canceldelete {
-	right: calc(var(--cs-margin) + var(--cs-side) + var(--cs-gap));
+	right: calc(var(--cs-inset) + var(--cs-side) + var(--cs-gap));
 	width: 170px;
 }
 #CharSelectV4 .btn.finaldelete {
-	right: calc(var(--cs-margin) + var(--cs-side) + var(--cs-gap) + 170px + var(--cs-gap));
+	right: calc(var(--cs-inset) + var(--cs-side) + var(--cs-gap) + 170px + var(--cs-gap));
 	width: 120px;
 }
 
