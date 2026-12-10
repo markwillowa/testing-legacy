@@ -78048,6 +78048,16 @@ var Escape_default$3;
 var init_Escape$3 = __esmMin((() => {
 	Escape_default$3 = "/* Frost: Esc menu. The option buttons were pictures with the words drawn in, so the\r\n   labels are written here. */\r\n\r\n#Escape {\r\n	box-sizing: border-box;\r\n	border-radius: 0;\r\n	background: var(--fr-panel) !important;\r\n	border: 1px solid var(--fr-edge);\r\n	font-family: var(--fr-font);\r\n	color: var(--fr-ink);\r\n}\r\n#Escape .top {\r\n	position: relative;\r\n	height: 18px;\r\n	background: var(--fr-title);\r\n}\r\n#Escape .top .title {\r\n	color: var(--fr-title-ink);\r\n	text-shadow: none;\r\n}\r\n#Escape .container {\r\n	padding: 8px 29px 8px 29px;\r\n}\r\n#Escape .container button {\r\n	display: block;\r\n	box-sizing: border-box;\r\n	font-family: var(--fr-font);\r\n	font-size: 12px;\r\n	line-height: 18px;\r\n	text-align: center;\r\n	color: var(--fr-ink);\r\n	background: var(--fr-btn) !important;\r\n	border: 1px solid var(--fr-edge);\r\n	cursor: pointer;\r\n}\r\n#Escape .container button:hover {\r\n	background: var(--fr-btn-hover) !important;\r\n}\r\n#Escape .container button:active {\r\n	background: var(--fr-btn-down) !important;\r\n}\r\n#Escape .container .resurection::after {\r\n	content: 'Restart';\r\n}\r\n#Escape .container .savepoint::after {\r\n	content: 'Return to save point';\r\n}\r\n#Escape .container .charselect::after {\r\n	content: 'Character select';\r\n}\r\n#Escape .container .graphics::after {\r\n	content: 'Graphics settings';\r\n}\r\n#Escape .container .sound::after {\r\n	content: 'Sound settings';\r\n}\r\n#Escape .container .hotkey::after {\r\n	content: 'Hotkeys';\r\n}\r\n#Escape .container .exit::after {\r\n	content: 'Exit game';\r\n}\r\n#Escape .container .cancel::after {\r\n	content: 'Cancel';\r\n}\r\n";
 }));
+// src/UI/Themes/Frost/BasicInfo.css?raw
+var BasicInfo_default;
+var init_BasicInfo$1 = __esmMin((() => {
+	BasicInfo_default = "/* Frost: basic information (name, job, HP / SP gauges, levels, weight, zeny).\r\n   Written for #BasicInfoV4; Themes.js reuses it for #BasicInfoV5 (which adds AP).\r\n   The GRF window picture and gauge segments are replaced; gauge state comes from the\r\n   is-alert / is-empty classes set by BasicInfoCommon. */\r\n\r\n#BasicInfoV4 {\r\n	box-sizing: border-box;\r\n	font-family: var(--fr-font);\r\n	font-weight: normal;\r\n	color: var(--fr-ink);\r\n	background: var(--fr-panel) !important;\r\n	border: 1px solid var(--fr-edge);\r\n}\r\n#BasicInfoV4 .topbar {\r\n	background: var(--fr-title);\r\n}\r\n#BasicInfoV4 .large .title,\r\n#BasicInfoV4 .small .line1 {\r\n	color: var(--fr-title-ink);\r\n	text-shadow: none;\r\n	font-weight: bold;\r\n}\r\n#BasicInfoV4 .large .name {\r\n	font-weight: bold;\r\n}\r\n\r\n/* Gauges */\r\n#BasicInfoV4 .large .hp_bar,\r\n#BasicInfoV4 .large .sp_bar,\r\n#BasicInfoV4 .large .ap_bar {\r\n	box-sizing: border-box;\r\n	height: 11px;\r\n	margin-top: -1px;\r\n	background: var(--fr-field);\r\n	border: 1px solid var(--fr-edge);\r\n}\r\n#BasicInfoV4 .large .hp_bar_left,\r\n#BasicInfoV4 .large .hp_bar_right,\r\n#BasicInfoV4 .large .sp_bar_left,\r\n#BasicInfoV4 .large .sp_bar_right,\r\n#BasicInfoV4 .large .ap_bar_left,\r\n#BasicInfoV4 .large .ap_bar_right {\r\n	display: none;\r\n}\r\n#BasicInfoV4 .large .hp_bar_middle,\r\n#BasicInfoV4 .large .sp_bar_middle,\r\n#BasicInfoV4 .large .ap_bar_middle {\r\n	height: 9px !important;\r\n	background-image: none !important;\r\n}\r\n#BasicInfoV4 .large .hp_bar_middle {\r\n	background-color: #7fc06e;\r\n}\r\n#BasicInfoV4 .large .sp_bar_middle {\r\n	background-color: #7fb0e0;\r\n}\r\n#BasicInfoV4 .large .ap_bar_middle {\r\n	background-color: #e0b56f;\r\n}\r\n#BasicInfoV4 .large .is-alert [class$='_bar_middle'] {\r\n	background-color: #e58b8b;\r\n}\r\n#BasicInfoV4 .large .is-empty [class$='_bar_middle'] {\r\n	display: none;\r\n}\r\n#BasicInfoV4 .large div.hp_bar_perc,\r\n#BasicInfoV4 .large div.sp_bar_perc,\r\n#BasicInfoV4 .large div.ap_bar_perc {\r\n	top: -2px;\r\n	font-size: 10px;\r\n	color: var(--fr-ink);\r\n}\r\n\r\n/* Experience */\r\n#BasicInfoV4 .large .bexp,\r\n#BasicInfoV4 .large .jexp {\r\n	border-color: var(--fr-edge);\r\n	background-color: var(--fr-field);\r\n}\r\n#BasicInfoV4 .large .bexp div,\r\n#BasicInfoV4 .large .jexp div {\r\n	background-color: var(--fr-primary);\r\n}\r\n";
+}));
+// src/UI/Themes/Frost/SkillList.css?raw
+var SkillList_default$3;
+var init_SkillList$4 = __esmMin((() => {
+	SkillList_default$3 = "/* Frost: skill tree (SkillListV2). Skill icons stay from the GRF; the frame, tabs, grid,\r\n   level buttons and footer are Frost. */\r\n\r\n#SkillListV2 {\r\n	border-radius: 0;\r\n	font-family: var(--fr-font);\r\n	color: var(--fr-ink);\r\n	background: var(--fr-panel);\r\n	border: 1px solid var(--fr-edge);\r\n}\r\n#SkillListV2 .border {\r\n	margin: 0;\r\n	border: none;\r\n	border-radius: 0;\r\n}\r\n\r\n/* Title bar (the window builds it from the footer-bar picture) */\r\n#SkillListV2 .titlebar {\r\n	background: var(--fr-title) !important;\r\n	border-radius: 0;\r\n}\r\n#SkillListV2 .titlebar .text {\r\n	color: var(--fr-title-ink);\r\n	text-shadow: none;\r\n}\r\n#SkillListV2 .titlebar .right {\r\n	font-size: 11px;\r\n	color: var(--fr-title-ink);\r\n}\r\n#SkillListV2 .titlebar .view_skill_info {\r\n	accent-color: var(--fr-focus);\r\n	vertical-align: -2px;\r\n}\r\n\r\n/* Content and tabs */\r\n#SkillListV2 .content,\r\n#SkillListV2 .tab-content {\r\n	border-top-color: var(--fr-edge);\r\n	scrollbar-width: thin;\r\n	scrollbar-color: var(--fr-edge) var(--fr-panel);\r\n}\r\n#SkillListV2 .tab-content-mini {\r\n	scrollbar-width: thin;\r\n	scrollbar-color: var(--fr-edge) var(--fr-panel);\r\n}\r\n#SkillListV2 .tab-label,\r\n#SkillListV2 .tab-label-mini {\r\n	color: var(--fr-ink);\r\n	background: var(--fr-btn);\r\n	border: 1px solid var(--fr-edge);\r\n	border-radius: 0;\r\n}\r\n#SkillListV2 .tab-label:hover,\r\n#SkillListV2 .tab-label-mini:hover {\r\n	background: var(--fr-btn-hover);\r\n}\r\n#SkillListV2 .tab-switch:checked + .tab-label,\r\n#SkillListV2 .tab-switch-mini:checked + .tab-label-mini {\r\n	color: var(--fr-primary-ink);\r\n	background: var(--fr-primary);\r\n	border-color: var(--fr-primary);\r\n}\r\n\r\n/* Skill grid */\r\n#SkillListV2 .skillCol {\r\n	border: 1px dashed var(--fr-edge);\r\n	border-radius: 0;\r\n}\r\n/* A slot holding a skill is a solid tile; empty slots stay dashed */\r\n#SkillListV2 .skillCol:has(.skill) {\r\n	border-style: solid;\r\n	background: var(--fr-field);\r\n}\r\n#SkillListV2 .skillCol .level {\r\n	color: var(--fr-ink-2);\r\n}\r\n#SkillListV2 .upgradable {\r\n	background: #dbe7f2;\r\n	border-style: solid;\r\n	border-color: var(--fr-focus);\r\n}\r\n#SkillListV2 .needleSkill {\r\n	background: #f3dca8 !important;\r\n}\r\n#SkillListV2 .selected.disabled .selectable {\r\n	background-color: #dbe2ea;\r\n}\r\n#SkillListV2 .selected.passive .selectable,\r\n#SkillListV2 .selected.active .selectable {\r\n	background-color: #cde0ff;\r\n}\r\n\r\n/* Level up (+) and the level picker arrows */\r\n#SkillListV2 .levelup {\r\n	width: 18px;\r\n	height: 18px;\r\n	margin: 3px;\r\n	font-size: 14px;\r\n	line-height: 16px;\r\n	text-align: center;\r\n	color: var(--fr-primary-ink);\r\n	background: var(--fr-primary) !important;\r\n	border: 1px solid var(--fr-primary);\r\n	box-sizing: border-box;\r\n	cursor: pointer;\r\n}\r\n#SkillListV2 .levelup:hover {\r\n	background: var(--fr-primary-hover) !important;\r\n}\r\n#SkillListV2 .levelup::after {\r\n	content: '+';\r\n}\r\n#SkillListV2 .currentDown,\r\n#SkillListV2 .currentUp {\r\n	padding: 0;\r\n	font-size: 7px;\r\n	line-height: 9px;\r\n	text-align: center;\r\n	color: var(--fr-ink);\r\n	background: var(--fr-btn) !important;\r\n	border: 1px solid var(--fr-edge);\r\n	box-sizing: border-box;\r\n	cursor: pointer;\r\n}\r\n#SkillListV2 .currentDown::after {\r\n	content: '\\25C0';\r\n}\r\n#SkillListV2 .currentUp::after {\r\n	content: '\\25B6';\r\n}\r\n\r\n/* Footer */\r\n#SkillListV2 .footer {\r\n	background: var(--fr-btn) !important;\r\n	border-top: 1px solid var(--fr-edge);\r\n}\r\n#SkillListV2 .footer .extend {\r\n	width: 9px;\r\n	height: 9px;\r\n	right: 2px;\r\n	bottom: 2px;\r\n	background: none !important;\r\n	border-right: 2px solid var(--fr-edge);\r\n	border-bottom: 2px solid var(--fr-edge);\r\n}\r\n#SkillListV2 .footer .btn {\r\n	border: 1px solid var(--fr-edge);\r\n}\r\n#SkillListV2 .footer .apply {\r\n	border-color: var(--fr-primary);\r\n}\r\n";
+}));
 // src/UI/Themes/Themes.js
 /**
 * @param {object} specific per-window sheets added after the shared frame
@@ -78142,6 +78152,8 @@ var init_Themes = __esmMin((() => {
 	init_NpcBox$3();
 	init_NpcMenu$3();
 	init_Escape$3();
+	init_BasicInfo$1();
+	init_SkillList$4();
 	FROST_INGAME_WINDOWS = [
 		"Announce",
 		"Bank",
@@ -78274,22 +78286,20 @@ var init_Themes = __esmMin((() => {
 			background: "themes/frost/background.jpg",
 			backgroundColor: "#4a6f93",
 			loadingBox: {
-				font: "12px \"Trebuchet MS\", Tahoma, Verdana, sans-serif",
+				font: "13px \"Trebuchet MS\", Tahoma, Verdana, sans-serif",
 				title: "Loading",
-				panel: "#f2f7fb",
 				edge: "#8eaac4",
-				titleBar: "#4a6f93",
-				titleInk: "#ffffff",
-				track: "#ffffff",
-				fill: "#4a6f93",
-				ink: "#1d3349"
+				fill: "#4a6f93"
 			},
 			components: {
 				...frostInGameSheets({
 					ChatBox: ChatBox_default$3,
 					NpcBox: NpcBox_default$3,
 					NpcMenu: NpcMenu_default$3,
-					Escape: Escape_default$3
+					Escape: Escape_default$3,
+					BasicInfoV4: BasicInfo_default,
+					BasicInfoV5: BasicInfo_default.replaceAll("#BasicInfoV4", "#BasicInfoV5"),
+					SkillListV2: SkillList_default$3
 				}),
 				Intro: Intro_default$3,
 				WinLoginV2: WinLogin_default$3,
@@ -85277,42 +85287,35 @@ function render$16() {
 	if (Background._progress > -1) Background.setPercent(Background._progress);
 }
 /**
-* Loading box in the theme's colors: a small window with a title bar, a bar and the percent
+* Loading progress in the theme's colors, straight on the background (no box): a bar with the
+* percent under it
 *
 * @param {object} box colors and font from the theme
 * @param {number} percent
 */
 function drawThemedLoadingBox(box, percent) {
-	const width = 300;
-	const height = 58;
-	const titleHeight = 18;
-	const x = Math.floor((_canvas.width - width) * .5);
+	const barW = 300;
+	const barH = 10;
+	const textH = 20;
+	const x = Math.floor((_canvas.width - barW) * .5);
 	const y = Math.floor(_canvas.height * .75);
 	const value = Math.max(0, Math.min(100, Math.floor(percent)));
 	_ctx$5.save();
+	_ctx$5.clearRect(x - 2, y - 2, 304, 38);
+	_ctx$5.fillStyle = box.edge;
+	_ctx$5.fillRect(x, y, barW, barH);
+	_ctx$5.fillStyle = "rgba(255, 255, 255, 0.6)";
+	_ctx$5.fillRect(x + 1, y + 1, 298, 8);
+	_ctx$5.fillStyle = box.fill;
+	_ctx$5.fillRect(x + 1, y + 1, Math.floor(298 * value / 100), 8);
+	const label = `${box.title} ${value}%`;
 	_ctx$5.font = box.font;
 	_ctx$5.textBaseline = "middle";
-	_ctx$5.fillStyle = box.edge;
-	_ctx$5.fillRect(x, y, width, height);
-	_ctx$5.fillStyle = box.panel;
-	_ctx$5.fillRect(x + 1, y + 1, 298, 56);
-	_ctx$5.fillStyle = box.titleBar;
-	_ctx$5.fillRect(x + 1, y + 1, 298, titleHeight);
-	_ctx$5.fillStyle = box.titleInk;
-	_ctx$5.fillText(box.title, x + 8, y + 1 + titleHeight / 2);
-	const barX = x + 10;
-	const barY = y + titleHeight + 12;
-	const barW = 236;
-	const barH = 12;
-	_ctx$5.fillStyle = box.edge;
-	_ctx$5.fillRect(barX, barY, barW, barH);
-	_ctx$5.fillStyle = box.track;
-	_ctx$5.fillRect(barX + 1, barY + 1, 234, 10);
-	_ctx$5.fillStyle = box.fill;
-	_ctx$5.fillRect(barX + 1, barY + 1, Math.floor(234 * value / 100), 10);
-	const label = `${value}%`;
-	_ctx$5.fillStyle = box.ink;
-	_ctx$5.fillText(label, x + width - 10 - _ctx$5.measureText(label).width, barY + barH / 2);
+	_ctx$5.shadowColor = "rgba(0, 0, 0, 0.6)";
+	_ctx$5.shadowBlur = 3;
+	_ctx$5.shadowOffsetY = 1;
+	_ctx$5.fillStyle = "#ffffff";
+	_ctx$5.fillText(label, Math.floor((_canvas.width - _ctx$5.measureText(label).width) * .5), y + barH + textH / 2 + 2);
 	_ctx$5.restore();
 }
 /**
@@ -217029,6 +217032,10 @@ function createBasicInfo(config) {
 		});
 		root.querySelectorAll(`.${type}_perc`).forEach((el) => {
 			el.textContent = `${perc}%`;
+		});
+		root.querySelectorAll(`.${type}_bar`).forEach((el) => {
+			el.classList.toggle("is-alert", color === "red");
+			el.classList.toggle("is-empty", perc <= 0);
 		});
 		if (perc <= 0) {
 			root.querySelectorAll(`.${type}_bar div`).forEach((el) => {
