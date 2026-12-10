@@ -1,0 +1,150 @@
+/* Frost: shared frame for the in-game windows.
+   Windows mark their GRF art with attributes (data-background, bg on <ui-button>, src on
+   <ui-image>, which paints its parent). These rules key on those file names, so one sheet
+   restyles the frame of every window: title bars, close / minimize buttons, footer bars and
+   the stock text buttons. Content art that carries information (slots, stat labels, item and
+   skill icons) is left alone. The inline GRF images are set by script, hence !important. */
+
+/* Title bars */
+[data-background*='titlebar_mid'],
+[data-background*='titlebar_left'],
+[data-background*='titlebar_right'],
+:has(> ui-image[src*='titlebar_']) {
+	background-image: none !important;
+	background-color: var(--fr-title) !important;
+	border-radius: 0 !important;
+}
+[data-background*='titlebar_'] .text,
+[data-background*='titlebar_'] .title,
+[data-background*='titlebar_'] ui-text,
+:has(> ui-image[src*='titlebar_']) .text,
+:has(> ui-image[src*='titlebar_']) .title {
+	font-family: var(--fr-font);
+	color: var(--fr-title-ink) !important;
+	text-shadow: none !important;
+}
+
+/* Close, minimize and window-icon buttons */
+[data-background*='sys_close'],
+ui-button[bg*='sys_close'],
+[data-background*='sys_mini'],
+ui-button[bg*='sys_mini'],
+[data-background*='sys_base'],
+ui-button[bg*='sys_base'] {
+	box-sizing: border-box;
+	padding: 0;
+	border: none;
+	font-family: var(--fr-font);
+	font-size: 9px;
+	line-height: 11px;
+	text-align: center;
+	color: var(--fr-title-ink);
+	background-image: none !important;
+	background-color: var(--fr-title) !important;
+	cursor: pointer;
+}
+[data-background*='sys_close']:hover,
+ui-button[bg*='sys_close']:hover,
+[data-background*='sys_mini']:hover,
+ui-button[bg*='sys_mini']:hover {
+	background-color: var(--fr-primary-hover) !important;
+}
+[data-background*='sys_close']::after,
+ui-button[bg*='sys_close']::after {
+	content: '\2715';
+}
+[data-background*='sys_mini']::after,
+ui-button[bg*='sys_mini']::after {
+	content: '';
+	display: inline-block;
+	width: 5px;
+	height: 2px;
+	vertical-align: middle;
+	background: currentColor;
+}
+[data-background*='sys_base'],
+ui-button[bg*='sys_base'] {
+	box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.75);
+}
+
+/* Footer bars */
+[data-background*='btnbar_'],
+:has(> ui-image[src*='btnbar_']) {
+	background-image: none !important;
+	background-color: var(--fr-btn) !important;
+	border-radius: 0 !important;
+}
+
+/* Stock text buttons (btn_ok.bmp...): the word was part of the GRF picture */
+[data-background='btn_ok.bmp'],
+ui-button[bg='btn_ok.bmp'],
+[data-background='btn_cancel.bmp'],
+ui-button[bg='btn_cancel.bmp'],
+[data-background='btn_close.bmp'],
+ui-button[bg='btn_close.bmp'],
+[data-background='btn_next.bmp'],
+ui-button[bg='btn_next.bmp'],
+[data-background='btn_yes.bmp'],
+ui-button[bg='btn_yes.bmp'],
+[data-background='btn_no.bmp'],
+ui-button[bg='btn_no.bmp'],
+[data-background='btn_apply.bmp'],
+ui-button[bg='btn_apply.bmp'],
+[data-background='btn_reset.bmp'],
+ui-button[bg='btn_reset.bmp'] {
+	box-sizing: border-box;
+	padding: 0;
+	font-family: var(--fr-font);
+	font-size: 11px;
+	line-height: 18px;
+	text-align: center;
+	color: var(--fr-ink);
+	background: var(--fr-btn) !important;
+	border: 1px solid var(--fr-edge);
+	border-radius: 0;
+	cursor: pointer;
+}
+[data-background='btn_ok.bmp'],
+ui-button[bg='btn_ok.bmp'],
+[data-background='btn_next.bmp'],
+ui-button[bg='btn_next.bmp'],
+[data-background='btn_yes.bmp'],
+ui-button[bg='btn_yes.bmp'],
+[data-background='btn_apply.bmp'],
+ui-button[bg='btn_apply.bmp'] {
+	color: var(--fr-primary-ink);
+	background: var(--fr-primary) !important;
+	border-color: var(--fr-primary);
+}
+[data-background='btn_ok.bmp']::after,
+ui-button[bg='btn_ok.bmp']::after {
+	content: 'OK';
+}
+[data-background='btn_cancel.bmp']::after,
+ui-button[bg='btn_cancel.bmp']::after {
+	content: 'Cancel';
+}
+[data-background='btn_close.bmp']::after,
+ui-button[bg='btn_close.bmp']::after {
+	content: 'Close';
+}
+[data-background='btn_next.bmp']::after,
+ui-button[bg='btn_next.bmp']::after {
+	content: 'Next';
+}
+[data-background='btn_yes.bmp']::after,
+ui-button[bg='btn_yes.bmp']::after {
+	content: 'Yes';
+}
+[data-background='btn_no.bmp']::after,
+ui-button[bg='btn_no.bmp']::after {
+	content: 'No';
+}
+[data-background='btn_apply.bmp']::after,
+ui-button[bg='btn_apply.bmp']::after {
+	content: 'Apply';
+}
+[data-background='btn_reset.bmp']::after,
+ui-button[bg='btn_reset.bmp']::after {
+	content: 'Reset';
+}

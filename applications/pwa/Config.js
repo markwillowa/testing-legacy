@@ -20,7 +20,7 @@ window.ROConfigBase = {
 	application: 'ONLINE',
 	development: true,
 	// UI theme: 'classic' draws every window from the GRF interface files.
-	// 'frost' (icy white, steel blue) restyles the launcher, login, character select and create,
+	// 'frost' (icy white, steel blue) restyles the launcher, login, character select and create, the in-game window frames, chat, NPC and Esc windows,
 	// message boxes and the loading screens; 'sugarplum' (pastel candy) the intro, server list and
 	// character creation. Windows a theme does not list keep the GRF look.
 	theme: 'frost',

@@ -1,0 +1,65 @@
+/* Frost: Esc menu. The option buttons were pictures with the words drawn in, so the
+   labels are written here. */
+
+#Escape {
+	box-sizing: border-box;
+	border-radius: 0;
+	background: var(--fr-panel) !important;
+	border: 1px solid var(--fr-edge);
+	font-family: var(--fr-font);
+	color: var(--fr-ink);
+}
+#Escape .top {
+	position: relative;
+	height: 18px;
+	background: var(--fr-title);
+}
+#Escape .top .title {
+	color: var(--fr-title-ink);
+	text-shadow: none;
+}
+#Escape .container {
+	padding: 8px 29px 8px 29px;
+}
+#Escape .container button {
+	display: block;
+	box-sizing: border-box;
+	font-family: var(--fr-font);
+	font-size: 12px;
+	line-height: 18px;
+	text-align: center;
+	color: var(--fr-ink);
+	background: var(--fr-btn) !important;
+	border: 1px solid var(--fr-edge);
+	cursor: pointer;
+}
+#Escape .container button:hover {
+	background: var(--fr-btn-hover) !important;
+}
+#Escape .container button:active {
+	background: var(--fr-btn-down) !important;
+}
+#Escape .container .resurection::after {
+	content: 'Restart';
+}
+#Escape .container .savepoint::after {
+	content: 'Return to save point';
+}
+#Escape .container .charselect::after {
+	content: 'Character select';
+}
+#Escape .container .graphics::after {
+	content: 'Graphics settings';
+}
+#Escape .container .sound::after {
+	content: 'Sound settings';
+}
+#Escape .container .hotkey::after {
+	content: 'Hotkeys';
+}
+#Escape .container .exit::after {
+	content: 'Exit game';
+}
+#Escape .container .cancel::after {
+	content: 'Cancel';
+}

@@ -1,0 +1,26 @@
+/* Frost: NPC dialog */
+
+#NpcBox {
+	box-sizing: border-box;
+	border-radius: 0;
+	background: var(--fr-panel);
+	border: 1px solid var(--fr-edge);
+	border-top: 4px solid var(--fr-title);
+	color: var(--fr-ink);
+	font-family: var(--fr-font);
+}
+#NpcBox .border {
+	box-sizing: border-box;
+	width: 100%;
+	height: 100%;
+	border: none;
+	border-radius: 0;
+}
+#NpcBox .content {
+	box-sizing: border-box;
+	width: 100%;
+	background-color: var(--fr-field);
+	border: 1px solid var(--fr-edge);
+	scrollbar-width: thin;
+	scrollbar-color: var(--fr-edge) var(--fr-field);
+}

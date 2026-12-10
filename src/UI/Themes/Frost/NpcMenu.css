@@ -1,0 +1,36 @@
+/* Frost: NPC menu (choices) */
+
+#NpcMenu {
+	box-sizing: border-box;
+	border-radius: 0;
+	background: var(--fr-panel);
+	border: 1px solid var(--fr-edge);
+	border-top: 4px solid var(--fr-title);
+	color: var(--fr-ink);
+	font-family: var(--fr-font);
+}
+#NpcMenu .container {
+	box-sizing: border-box;
+	width: 100%;
+	height: 100%;
+	border: none;
+	border-radius: 0;
+}
+#NpcMenu .content {
+	background-color: var(--fr-field);
+	border: 1px solid var(--fr-edge);
+}
+#NpcMenu .content div {
+	cursor: pointer;
+}
+#NpcMenu .content div:hover {
+	background-color: #e3eef8;
+}
+#NpcMenu .content div.selected {
+	color: var(--fr-primary-ink);
+	background-color: var(--fr-primary);
+}
+#NpcMenu .middle {
+	scrollbar-width: thin;
+	scrollbar-color: var(--fr-edge) var(--fr-field);
+}

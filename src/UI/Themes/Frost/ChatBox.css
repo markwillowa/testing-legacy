@@ -1,0 +1,68 @@
+/* Frost: chat box. The log stays dark and see-through (chat colors are made for a dark
+   background), tinted with the Frost ink; tabs and the input line are Frost. */
+
+#chatbox .body {
+	background: rgba(29, 51, 73, 0.6);
+	border-left: 1px solid var(--fr-edge);
+	border-right: 1px solid var(--fr-edge);
+	border-radius: 0;
+}
+#chatbox .header .tab div {
+	background: rgba(29, 51, 73, 0.85);
+	border: 1px solid var(--fr-edge);
+	border-radius: 0;
+}
+#chatbox .header .tab div.on {
+	background: rgba(74, 111, 147, 0.9);
+	border: 1px solid var(--fr-edge);
+	border-bottom: none;
+}
+#chatbox .header .options {
+	border-bottom-color: var(--fr-edge);
+}
+
+/* Input line: the GRF bar picture is replaced by a Frost bar with two fields */
+#chatbox .input {
+	box-sizing: border-box;
+	background: var(--fr-panel) !important;
+	border: 1px solid var(--fr-edge);
+}
+#chatbox .input .username {
+	top: 2px;
+	height: 19px;
+	box-sizing: border-box;
+	font-family: var(--fr-font);
+	color: var(--fr-ink);
+	background: var(--fr-field);
+	border: 1px solid var(--fr-edge);
+}
+#chatbox .input .list {
+	top: 2px;
+	height: 19px;
+	box-sizing: border-box;
+	font-size: 7px;
+	line-height: 17px;
+	text-align: center;
+	color: var(--fr-ink);
+	background: var(--fr-btn) !important;
+	border: 1px solid var(--fr-edge);
+	cursor: pointer;
+}
+#chatbox .input .list::after {
+	content: '\25BC';
+}
+#chatbox .input .wrapper {
+	box-sizing: border-box;
+	height: 19px;
+	margin-top: 2px;
+	background: var(--fr-field);
+	border: 1px solid var(--fr-edge);
+}
+#chatbox .input .message {
+	font-family: var(--fr-font);
+	color: var(--fr-ink);
+}
+#chatbox .input .filter,
+#chatbox .input .size {
+	top: 6px;
+}

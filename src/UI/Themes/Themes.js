@@ -25,6 +25,50 @@ import FrostCharSelect from './Frost/CharSelect.css?raw';
 import FrostCharCreate from './Frost/CharCreate.css?raw';
 import FrostWinPopup from './Frost/WinPopup.css?raw';
 import FrostIntro from './Frost/Intro.css?raw';
+import FrostInGame from './Frost/InGame.css?raw';
+import FrostChatBox from './Frost/ChatBox.css?raw';
+import FrostNpcBox from './Frost/NpcBox.css?raw';
+import FrostNpcMenu from './Frost/NpcMenu.css?raw';
+import FrostEscape from './Frost/Escape.css?raw';
+
+/**
+ * In-game windows that get Frost's shared frame (title bars, close / minimize buttons, footer
+ * bars, stock text buttons). The sheet keys on GRF art file names, so a window it does not
+ * fit is left as it is.
+ */
+const FROST_INGAME_WINDOWS = [
+	'Announce', 'Bank', 'BasicInfoV0', 'BasicInfoV1', 'BasicInfoV3', 'BasicInfoV4',
+	'BasicInfoV5', 'CaptchaAnswer', 'CaptchaPreview', 'CaptchaSelector', 'CaptchaUpload', 'CardIllustration',
+	'CartDecoration', 'CartItems', 'CashShop', 'CashShopIcon', 'ChangeCart', 'ChatBox',
+	'ChatBoxSettings', 'ChatRoom', 'ChatRoomCreate', 'CheckAttendance', 'Clan', 'CommandList',
+	'ContextMenu', 'ConvertItems', 'Emoticons', 'Enchant', 'EnchantGrade', 'EntityRoom',
+	'EquipmentV0', 'EquipmentV3', 'EquipmentV4', 'Escape', 'GraphicsOption', 'Guild',
+	'GuildCompanion', 'HomunInformations', 'InputBox', 'InventoryV0', 'InventoryV1', 'InventoryV2',
+	'InventoryV3', 'ItemCompare', 'ItemInfo', 'ItemListWindowSelection', 'ItemObtain', 'ItemPreview',
+	'ItemReform', 'ItemSelection', 'LaphineSys', 'LaphineUpg', 'Mail', 'MakeArrowSelection',
+	'MakeItemSelection', 'MakeModelMessage', 'MakeReadBook', 'MapName', 'MercenaryInformations', 'MiniMap',
+	'MiniMapV2', 'Navigation', 'NpcBox', 'NpcMenu', 'NpcStore', 'PCGoldTimer',
+	'PartyFriendsV0', 'PartyFriendsV1', 'PartyHelper', 'PartyMemberExternal', 'PetEvolution', 'PetInformations',
+	'PlayerViewEquipV0', 'PlayerViewEquipV1', 'PlayerViewEquipV2', 'PrivateAirship', 'PvPCount', 'PvPTimer',
+	'Quest', 'QuestHelper', 'QuestHelperV1', 'QuestV1', 'QuestWindow', 'ReadMail',
+	'ReadRodex', 'Refine', 'RefineWeaponSelection', 'Reputation', 'Rodex', 'RodexIcon',
+	'Roulette', 'Sense', 'ShortCut', 'ShortCutOption', 'ShortCuts', 'SkillDescription',
+	'SkillList', 'SkillListV2', 'SkillTargetSelection', 'SlotMachine', 'SoundOption', 'Storage',
+	'SwitchEquip', 'Trade', 'Vending', 'VendingModelMessage', 'VendingReport', 'VendingShop',
+	'WhisperBox', 'WinStats', 'WinStatsV1', 'WinStatsV2', 'WorldMap', 'WriteRodex'
+];
+
+/**
+ * @param {object} specific per-window sheets added after the shared frame
+ * @return {object} component name -> sheet for every in-game window
+ */
+function frostInGameSheets(specific) {
+	const sheets = {};
+	for (const name of FROST_INGAME_WINDOWS) {
+		sheets[name] = FrostInGame + '\n' + (specific[name] || '');
+	}
+	return sheets;
+}
 
 /**
  * Registered themes: fonts to load in the page, a base sheet shared by every themed window, and
@@ -62,6 +106,12 @@ const THEMES = {
 			ink: '#1d3349'
 		},
 		components: {
+			...frostInGameSheets({
+				ChatBox: FrostChatBox,
+				NpcBox: FrostNpcBox,
+				NpcMenu: FrostNpcMenu,
+				Escape: FrostEscape
+			}),
 			Intro: FrostIntro,
 			WinLoginV2: FrostWinLogin,
 			CharSelectV4: FrostCharSelect,
