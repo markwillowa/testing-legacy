@@ -54,6 +54,11 @@ export function setupScrollbars(component) {
 		const observer = new MutationObserver(mutations => {
 			let needsCheck = false;
 			for (const mutation of mutations) {
+				// The scrollbar's own parts change as it updates: re-applying on those would
+				// update it again, and again, without end
+				if (mutation.target.closest?.('.ro-custom-scrollbar')) {
+					continue;
+				}
 				if (mutation.type === 'childList') {
 					needsCheck = true;
 				} else if (mutation.type === 'attributes') {

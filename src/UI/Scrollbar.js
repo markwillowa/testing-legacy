@@ -348,9 +348,12 @@ class ScrollBar {
 		 * Height of the content alone. The bar sits inside the scrolled element at
 		 * top = scrollTop, so it counts in scrollHeight: once the list gets shorter (items
 		 * removed, a sell list emptied) it would keep the old height and leave blank rows to
-		 * scroll through. Hiding it while measuring also lets the browser clamp scrollTop.
-		 * Hiding forces a full layout, so it is done only when the bar could be what sets
+		 * scroll through. Shrinking it while measuring also lets the browser clamp scrollTop.
+		 * That forces a full layout, so it is done only when the bar could be what sets
 		 * scrollHeight: this runs for every list a few times a second.
+		 * The bar is shrunk, never hidden: hidden then shown again is what UI/GUI/Scrollbars.js
+		 * watches for to re-apply the scrollbar, which measures again, and so on without end
+		 * (the page froze on the map loading screen).
 		 */
 		const contentHeight = () => {
 			const sh0 = element.scrollHeight;
@@ -361,10 +364,12 @@ class ScrollBar {
 			if (sh0 > barBottom + 1) {
 				return sh0;
 			}
-			const shown = scrollbar.style.display;
-			scrollbar.style.display = 'none';
+			const { top, height } = scrollbar.style;
+			scrollbar.style.top = '0px';
+			scrollbar.style.height = '0px';
 			const sh = element.scrollHeight;
-			scrollbar.style.display = shown;
+			scrollbar.style.top = top;
+			scrollbar.style.height = height;
 			return sh;
 		};
 

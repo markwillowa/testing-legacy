@@ -40,11 +40,16 @@ import WinLogin from 'UI/Components/WinLogin/WinLogin.js';
  */
 const WinLoading = WinPopup.clone('WinLoading');
 WinLoading.init = function () {
-	Object.assign(this._host.style, {
-		top: (Renderer.height - 120) / 1.5 + 'px',
-		left: (Renderer.width - 280) / 2.0 + 'px'
-	});
 	this._shadow.querySelector('.text').textContent = DB.getMessage(121);
+};
+// Centered on the screen, each time it shows (the screen may have been resized since)
+WinLoading.onAppend = function () {
+	const width = this._host.offsetWidth || 280;
+	const height = this._host.offsetHeight || 120;
+	Object.assign(this._host.style, {
+		top: Math.max(0, Math.round((Renderer.height - height) / 2)) + 'px',
+		left: Math.max(0, Math.round((Renderer.width - width) / 2)) + 'px'
+	});
 };
 UIManager.addComponent(WinLoading);
 
@@ -211,7 +216,6 @@ class LoginEngine {
 		Network.close();
 	}
 }
-
 
 /**
  * Trying to connect to Login server
