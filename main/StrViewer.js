@@ -334263,18 +334263,23 @@ var init_Scrollbar = __esmMin((() => {
 			* Height of the content alone. The bar sits inside the scrolled element at
 			* top = scrollTop, so it counts in scrollHeight: once the list gets shorter (items
 			* removed, a sell list emptied) it would keep the old height and leave blank rows to
-			* scroll through. Hiding it while measuring also lets the browser clamp scrollTop.
-			* Hiding forces a full layout, so it is done only when the bar could be what sets
+			* scroll through. Shrinking it while measuring also lets the browser clamp scrollTop.
+			* That forces a full layout, so it is done only when the bar could be what sets
 			* scrollHeight: this runs for every list a few times a second.
+			* The bar is shrunk, never hidden: hidden then shown again is what UI/GUI/Scrollbars.js
+			* watches for to re-apply the scrollbar, which measures again, and so on without end
+			* (the page froze on the map loading screen).
 			*/
 			const contentHeight = () => {
 				const sh0 = element.scrollHeight;
 				if (scrollbar.style.display === "none") return sh0;
 				if (sh0 > (parseFloat(scrollbar.style.top) || 0) + (parseFloat(scrollbar.style.height) || 0) + 1) return sh0;
-				const shown = scrollbar.style.display;
-				scrollbar.style.display = "none";
+				const { top, height } = scrollbar.style;
+				scrollbar.style.top = "0px";
+				scrollbar.style.height = "0px";
 				const sh = element.scrollHeight;
-				scrollbar.style.display = shown;
+				scrollbar.style.top = top;
+				scrollbar.style.height = height;
 				return sh;
 			};
 			let isDragging = false;
@@ -334814,14 +334819,17 @@ function setupScrollbars(component) {
 		});
 		const observer = new MutationObserver((mutations) => {
 			let needsCheck = false;
-			for (const mutation of mutations) if (mutation.type === "childList") needsCheck = true;
-			else if (mutation.type === "attributes") {
-				if (mutation.attributeName === "style") {
-					const oldVal = mutation.oldValue || "";
-					const wasHidden = oldVal.includes("display: none") || oldVal.includes("display:none");
-					const isHidden = mutation.target.style.display === "none";
-					if (wasHidden && !isHidden) needsCheck = true;
-				} else if (mutation.attributeName === "class") needsCheck = true;
+			for (const mutation of mutations) {
+				if (mutation.target.closest?.(".ro-custom-scrollbar")) continue;
+				if (mutation.type === "childList") needsCheck = true;
+				else if (mutation.type === "attributes") {
+					if (mutation.attributeName === "style") {
+						const oldVal = mutation.oldValue || "";
+						const wasHidden = oldVal.includes("display: none") || oldVal.includes("display:none");
+						const isHidden = mutation.target.style.display === "none";
+						if (wasHidden && !isHidden) needsCheck = true;
+					} else if (mutation.attributeName === "class") needsCheck = true;
+				}
 			}
 			if (needsCheck) checkScrollbars(root);
 		});
@@ -370114,11 +370122,15 @@ var init_LoginEngine = __esmMin((() => {
 	init_preload_helper();
 	WinLoading = WinPopup_default.clone("WinLoading");
 	WinLoading.init = function() {
-		Object.assign(this._host.style, {
-			top: (Renderer.height - 120) / 1.5 + "px",
-			left: (Renderer.width - 280) / 2 + "px"
-		});
 		this._shadow.querySelector(".text").textContent = DB.getMessage(121);
+	};
+	WinLoading.onAppend = function() {
+		const width = this._host.offsetWidth || 280;
+		const height = this._host.offsetHeight || 120;
+		Object.assign(this._host.style, {
+			top: Math.max(0, Math.round((Renderer.height - height) / 2)) + "px",
+			left: Math.max(0, Math.round((Renderer.width - width) / 2)) + "px"
+		});
 	};
 	UIManager.addComponent(WinLoading);
 	_server = null;
