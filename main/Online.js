@@ -78059,7 +78059,41 @@ var Intro_default$3;
 var init_Intro$3 = __esmMin((() => {
 	Intro_default$3 = "/* Frost: roBrowser launcher (drop GRF / data files, settings, about).\r\n   The stock look is driven by the design tokens at the top of Intro.css, so most of it follows\r\n   from overriding those; the background is the theme picture (var(--theme-background)). */\r\n\r\n#intro {\r\n	--gold: var(--fr-primary);\r\n	--gold-bright: #6d93b8;\r\n	--gold-dark: var(--fr-primary-hover);\r\n	--bg-void: var(--fr-ink);\r\n	--bg-deep: var(--fr-panel);\r\n	--bg-panel: var(--fr-panel);\r\n	--bg-card: var(--fr-field);\r\n	--border-dim: rgba(74, 111, 147, 0.3);\r\n	--border-glow: rgba(74, 111, 147, 0.7);\r\n	--text-light: var(--fr-ink);\r\n	--text-muted: var(--fr-ink-2);\r\n	--radius: 0;\r\n	--radius-sm: 0;\r\n}\r\n\r\n#intro .intro {\r\n	font-family: var(--fr-font);\r\n	font-size-adjust: none;\r\n	background-color: var(--theme-background-color, var(--fr-title));\r\n	background-image: var(--theme-background, none);\r\n	background-size: cover;\r\n	background-position: center;\r\n}\r\n\r\n/* The stock animated background (bundled picture with particles) */\r\n#intro canvas {\r\n	display: none;\r\n}\r\n\r\n/* No \"UNOFFICIAL\" corner banner (the About screen still says the project is not affiliated) */\r\n#intro .ribbon {\r\n	display: none;\r\n}\r\n\r\n/* About and settings: square Frost buttons */\r\n#intro .btn_about,\r\n#intro .btn_settings {\r\n	color: var(--fr-ink);\r\n	background: var(--fr-btn);\r\n	border: 1px solid var(--fr-edge);\r\n	border-radius: 0;\r\n	transition: none;\r\n}\r\n#intro .btn_about:hover,\r\n#intro .btn_settings:hover {\r\n	color: var(--fr-ink);\r\n	background: var(--fr-btn-hover);\r\n	border-color: var(--fr-focus);\r\n	transform: none;\r\n}\r\n#intro .btn_about {\r\n	font-size: 18px;\r\n}\r\n#intro .btn_settings {\r\n	font-size: 22px;\r\n}\r\n\r\n/* Drop zone as a Frost window */\r\n#intro .drop-zone {\r\n	padding: calc(var(--fr-title-h) + 18px) 24px 22px;\r\n	background: var(--fr-panel);\r\n	border: 1px solid var(--fr-edge);\r\n	border-radius: 0;\r\n	backdrop-filter: none;\r\n}\r\n#intro .drop-zone::before {\r\n	content: 'Game files';\r\n	position: absolute;\r\n	top: 0;\r\n	left: 0;\r\n	right: 0;\r\n	height: var(--fr-title-h);\r\n	padding: 0 8px;\r\n	line-height: var(--fr-title-h);\r\n	text-align: left;\r\n	font-size: 12px;\r\n	color: var(--fr-title-ink);\r\n	background: var(--fr-title);\r\n}\r\n#intro .drop-zone::after {\r\n	content: '';\r\n	position: absolute;\r\n	top: calc(var(--fr-title-h) + 8px);\r\n	left: 8px;\r\n	right: 8px;\r\n	bottom: 8px;\r\n	border: 1px dashed var(--fr-edge);\r\n	pointer-events: none;\r\n}\r\n#intro .drop-zone:hover,\r\n#intro .drop-zone.dragover {\r\n	background: #e3eef8;\r\n	border-color: var(--fr-focus);\r\n	box-shadow: none;\r\n}\r\n#intro .drop-zone:hover::after,\r\n#intro .drop-zone.dragover::after {\r\n	border-color: var(--fr-focus);\r\n}\r\n#intro .drop-zone-icon {\r\n	display: none;\r\n}\r\n#intro .drop-zone-text {\r\n	font-size: 12px;\r\n	color: var(--fr-ink-2);\r\n}\r\n#intro .drop-zone-text strong {\r\n	color: var(--fr-ink);\r\n}\r\n#intro .msg {\r\n	color: var(--fr-ink);\r\n	text-shadow: none;\r\n}\r\n\r\n/* Start */\r\n#intro .btn_play {\r\n	padding: 0 40px;\r\n	height: 32px;\r\n	font-family: var(--fr-font);\r\n	font-size: 13px;\r\n	font-weight: normal;\r\n	letter-spacing: 0.08em;\r\n	color: var(--fr-primary-ink);\r\n	background: var(--fr-primary);\r\n	border: 1px solid var(--fr-primary);\r\n	border-radius: 0;\r\n	box-shadow: none;\r\n	transition: none;\r\n}\r\n#intro .btn_play:hover,\r\n#intro .btn_play:active {\r\n	background: var(--fr-primary-hover);\r\n	box-shadow: none;\r\n	transform: translateX(-50%);\r\n}\r\n\r\n/* Overlays */\r\n#intro .overlay {\r\n	background: rgba(230, 238, 246, 0.97);\r\n	color: var(--fr-ink);\r\n}\r\n#intro .loading-spinner {\r\n	border-color: var(--fr-btn-down);\r\n	border-top-color: var(--fr-primary);\r\n}\r\n#intro .loading-content,\r\n#intro .loading-text {\r\n	color: var(--fr-primary);\r\n}\r\n#intro .loading-content p,\r\n#intro .loading-text,\r\n#intro .gold-title,\r\n#intro .about-subtitle,\r\n#intro .settings-title,\r\n#intro .section-header span,\r\n#intro .settings .btn_save {\r\n	font-family: var(--fr-font);\r\n}\r\n#intro .gold-title,\r\n#intro .settings-title {\r\n	background: none;\r\n	-webkit-text-fill-color: var(--fr-ink);\r\n	color: var(--fr-ink);\r\n}\r\n\r\n/* Settings controls */\r\n#intro .settings-content input[type='text'],\r\n#intro .servers input,\r\n#intro .clientinfo,\r\n#intro .screensize {\r\n	color: var(--fr-ink);\r\n	background: var(--fr-field);\r\n	border: 1px solid var(--fr-edge);\r\n	border-radius: 0;\r\n}\r\n#intro .serverlist tbody tr:hover {\r\n	background: #e3eef8;\r\n}\r\n#intro .clean,\r\n#intro .settings .btn_add {\r\n	color: var(--fr-ink);\r\n	background: var(--fr-btn);\r\n	border: 1px solid var(--fr-edge);\r\n	border-radius: 0;\r\n}\r\n#intro .clean:hover,\r\n#intro .settings .btn_add:hover {\r\n	background: var(--fr-btn-hover);\r\n}\r\n#intro .settings .btn_save {\r\n	color: var(--fr-primary-ink);\r\n	background: var(--fr-primary);\r\n	border: 1px solid var(--fr-primary);\r\n	border-radius: 0;\r\n	box-shadow: none;\r\n	letter-spacing: 0.08em;\r\n}\r\n#intro .settings .btn_save:hover,\r\n#intro .settings .btn_save:active {\r\n	background: var(--fr-primary-hover);\r\n	box-shadow: none;\r\n	transform: none;\r\n}\r\n#intro .btn_delete {\r\n	border-radius: 0;\r\n}\r\n";
 }));
+// src/UI/Themes/Frost/InGame.css?raw
+var InGame_default;
+var init_InGame = __esmMin((() => {
+	InGame_default = "/* Frost: shared frame for the in-game windows.\r\n   Windows mark their GRF art with attributes (data-background, bg on <ui-button>, src on\r\n   <ui-image>, which paints its parent). These rules key on those file names, so one sheet\r\n   restyles the frame of every window: title bars, close / minimize buttons, footer bars and\r\n   the stock text buttons. Content art that carries information (slots, stat labels, item and\r\n   skill icons) is left alone. The inline GRF images are set by script, hence !important. */\r\n\r\n/* Title bars */\r\n[data-background*='titlebar_mid'],\r\n[data-background*='titlebar_left'],\r\n[data-background*='titlebar_right'],\r\n:has(> ui-image[src*='titlebar_']) {\r\n	background-image: none !important;\r\n	background-color: var(--fr-title) !important;\r\n	border-radius: 0 !important;\r\n}\r\n[data-background*='titlebar_'] .text,\r\n[data-background*='titlebar_'] .title,\r\n[data-background*='titlebar_'] ui-text,\r\n:has(> ui-image[src*='titlebar_']) .text,\r\n:has(> ui-image[src*='titlebar_']) .title {\r\n	font-family: var(--fr-font);\r\n	color: var(--fr-title-ink) !important;\r\n	text-shadow: none !important;\r\n}\r\n\r\n/* Close, minimize and window-icon buttons */\r\n[data-background*='sys_close'],\r\nui-button[bg*='sys_close'],\r\n[data-background*='sys_mini'],\r\nui-button[bg*='sys_mini'],\r\n[data-background*='sys_base'],\r\nui-button[bg*='sys_base'] {\r\n	box-sizing: border-box;\r\n	padding: 0;\r\n	border: none;\r\n	font-family: var(--fr-font);\r\n	font-size: 9px;\r\n	line-height: 11px;\r\n	text-align: center;\r\n	color: var(--fr-title-ink);\r\n	background-image: none !important;\r\n	background-color: var(--fr-title) !important;\r\n	cursor: pointer;\r\n}\r\n[data-background*='sys_close']:hover,\r\nui-button[bg*='sys_close']:hover,\r\n[data-background*='sys_mini']:hover,\r\nui-button[bg*='sys_mini']:hover {\r\n	background-color: var(--fr-primary-hover) !important;\r\n}\r\n[data-background*='sys_close']::after,\r\nui-button[bg*='sys_close']::after {\r\n	content: '\\2715';\r\n}\r\n[data-background*='sys_mini']::after,\r\nui-button[bg*='sys_mini']::after {\r\n	content: '';\r\n	display: inline-block;\r\n	width: 5px;\r\n	height: 2px;\r\n	vertical-align: middle;\r\n	background: currentColor;\r\n}\r\n[data-background*='sys_base'],\r\nui-button[bg*='sys_base'] {\r\n	box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.75);\r\n}\r\n\r\n/* Footer bars */\r\n[data-background*='btnbar_'],\r\n:has(> ui-image[src*='btnbar_']) {\r\n	background-image: none !important;\r\n	background-color: var(--fr-btn) !important;\r\n	border-radius: 0 !important;\r\n}\r\n\r\n/* Stock text buttons (btn_ok.bmp...): the word was part of the GRF picture */\r\n[data-background='btn_ok.bmp'],\r\nui-button[bg='btn_ok.bmp'],\r\n[data-background='btn_cancel.bmp'],\r\nui-button[bg='btn_cancel.bmp'],\r\n[data-background='btn_close.bmp'],\r\nui-button[bg='btn_close.bmp'],\r\n[data-background='btn_next.bmp'],\r\nui-button[bg='btn_next.bmp'],\r\n[data-background='btn_yes.bmp'],\r\nui-button[bg='btn_yes.bmp'],\r\n[data-background='btn_no.bmp'],\r\nui-button[bg='btn_no.bmp'],\r\n[data-background='btn_apply.bmp'],\r\nui-button[bg='btn_apply.bmp'],\r\n[data-background='btn_reset.bmp'],\r\nui-button[bg='btn_reset.bmp'] {\r\n	box-sizing: border-box;\r\n	padding: 0;\r\n	font-family: var(--fr-font);\r\n	font-size: 11px;\r\n	line-height: 18px;\r\n	text-align: center;\r\n	color: var(--fr-ink);\r\n	background: var(--fr-btn) !important;\r\n	border: 1px solid var(--fr-edge);\r\n	border-radius: 0;\r\n	cursor: pointer;\r\n}\r\n[data-background='btn_ok.bmp'],\r\nui-button[bg='btn_ok.bmp'],\r\n[data-background='btn_next.bmp'],\r\nui-button[bg='btn_next.bmp'],\r\n[data-background='btn_yes.bmp'],\r\nui-button[bg='btn_yes.bmp'],\r\n[data-background='btn_apply.bmp'],\r\nui-button[bg='btn_apply.bmp'] {\r\n	color: var(--fr-primary-ink);\r\n	background: var(--fr-primary) !important;\r\n	border-color: var(--fr-primary);\r\n}\r\n[data-background='btn_ok.bmp']::after,\r\nui-button[bg='btn_ok.bmp']::after {\r\n	content: 'OK';\r\n}\r\n[data-background='btn_cancel.bmp']::after,\r\nui-button[bg='btn_cancel.bmp']::after {\r\n	content: 'Cancel';\r\n}\r\n[data-background='btn_close.bmp']::after,\r\nui-button[bg='btn_close.bmp']::after {\r\n	content: 'Close';\r\n}\r\n[data-background='btn_next.bmp']::after,\r\nui-button[bg='btn_next.bmp']::after {\r\n	content: 'Next';\r\n}\r\n[data-background='btn_yes.bmp']::after,\r\nui-button[bg='btn_yes.bmp']::after {\r\n	content: 'Yes';\r\n}\r\n[data-background='btn_no.bmp']::after,\r\nui-button[bg='btn_no.bmp']::after {\r\n	content: 'No';\r\n}\r\n[data-background='btn_apply.bmp']::after,\r\nui-button[bg='btn_apply.bmp']::after {\r\n	content: 'Apply';\r\n}\r\n[data-background='btn_reset.bmp']::after,\r\nui-button[bg='btn_reset.bmp']::after {\r\n	content: 'Reset';\r\n}\r\n";
+}));
+// src/UI/Themes/Frost/ChatBox.css?raw
+var ChatBox_default$3;
+var init_ChatBox$3 = __esmMin((() => {
+	ChatBox_default$3 = "/* Frost: chat box. The log stays dark and see-through (chat colors are made for a dark\r\n   background), tinted with the Frost ink; tabs and the input line are Frost. */\r\n\r\n#chatbox .body {\r\n	background: rgba(29, 51, 73, 0.6);\r\n	border-left: 1px solid var(--fr-edge);\r\n	border-right: 1px solid var(--fr-edge);\r\n	border-radius: 0;\r\n}\r\n#chatbox .header .tab div {\r\n	background: rgba(29, 51, 73, 0.85);\r\n	border: 1px solid var(--fr-edge);\r\n	border-radius: 0;\r\n}\r\n#chatbox .header .tab div.on {\r\n	background: rgba(74, 111, 147, 0.9);\r\n	border: 1px solid var(--fr-edge);\r\n	border-bottom: none;\r\n}\r\n#chatbox .header .options {\r\n	border-bottom-color: var(--fr-edge);\r\n}\r\n\r\n/* Input line: the GRF bar picture is replaced by a Frost bar with two fields */\r\n#chatbox .input {\r\n	box-sizing: border-box;\r\n	background: var(--fr-panel) !important;\r\n	border: 1px solid var(--fr-edge);\r\n}\r\n#chatbox .input .username {\r\n	top: 2px;\r\n	height: 19px;\r\n	box-sizing: border-box;\r\n	font-family: var(--fr-font);\r\n	color: var(--fr-ink);\r\n	background: var(--fr-field);\r\n	border: 1px solid var(--fr-edge);\r\n}\r\n#chatbox .input .list {\r\n	top: 2px;\r\n	height: 19px;\r\n	box-sizing: border-box;\r\n	font-size: 7px;\r\n	line-height: 17px;\r\n	text-align: center;\r\n	color: var(--fr-ink);\r\n	background: var(--fr-btn) !important;\r\n	border: 1px solid var(--fr-edge);\r\n	cursor: pointer;\r\n}\r\n#chatbox .input .list::after {\r\n	content: '\\25BC';\r\n}\r\n#chatbox .input .wrapper {\r\n	box-sizing: border-box;\r\n	height: 19px;\r\n	margin-top: 2px;\r\n	background: var(--fr-field);\r\n	border: 1px solid var(--fr-edge);\r\n}\r\n#chatbox .input .message {\r\n	font-family: var(--fr-font);\r\n	color: var(--fr-ink);\r\n}\r\n#chatbox .input .filter,\r\n#chatbox .input .size {\r\n	top: 6px;\r\n}\r\n";
+}));
+// src/UI/Themes/Frost/NpcBox.css?raw
+var NpcBox_default$3;
+var init_NpcBox$3 = __esmMin((() => {
+	NpcBox_default$3 = "/* Frost: NPC dialog */\r\n\r\n#NpcBox {\r\n	box-sizing: border-box;\r\n	border-radius: 0;\r\n	background: var(--fr-panel);\r\n	border: 1px solid var(--fr-edge);\r\n	border-top: 4px solid var(--fr-title);\r\n	color: var(--fr-ink);\r\n	font-family: var(--fr-font);\r\n}\r\n#NpcBox .border {\r\n	box-sizing: border-box;\r\n	width: 100%;\r\n	height: 100%;\r\n	border: none;\r\n	border-radius: 0;\r\n}\r\n#NpcBox .content {\r\n	box-sizing: border-box;\r\n	width: 100%;\r\n	background-color: var(--fr-field);\r\n	border: 1px solid var(--fr-edge);\r\n	scrollbar-width: thin;\r\n	scrollbar-color: var(--fr-edge) var(--fr-field);\r\n}\r\n";
+}));
+// src/UI/Themes/Frost/NpcMenu.css?raw
+var NpcMenu_default$3;
+var init_NpcMenu$3 = __esmMin((() => {
+	NpcMenu_default$3 = "/* Frost: NPC menu (choices) */\r\n\r\n#NpcMenu {\r\n	box-sizing: border-box;\r\n	border-radius: 0;\r\n	background: var(--fr-panel);\r\n	border: 1px solid var(--fr-edge);\r\n	border-top: 4px solid var(--fr-title);\r\n	color: var(--fr-ink);\r\n	font-family: var(--fr-font);\r\n}\r\n#NpcMenu .container {\r\n	box-sizing: border-box;\r\n	width: 100%;\r\n	height: 100%;\r\n	border: none;\r\n	border-radius: 0;\r\n}\r\n#NpcMenu .content {\r\n	background-color: var(--fr-field);\r\n	border: 1px solid var(--fr-edge);\r\n}\r\n#NpcMenu .content div {\r\n	cursor: pointer;\r\n}\r\n#NpcMenu .content div:hover {\r\n	background-color: #e3eef8;\r\n}\r\n#NpcMenu .content div.selected {\r\n	color: var(--fr-primary-ink);\r\n	background-color: var(--fr-primary);\r\n}\r\n#NpcMenu .middle {\r\n	scrollbar-width: thin;\r\n	scrollbar-color: var(--fr-edge) var(--fr-field);\r\n}\r\n";
+}));
+// src/UI/Themes/Frost/Escape.css?raw
+var Escape_default$3;
+var init_Escape$3 = __esmMin((() => {
+	Escape_default$3 = "/* Frost: Esc menu. The option buttons were pictures with the words drawn in, so the\r\n   labels are written here. */\r\n\r\n#Escape {\r\n	box-sizing: border-box;\r\n	border-radius: 0;\r\n	background: var(--fr-panel) !important;\r\n	border: 1px solid var(--fr-edge);\r\n	font-family: var(--fr-font);\r\n	color: var(--fr-ink);\r\n}\r\n#Escape .top {\r\n	position: relative;\r\n	height: 18px;\r\n	background: var(--fr-title);\r\n}\r\n#Escape .top .title {\r\n	color: var(--fr-title-ink);\r\n	text-shadow: none;\r\n}\r\n#Escape .container {\r\n	padding: 8px 29px 8px 29px;\r\n}\r\n#Escape .container button {\r\n	display: block;\r\n	box-sizing: border-box;\r\n	font-family: var(--fr-font);\r\n	font-size: 12px;\r\n	line-height: 18px;\r\n	text-align: center;\r\n	color: var(--fr-ink);\r\n	background: var(--fr-btn) !important;\r\n	border: 1px solid var(--fr-edge);\r\n	cursor: pointer;\r\n}\r\n#Escape .container button:hover {\r\n	background: var(--fr-btn-hover) !important;\r\n}\r\n#Escape .container button:active {\r\n	background: var(--fr-btn-down) !important;\r\n}\r\n#Escape .container .resurection::after {\r\n	content: 'Restart';\r\n}\r\n#Escape .container .savepoint::after {\r\n	content: 'Return to save point';\r\n}\r\n#Escape .container .charselect::after {\r\n	content: 'Character select';\r\n}\r\n#Escape .container .graphics::after {\r\n	content: 'Graphics settings';\r\n}\r\n#Escape .container .sound::after {\r\n	content: 'Sound settings';\r\n}\r\n#Escape .container .hotkey::after {\r\n	content: 'Hotkeys';\r\n}\r\n#Escape .container .exit::after {\r\n	content: 'Exit game';\r\n}\r\n#Escape .container .cancel::after {\r\n	content: 'Cancel';\r\n}\r\n";
+}));
 // src/UI/Themes/Themes.js
+/**
+* @param {object} specific per-window sheets added after the shared frame
+* @return {object} component name -> sheet for every in-game window
+*/
+function frostInGameSheets(specific) {
+	const sheets = {};
+	for (const name of FROST_INGAME_WINDOWS) sheets[name] = InGame_default + "\n" + (specific[name] || "");
+	return sheets;
+}
 /**
 * @return {object|null} the active theme, or null for the stock UI
 */
@@ -78126,7 +78160,7 @@ function getThemeLoadingBox() {
 	const theme = getActiveTheme();
 	return theme && theme.loadingBox || null;
 }
-var THEMES, _fontsLoaded;
+var FROST_INGAME_WINDOWS, THEMES, _fontsLoaded;
 var init_Themes = __esmMin((() => {
 	init_Configs();
 	init_base$1();
@@ -78139,6 +78173,127 @@ var init_Themes = __esmMin((() => {
 	init_CharCreate$4();
 	init_WinPopup$3();
 	init_Intro$3();
+	init_InGame();
+	init_ChatBox$3();
+	init_NpcBox$3();
+	init_NpcMenu$3();
+	init_Escape$3();
+	FROST_INGAME_WINDOWS = [
+		"Announce",
+		"Bank",
+		"BasicInfoV0",
+		"BasicInfoV1",
+		"BasicInfoV3",
+		"BasicInfoV4",
+		"BasicInfoV5",
+		"CaptchaAnswer",
+		"CaptchaPreview",
+		"CaptchaSelector",
+		"CaptchaUpload",
+		"CardIllustration",
+		"CartDecoration",
+		"CartItems",
+		"CashShop",
+		"CashShopIcon",
+		"ChangeCart",
+		"ChatBox",
+		"ChatBoxSettings",
+		"ChatRoom",
+		"ChatRoomCreate",
+		"CheckAttendance",
+		"Clan",
+		"CommandList",
+		"ContextMenu",
+		"ConvertItems",
+		"Emoticons",
+		"Enchant",
+		"EnchantGrade",
+		"EntityRoom",
+		"EquipmentV0",
+		"EquipmentV3",
+		"EquipmentV4",
+		"Escape",
+		"GraphicsOption",
+		"Guild",
+		"GuildCompanion",
+		"HomunInformations",
+		"InputBox",
+		"InventoryV0",
+		"InventoryV1",
+		"InventoryV2",
+		"InventoryV3",
+		"ItemCompare",
+		"ItemInfo",
+		"ItemListWindowSelection",
+		"ItemObtain",
+		"ItemPreview",
+		"ItemReform",
+		"ItemSelection",
+		"LaphineSys",
+		"LaphineUpg",
+		"Mail",
+		"MakeArrowSelection",
+		"MakeItemSelection",
+		"MakeModelMessage",
+		"MakeReadBook",
+		"MapName",
+		"MercenaryInformations",
+		"MiniMap",
+		"MiniMapV2",
+		"Navigation",
+		"NpcBox",
+		"NpcMenu",
+		"NpcStore",
+		"PCGoldTimer",
+		"PartyFriendsV0",
+		"PartyFriendsV1",
+		"PartyHelper",
+		"PartyMemberExternal",
+		"PetEvolution",
+		"PetInformations",
+		"PlayerViewEquipV0",
+		"PlayerViewEquipV1",
+		"PlayerViewEquipV2",
+		"PrivateAirship",
+		"PvPCount",
+		"PvPTimer",
+		"Quest",
+		"QuestHelper",
+		"QuestHelperV1",
+		"QuestV1",
+		"QuestWindow",
+		"ReadMail",
+		"ReadRodex",
+		"Refine",
+		"RefineWeaponSelection",
+		"Reputation",
+		"Rodex",
+		"RodexIcon",
+		"Roulette",
+		"Sense",
+		"ShortCut",
+		"ShortCutOption",
+		"ShortCuts",
+		"SkillDescription",
+		"SkillList",
+		"SkillListV2",
+		"SkillTargetSelection",
+		"SlotMachine",
+		"SoundOption",
+		"Storage",
+		"SwitchEquip",
+		"Trade",
+		"Vending",
+		"VendingModelMessage",
+		"VendingReport",
+		"VendingShop",
+		"WhisperBox",
+		"WinStats",
+		"WinStatsV1",
+		"WinStatsV2",
+		"WorldMap",
+		"WriteRodex"
+	];
 	THEMES = {
 		sugarplum: {
 			fonts: "https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700;800&family=Nunito:wght@400;600;700;800&display=swap",
@@ -78166,6 +78321,12 @@ var init_Themes = __esmMin((() => {
 				ink: "#1d3349"
 			},
 			components: {
+				...frostInGameSheets({
+					ChatBox: ChatBox_default$3,
+					NpcBox: NpcBox_default$3,
+					NpcMenu: NpcMenu_default$3,
+					Escape: Escape_default$3
+				}),
 				Intro: Intro_default$3,
 				WinLoginV2: WinLogin_default$3,
 				CharSelectV4: CharSelect_default$3,
