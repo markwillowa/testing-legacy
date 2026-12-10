@@ -3,7 +3,7 @@
 :host {
 	top: 80px;
 	left: 120px;
-	width: 760px;
+	width: 540px;
 }
 
 #AIControl {
@@ -27,21 +27,22 @@
 
 	position: absolute;
 	box-sizing: border-box;
-	width: 760px;
+	width: 540px;
 	font-family: var(--fr-font, 'Trebuchet MS', Tahoma, Verdana, sans-serif);
-	font-size: 12px;
+	font-size: 11px;
 	color: var(--ai-ink);
 	background: var(--ai-panel);
 	border: 1px solid var(--ai-edge);
-	border-top: 4px solid var(--ai-title);
-	box-shadow: 0 6px 18px rgba(24, 52, 104, 0.3);
+	border-top: 3px solid var(--ai-title);
+	box-shadow: 0 4px 14px rgba(24, 52, 104, 0.3);
 	user-select: none;
 }
 #AIControl * {
 	box-sizing: border-box;
 }
 #AIControl button,
-#AIControl select {
+#AIControl select,
+#AIControl input {
 	font: inherit;
 	color: inherit;
 }
@@ -54,28 +55,37 @@
 #AIControl button:hover {
 	background: var(--ai-btn-hover);
 }
+#AIControl select {
+	max-width: 100%;
+	padding: 0 2px;
+	font-size: 11px;
+}
+#AIControl .note {
+	padding: 4px 6px;
+	color: var(--ai-ink-2);
+}
 
 /* ── Title ──────────────────────────────────────────────────── */
 #AIControl .titlebar {
 	display: flex;
 	align-items: center;
-	gap: 10px;
-	height: 28px;
-	padding: 0 6px 0 10px;
+	gap: 8px;
+	height: 22px;
+	padding: 0 4px 0 8px;
 	color: var(--ai-title-ink);
 	background: var(--ai-title);
 	cursor: move;
 }
 #AIControl .titlebar .title {
 	font-weight: bold;
-	font-size: 13px;
+	font-size: 12px;
 }
 #AIControl .titlebar .where {
 	opacity: 0.85;
 }
 #AIControl .titlebar .status {
 	margin-left: auto;
-	padding: 1px 8px;
+	padding: 0 6px;
 	font-weight: bold;
 	background: rgba(255, 255, 255, 0.2);
 }
@@ -83,8 +93,8 @@
 	background: var(--ai-go);
 }
 #AIControl .titlebar .close {
-	width: 20px;
-	height: 20px;
+	width: 18px;
+	height: 18px;
 	padding: 0;
 	color: var(--ai-title-ink);
 	background: transparent;
@@ -100,11 +110,12 @@
 /* ── Tabs ───────────────────────────────────────────────────── */
 #AIControl .tabs {
 	display: flex;
-	gap: 6px;
-	padding: 8px 10px 0;
+	gap: 3px;
+	padding: 5px 6px 0;
 }
 #AIControl .tab {
-	padding: 5px 14px;
+	flex: 1;
+	padding: 3px 0;
 }
 #AIControl .tab.active {
 	color: var(--ai-title-ink);
@@ -112,23 +123,23 @@
 	border-color: var(--ai-title);
 }
 #AIControl .page {
-	padding: 8px 10px;
+	display: flex;
+	flex-direction: column;
+	gap: 6px;
+	padding: 6px;
 }
 
 /* ── Boxes ──────────────────────────────────────────────────── */
 #AIControl .columns {
 	display: grid;
-	grid-template-columns: 1fr 1fr 1.25fr;
-	gap: 8px;
+	gap: 6px;
 	align-items: start;
 }
 #AIControl .columns.two {
 	grid-template-columns: 1fr 1fr;
 }
-#AIControl .side {
-	display: flex;
-	flex-direction: column;
-	gap: 8px;
+#AIControl .columns.three {
+	grid-template-columns: 1fr 1fr 1fr;
 }
 #AIControl .box {
 	background: var(--ai-field);
@@ -139,8 +150,8 @@
 	align-items: center;
 	justify-content: center;
 	gap: 6px;
-	min-height: 26px;
-	padding: 3px 8px;
+	min-height: 20px;
+	padding: 2px 6px;
 	font-weight: bold;
 	background: var(--ai-select);
 	border-bottom: 1px solid var(--ai-edge);
@@ -160,25 +171,109 @@
 	font-weight: normal;
 	color: var(--ai-ink-2);
 }
+#AIControl .box > header small b.hunt {
+	color: var(--ai-go);
+}
+#AIControl .box > header small b.avoid {
+	color: var(--ai-stop);
+}
+#AIControl .box > header .link {
+	margin-left: auto;
+	padding: 0 6px;
+	font-weight: normal;
+}
 
-/* HP / SP threshold */
+/* ── Monster cards (Hunt, Gather): 4 per row, 4 rows, then scroll ── */
+#AIControl .mobgrid {
+	display: grid;
+	grid-template-columns: repeat(4, 1fr);
+	grid-auto-rows: 34px;
+	gap: 3px;
+	max-height: calc(4 * 34px + 3 * 3px + 8px);
+	padding: 4px;
+	overflow-y: auto;
+	scrollbar-width: thin;
+	scrollbar-color: var(--ai-edge) transparent;
+}
+#AIControl .mob {
+	min-width: 0;
+	padding: 2px 4px;
+	line-height: 14px;
+	background: var(--ai-panel);
+	border: 1px solid var(--ai-edge);
+	cursor: pointer;
+}
+#AIControl .mob:hover {
+	border-color: var(--ai-title);
+}
+#AIControl .mob .name {
+	overflow: hidden;
+	white-space: nowrap;
+	text-overflow: ellipsis;
+	font-weight: bold;
+}
+#AIControl .mob .sub {
+	overflow: hidden;
+	white-space: nowrap;
+	font-size: 10px;
+	color: var(--ai-ink-2);
+}
+#AIControl .mob .tag {
+	margin-left: 3px;
+	padding: 0 2px;
+	font-weight: bold;
+	color: #fff;
+}
+#AIControl .mob .tag.boss {
+	background: var(--ai-stop);
+}
+#AIControl .mob .tag.aggr {
+	background: var(--ai-primary-hover);
+}
+#AIControl .mob.hunt,
+#AIControl .mob.picked {
+	background: #e3f4e8;
+	border-color: var(--ai-go);
+	box-shadow: inset 3px 0 0 var(--ai-go);
+}
+#AIControl .mob.avoid {
+	background: #fbe7e6;
+	border-color: var(--ai-stop);
+	box-shadow: inset 3px 0 0 var(--ai-stop);
+}
+#AIControl .mob.avoid .name {
+	text-decoration: line-through;
+}
+
+/* ── HP / SP lines ──────────────────────────────────────────── */
 #AIControl .threshold {
-	padding: 6px 8px 2px;
+	display: grid;
+	grid-template-columns: auto 1fr;
+	align-items: center;
+	gap: 6px;
+	padding: 3px 6px;
+}
+#AIControl .box.hp .threshold,
+#AIControl .box.sp .threshold {
+	grid-template-columns: 1fr;
+	gap: 0;
 }
 #AIControl .threshold label {
 	display: flex;
 	align-items: center;
-	gap: 4px;
+	gap: 3px;
+	min-width: 92px;
 	cursor: pointer;
 }
 #AIControl .threshold input[type='range'] {
 	width: 100%;
-	margin: 4px 0 0;
+	height: 14px;
+	margin: 0;
 }
-#AIControl .box.hp input[type='range'] {
+#AIControl .threshold.hp input[type='range'] {
 	accent-color: var(--ai-hp);
 }
-#AIControl .box.sp input[type='range'] {
+#AIControl .threshold.sp input[type='range'] {
 	accent-color: var(--ai-sp);
 }
 #AIControl .threshold.off b.pct,
@@ -186,21 +281,20 @@
 	opacity: 0.4;
 }
 
-/* Slots (potions, buff items) */
+/* ── Slots (potions, buff items) ────────────────────────────── */
 #AIControl .slots {
 	display: flex;
 	flex-direction: column;
-	gap: 6px;
-	padding: 6px 8px 8px;
+	gap: 3px;
+	padding: 4px 5px 5px;
 }
 #AIControl .slot {
-	position: relative;
 	display: grid;
-	grid-template-columns: 18px 32px 1fr auto;
+	grid-template-columns: 12px 24px 1fr auto;
 	align-items: center;
-	gap: 6px;
-	min-height: 44px;
-	padding: 4px 6px;
+	gap: 4px;
+	min-height: 32px;
+	padding: 2px 4px;
 	background: var(--ai-panel);
 	border: 1px solid var(--ai-edge);
 	cursor: pointer;
@@ -211,7 +305,7 @@
 #AIControl .slot.target {
 	background: #fff6e2;
 	border: 2px solid var(--ai-primary);
-	padding: 3px 5px;
+	padding: 1px 3px;
 }
 #AIControl .slot .num {
 	align-self: stretch;
@@ -220,7 +314,7 @@
 	justify-content: center;
 	font-weight: bold;
 	color: #fff;
-	background: var(--ai-title);
+	background: var(--ai-sp);
 }
 #AIControl .slots[data-list='hp'] .slot .num {
 	background: var(--ai-hp);
@@ -229,16 +323,17 @@
 	background: var(--ai-buff);
 }
 #AIControl .icon {
-	width: 32px;
-	height: 32px;
+	width: 24px;
+	height: 24px;
 	background-color: var(--ai-field);
 	background-position: center;
 	background-repeat: no-repeat;
+	background-size: contain;
 	border: 1px solid var(--ai-edge);
 }
 #AIControl .slot .text {
 	min-width: 0;
-	line-height: 15px;
+	line-height: 13px;
 }
 #AIControl .slot .name {
 	display: block;
@@ -248,7 +343,7 @@
 	font-weight: bold;
 }
 #AIControl .slot .sub {
-	font-size: 11px;
+	font-size: 10px;
 	color: var(--ai-ink-2);
 }
 #AIControl .slot .sub .none {
@@ -259,10 +354,10 @@
 	color: var(--ai-ink-2);
 }
 #AIControl .slot .remove {
-	width: 18px;
-	height: 18px;
+	width: 16px;
+	height: 16px;
 	padding: 0;
-	line-height: 14px;
+	line-height: 12px;
 	color: var(--ai-stop);
 	background: #fff;
 	border-color: #e7b4b2;
@@ -270,40 +365,65 @@
 #AIControl .slot select {
 	display: block;
 	width: 100%;
-	margin-top: 2px;
-	font-size: 11px;
+	margin-top: 1px;
+	font-size: 10px;
 }
 
-/* Safety */
-#AIControl .safety .row {
+/* ── Setting rows (Bot, Gather, PvP, Loot) ──────────────────── */
+#AIControl .rows .row {
 	display: grid;
-	grid-template-columns: 1fr 30px 56px 30px;
+	grid-template-columns: 1fr 20px 58px 20px;
 	align-items: center;
-	gap: 4px;
-	padding: 4px 8px;
+	gap: 3px;
+	min-height: 22px;
+	padding: 2px 6px;
 	border-bottom: 1px solid var(--ai-select);
 }
-#AIControl .safety .row:last-child {
-	grid-template-columns: 1fr auto;
+#AIControl .rows .row:last-child {
 	border-bottom: none;
 }
-#AIControl .safety .val {
-	text-align: center;
-	color: var(--ai-hp);
+#AIControl .rows .row.wide {
+	grid-template-columns: 1fr auto;
 }
-#AIControl .safety .val.idle {
+#AIControl .rows .row.check {
+	display: flex;
+	gap: 4px;
+	cursor: pointer;
+}
+#AIControl .rows .row.note {
+	display: block;
+}
+#AIControl .rows .val {
+	text-align: center;
 	color: var(--ai-go);
 }
-#AIControl .safety .step {
-	padding: 2px 0;
-	font-size: 11px;
+#AIControl .rows .val.off {
+	color: var(--ai-ink-2);
+	font-weight: normal;
+}
+#AIControl .rows .step {
+	height: 18px;
+	padding: 0;
+	line-height: 14px;
+}
+#AIControl .modes {
+	display: flex;
+	padding: 4px 6px 0;
+}
+#AIControl .mode {
+	flex: 1;
+	padding: 4px 0;
+	margin-right: -1px;
+}
+#AIControl .mode.active {
+	color: var(--ai-title-ink);
+	background: var(--ai-title);
+	border-color: var(--ai-title);
 }
 
-/* Bag */
-#AIControl .bag {
-	margin-top: 8px;
-}
-#AIControl .bag > header {
+/* ── Bags (potions, loot) ───────────────────────────────────── */
+#AIControl .bag > header,
+#AIControl .lootbag > header {
 	justify-content: space-between;
 	font-weight: normal;
 	background: #fdf3df;
@@ -311,30 +431,33 @@
 #AIControl .bag .hint b {
 	color: var(--ai-hp);
 }
-#AIControl .bag .pager {
+#AIControl .pager {
 	display: flex;
 	align-items: center;
-	gap: 6px;
+	gap: 4px;
 }
-#AIControl .bag .pager button {
-	width: 24px;
-	height: 20px;
+#AIControl .pager button {
+	width: 20px;
+	height: 16px;
 	padding: 0;
+	line-height: 12px;
 }
-#AIControl .bag .grid {
+#AIControl .bag .grid,
+#AIControl .lootbag .grid {
 	display: grid;
-	grid-template-columns: repeat(6, 1fr);
-	gap: 6px;
-	min-height: 104px;
-	padding: 8px;
+	grid-template-columns: repeat(4, 1fr);
+	gap: 3px;
+	min-height: 64px;
+	padding: 4px;
 	align-content: start;
 }
 #AIControl .card {
 	display: grid;
-	grid-template-columns: 32px 1fr;
+	grid-template-columns: 24px 1fr;
 	align-items: center;
-	gap: 6px;
-	padding: 4px;
+	gap: 4px;
+	min-width: 0;
+	padding: 2px;
 	background: var(--ai-panel);
 	border: 1px solid var(--ai-edge);
 	cursor: pointer;
@@ -343,41 +466,46 @@
 	background: var(--ai-select);
 	border-color: var(--ai-title);
 }
+#AIControl .card .text {
+	min-width: 0;
+}
 #AIControl .card .name {
 	overflow: hidden;
 	white-space: nowrap;
 	text-overflow: ellipsis;
-	font-size: 11px;
 	font-weight: bold;
 }
 #AIControl .card .sub {
-	font-size: 11px;
+	font-size: 10px;
 	color: var(--ai-go);
 }
-#AIControl .bag .empty-bag {
+#AIControl .empty-bag {
 	grid-column: 1 / -1;
-	padding: 24px 0;
+	padding: 18px 0;
 	text-align: center;
 	color: var(--ai-ink-2);
 }
 
-/* Skills */
+/* ── Lists (skills, loot list) ──────────────────────────────── */
 #AIControl .list {
 	display: flex;
 	flex-direction: column;
-	gap: 4px;
-	height: 330px;
-	padding: 6px;
+	gap: 3px;
+	height: 220px;
+	padding: 4px;
 	overflow-y: auto;
 	scrollbar-width: thin;
 	scrollbar-color: var(--ai-edge) transparent;
 }
+#AIControl .list.loot {
+	height: 120px;
+}
 #AIControl .skill {
 	display: grid;
-	grid-template-columns: 26px 1fr auto;
+	grid-template-columns: 20px 1fr auto;
 	align-items: center;
-	gap: 6px;
-	padding: 3px 6px;
+	gap: 4px;
+	padding: 2px 4px;
 	background: var(--ai-panel);
 	border: 1px solid var(--ai-edge);
 }
@@ -389,8 +517,8 @@
 	border-color: var(--ai-title);
 }
 #AIControl .skill .icon {
-	width: 24px;
-	height: 24px;
+	width: 20px;
+	height: 20px;
 }
 #AIControl .skill .name {
 	overflow: hidden;
@@ -400,56 +528,60 @@
 #AIControl .skill .tools {
 	display: flex;
 	align-items: center;
-	gap: 3px;
+	gap: 2px;
 }
 #AIControl .skill .tools button {
-	width: 20px;
-	height: 20px;
+	width: 16px;
+	height: 16px;
 	padding: 0;
-	font-size: 11px;
+	font-size: 9px;
 }
 #AIControl .list .note {
-	padding: 20px 6px;
+	padding: 14px 4px;
 	text-align: center;
-	color: var(--ai-ink-2);
+}
+#AIControl .addid {
+	display: flex;
+	gap: 3px;
+	padding: 4px;
+	border-top: 1px solid var(--ai-select);
+}
+#AIControl .addid input {
+	flex: 1;
+	min-width: 0;
+	padding: 1px 4px;
+	border: 1px solid var(--ai-edge);
+	user-select: text;
+}
+#AIControl .addid button {
+	padding: 0 10px;
 }
 
 /* ── Footer ─────────────────────────────────────────────────── */
 #AIControl footer {
 	display: flex;
 	align-items: center;
-	gap: 8px;
-	padding: 8px 10px 10px;
+	gap: 6px;
+	padding: 5px 6px 6px;
 	border-top: 1px solid var(--ai-edge);
 }
-#AIControl .modes {
-	display: flex;
+#AIControl .modelabel {
+	font-weight: bold;
+	color: var(--ai-title);
 }
-#AIControl .mode {
-	padding: 7px 12px;
-	margin-right: -1px;
-}
-#AIControl .mode.active {
-	color: var(--ai-title-ink);
-	background: var(--ai-title);
-	border-color: var(--ai-title);
-}
-#AIControl .keep {
-	display: flex;
-	align-items: center;
-	gap: 4px;
-	cursor: pointer;
+#AIControl .deaths {
+	color: var(--ai-stop);
 }
 #AIControl .spacer {
 	flex: 1;
 }
 #AIControl .choose-map {
-	padding: 7px 12px;
+	padding: 4px 8px;
 }
 #AIControl .start {
-	min-width: 150px;
-	padding: 7px 16px;
-	font-size: 14px;
+	min-width: 100px;
+	padding: 4px 12px;
+	font-size: 12px;
 	font-weight: bold;
 	letter-spacing: 0.08em;
 	color: #fff;

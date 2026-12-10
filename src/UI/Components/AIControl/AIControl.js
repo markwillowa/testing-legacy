@@ -2,8 +2,8 @@
  * UI/Components/AIControl/AIControl.js
  *
  * AI Control window (Alt+B, or the AI Control item): sets up this server's Auto AI.
- * Potions (HP / SP, up to 3 each, used in order) and buff items are picked from the inventory,
- * skills from the learned skills; safety teleports, rests, mode and Start / Stop.
+ * Tabs: Hunt (monsters on the map, quick potion lines), Skills, Potions (HP / SP lists,
+ * buff items), Bot (mode, safety, death and rest rules), Gather (plants), PvP, Loot.
  *
  * The settings live on the server (rAthena src/map/autoai.cpp). Each change sends one text
  * command (PACKET.CZ.AI_CONTROL, 0x0cf0) and the server answers with all settings
@@ -43,7 +43,9 @@ const _preferences = Preferences.get('AIControl', { x: 120, y: 80, mode: 'hunt' 
 /** Buff item slots shown (the server keeps up to 8) */
 const BUFF_SLOTS = 5;
 /** Bag cards per page */
-const BAG_PAGE = 12;
+const BAG_PAGE = 8;
+/** Most monster rules, plants and loot list items (same as the server) */
+const MAX_RULES = 20;
 /** Items never offered as buff items: Fly Wing, Butterfly Wing, Old Blue Box, Dead Branch, Bloody Branch, AI Control (7350) */
 const SKIP_BUFF_ITEMS = [601, 602, 603, 604, 12103, 7350];
 /** "When it wears off" or every N minutes */
@@ -54,6 +56,53 @@ const BUFF_INTERVALS = [
 	[30, 'Every 30 min'],
 	[60, 'Every 1 hour']
 ];
+/** Monster rules */
+const RULE = { NONE: 0, HUNT: 1, AVOID: 2 };
+/** Flags of a monster in the map list */
+const MOB_FLAG = { BOSS: 1, AGGRESSIVE: 2, PLANT: 4 };
+
+/** Window options: [default, min, max], as on the server (ai_opt_info) */
+const OPTS = {
+	loot: [1, 0, 3],
+	lootrange: [14, 1, 14],
+	lootweight: [90, 50, 90],
+	ondeath: [0, 0, 1],
+	maxdeath: [0, 0, 99],
+	sithp: [0, 0, 90],
+	sitsp: [0, 0, 90],
+	nopots: [0, 0, 1],
+	overweight: [0, 0, 1],
+	avoidboss: [0, 0, 1],
+	avoidpc: [0, 0, 15],
+	gfight: [1, 0, 1],
+	pparty: [1, 0, 1],
+	pguild: [1, 0, 1],
+	pmobs: [0, 0, 1],
+	pweak: [1, 0, 1],
+	prun: [0, 0, 10]
+};
+
+const MODE_NOTES = {
+	roam: 'Walks around the map and only fights back.',
+	hunt: 'Hunts the monsters picked on the Hunt tab (or all), uses your skills and loots.',
+	gather: 'Gathers the plants picked on the Gather tab (or all).',
+	pvp: 'Fights players; set it up on the PvP tab. Only on PvP, GvG and battleground maps.'
+};
+
+const LOOT_NOTES = [
+	'The AI picks up nothing.',
+	'The AI picks up everything it can reach.',
+	'The AI picks up only the items on the list.',
+	'The AI picks up everything except the items on the list.'
+];
+
+function defaultOpts() {
+	const out = {};
+	Object.keys(OPTS).forEach(key => {
+		out[key] = OPTS[key][0];
+	});
+	return out;
+}
 
 /** Server settings, as last received */
 const _state = {
@@ -68,12 +117,20 @@ const _state = {
 	idle: 15,
 	fleehp: 0,
 	fleesp: 0,
-	max: { skills: 10, buffs: 8, pots: 3 }
+	max: { skills: 10, buffs: 8, pots: 3 },
+	opt: defaultOpts(),
+	mobs: new Map(), // mob id -> RULE
+	gather: [], // plant mob ids
+	lootlist: [], // item ids
+	deaths: 0,
+	maplist: [] // { id, lv, count, flags, name }
 };
 
 /** Where a click on a bag item goes: list 'hp' | 'sp' | 'buff', slot index */
 const _target = { list: 'hp', slot: 0 };
 let _page = 0;
+let _lootPage = 0;
+let _tab = 'hunt';
 /** Open across map changes (the AI teleports a lot) */
 let _open = false;
 
@@ -135,11 +192,47 @@ AIControl.parseState = function parseState(text) {
 				case 'idle':
 				case 'fleehp':
 				case 'fleesp':
+				case 'deaths':
 					_state[key] = parseInt(value, 10) || 0;
 					break;
 				case 'max': {
 					const [skills, buffs, pots] = value.split(',').map(n => parseInt(n, 10));
 					_state.max = { skills: skills || 10, buffs: buffs || 8, pots: pots || 3 };
+					break;
+				}
+				case 'opt':
+					value.split(',').forEach(part => {
+						const [name, v] = part.split(':');
+						if (name in OPTS && v !== undefined) {
+							_state.opt[name] = parseInt(v, 10) || 0;
+						}
+					});
+					break;
+				case 'mobs':
+					_state.mobs = new Map(pairs(value).filter(([, rule]) => rule === RULE.HUNT || rule === RULE.AVOID));
+					break;
+				case 'gather':
+					_state.gather = ids(value);
+					break;
+				case 'lootlist':
+					_state.lootlist = ids(value);
+					break;
+				case 'maplist':
+					_state.maplist = [];
+					break;
+				case 'mob': {
+					// id,level,count,flags,name (the name may hold commas)
+					const parts = value.split(',');
+					const id = parseInt(parts[0], 10);
+					if (id > 0) {
+						_state.maplist.push({
+							id,
+							lv: parseInt(parts[1], 10) || 0,
+							count: parseInt(parts[2], 10) || 0,
+							flags: parseInt(parts[3], 10) || 0,
+							name: parts.slice(4).join(',')
+						});
+					}
 					break;
 				}
 			}
@@ -188,6 +281,19 @@ function sendSkills() {
 function sendSafety() {
 	send(`safety ${_state.idle} ${_state.fleehp} ${_state.fleesp}`);
 }
+function sendOpt(key) {
+	send(`opt ${key} ${_state.opt[key]}`);
+}
+function sendMobs() {
+	const list = [..._state.mobs].map(([id, rule]) => `${id}:${rule}`);
+	send('mobs ' + (list.length ? list.join(',') : '-'));
+}
+function sendGather() {
+	send('gather ' + (_state.gather.length ? _state.gather.join(',') : '-'));
+}
+function sendLoot() {
+	send('lootlist ' + (_state.lootlist.length ? _state.lootlist.join(',') : '-'));
+}
 
 // ── Data from the client ──────────────────────────────────────────
 
@@ -222,27 +328,40 @@ function setSkillIcon(node, id) {
 		});
 	}
 }
+function monsterName(mob) {
+	if (mob.name) {
+		return mob.name;
+	}
+	const name = typeof DB.getMonsterName === 'function' ? DB.getMonsterName(mob.id) : '';
+	return name && name !== 'Unknown' ? name : `Monster #${mob.id}`;
+}
 /** Learned skills the AI can use (not passive) */
 function learnedSkills() {
 	const list = typeof SkillList.getSkills === 'function' ? SkillList.getSkills() : [];
 	return list.filter(sk => sk.level > 0 && sk.type);
 }
-/** Bag items that fit the selected slot */
-function bagItems() {
+/** One entry per item id, identified items only */
+function uniqueBag(filter) {
 	const seen = new Set();
 	return inventoryList().filter(item => {
-		if (seen.has(item.ITID) || item.IsIdentified === 0) {
+		if (seen.has(item.ITID) || item.IsIdentified === 0 || !filter(item)) {
 			return false;
 		}
-		const fits =
-			_target.list === 'buff'
-				? (item.type === ItemType.USABLE || item.type === ItemType.CASH) && !SKIP_BUFF_ITEMS.includes(item.ITID)
-				: item.type === ItemType.HEALING;
-		if (fits) {
-			seen.add(item.ITID);
-		}
-		return fits;
+		seen.add(item.ITID);
+		return true;
 	});
+}
+/** Bag items that fit the selected potion / buff slot */
+function bagItems() {
+	return uniqueBag(item =>
+		_target.list === 'buff'
+			? (item.type === ItemType.USABLE || item.type === ItemType.CASH) && !SKIP_BUFF_ITEMS.includes(item.ITID)
+			: item.type === ItemType.HEALING
+	);
+}
+/** Bag items that can go on the loot list */
+function lootBagItems() {
+	return uniqueBag(item => !_state.lootlist.includes(item.ITID));
 }
 
 // ── Drawing ───────────────────────────────────────────────────────
@@ -256,6 +375,15 @@ function el(tag, className, text) {
 		node.textContent = text;
 	}
 	return node;
+}
+
+function button(className, label, title) {
+	const b = el('button', className, label);
+	b.type = 'button';
+	if (title) {
+		b.title = title;
+	}
+	return b;
 }
 
 function makeSlot(list, index, id, extra) {
@@ -273,7 +401,6 @@ function makeSlot(list, index, id, extra) {
 		text.appendChild(el('span', 'name', itemName(id)));
 		const sub = el('span', 'sub');
 		const count = countOf(id);
-		sub.appendChild(document.createTextNode(`#${id} · `));
 		sub.appendChild(el('span', count ? 'have' : 'none', `in bag: ${count}`));
 		text.appendChild(sub);
 		if (extra) {
@@ -286,28 +413,31 @@ function makeSlot(list, index, id, extra) {
 	slot.appendChild(text);
 	const tools = el('span', 'tools');
 	if (id) {
-		const remove = el('button', 'remove', '✕');
-		remove.type = 'button';
-		remove.title = 'Remove';
-		tools.appendChild(remove);
+		tools.appendChild(button('remove', '✕', 'Remove'));
 	}
 	slot.appendChild(tools);
 	return slot;
 }
 
-function drawPotions(root, kind) {
-	const box = root.querySelector(`.box.${kind}`);
-	const { pct, items } = _state[kind];
+/** HP / SP lines: on the Hunt tab and the Potions tab */
+function drawThresholds(root, kind) {
+	const { pct } = _state[kind];
 	const on = pct >= 0;
-	box.querySelector('.threshold').classList.toggle('off', !on);
-	box.querySelector('.pot-on').checked = on;
-	const range = box.querySelector('.pot-pct');
 	const shown = on ? pct : kind === 'hp' ? 50 : 20;
-	range.value = shown;
-	range.disabled = !on;
-	box.querySelector('.pct').textContent = `${shown}%`;
+	root.querySelectorAll(`.threshold[data-kind="${kind}"]`).forEach(line => {
+		line.classList.toggle('off', !on);
+		line.querySelector('.pot-on').checked = on;
+		const range = line.querySelector('.pot-pct');
+		range.value = shown;
+		range.disabled = !on;
+		line.querySelector('.pct').textContent = `${shown}%`;
+	});
+}
 
-	const slots = box.querySelector('.slots');
+function drawPotions(root, kind) {
+	drawThresholds(root, kind);
+	const { items } = _state[kind];
+	const slots = root.querySelector(`.slots[data-list="${kind}"]`);
 	slots.innerHTML = '';
 	for (let i = 0; i < _state.max.pots; i++) {
 		slots.appendChild(makeSlot(kind, i, items[i]));
@@ -343,10 +473,46 @@ function drawBuffs(root) {
 	}
 }
 
-function drawSafety(root) {
-	root.querySelector('.val.idle').textContent = `${_state.idle} s`;
-	root.querySelector('.val.fleehp').textContent = _state.fleehp ? `${_state.fleehp}%` : 'off';
-	root.querySelector('.val.fleesp').textContent = _state.fleesp ? `${_state.fleesp}%` : 'off';
+/** Text for a number setting */
+function valueText(key, v) {
+	switch (key) {
+		case 'idle':
+			return `${v} s`;
+		case 'fleehp':
+		case 'fleesp':
+		case 'sithp':
+		case 'sitsp':
+			return v ? `${v}%` : 'off';
+		case 'avoidpc':
+			return v ? `${v} cells` : 'off';
+		case 'maxdeath':
+			return v ? String(v) : 'no limit';
+		case 'prun':
+			return v ? `${v}+` : 'off';
+		case 'lootrange':
+			return `${v} cells`;
+		case 'lootweight':
+			return `${v}%`;
+		default:
+			return String(v);
+	}
+}
+
+/** Every option control (checkboxes, selects, steppers) and the safety values */
+function drawOptions(root) {
+	root.querySelectorAll('input[type="checkbox"][data-opt]').forEach(box => {
+		box.checked = !!_state.opt[box.dataset.opt];
+	});
+	root.querySelectorAll('select[data-opt]').forEach(select => {
+		select.value = String(_state.opt[select.dataset.opt]);
+	});
+	root.querySelectorAll('.val[data-val]').forEach(node => {
+		const key = node.dataset.val;
+		const v = key in OPTS ? _state.opt[key] : _state[key];
+		node.textContent = valueText(key, v);
+		node.classList.toggle('off', !v);
+	});
+
 	const ret = root.querySelector('select.return');
 	if (![...ret.options].some(o => o.value === String(_state.ret))) {
 		const opt = el('option', '', `Every ${_state.ret} min`);
@@ -354,32 +520,67 @@ function drawSafety(root) {
 		ret.appendChild(opt);
 	}
 	ret.value = String(_state.ret);
+	root.querySelector('.keep-on').checked = !_state.logoutStop;
 }
 
-function drawBag(root) {
-	const label = { hp: 'HP potion', sp: 'SP potion', buff: 'buff item' }[_target.list];
-	const hint = root.querySelector('.bag .hint');
-	hint.textContent = 'Items in your bag → click to put in ';
-	hint.appendChild(el('b', '', `${label} ${_target.slot + 1}`));
+/** Monster cards: grid 'hunt' (everything but plants) or 'gather' (plants) */
+function drawMobGrid(root, kind) {
+	const grid = root.querySelector(`.mobgrid[data-grid="${kind}"]`);
+	grid.innerHTML = '';
+	const plants = kind === 'gather';
+	const list = _state.maplist
+		.filter(mob => !!(mob.flags & MOB_FLAG.PLANT) === plants)
+		.sort((a, b) => a.lv - b.lv || a.id - b.id);
 
-	const items = bagItems();
+	list.forEach(mob => {
+		const card = el('div', 'mob');
+		card.dataset.id = mob.id;
+		if (plants) {
+			card.classList.toggle('picked', _state.gather.includes(mob.id));
+		} else {
+			const rule = _state.mobs.get(mob.id) || RULE.NONE;
+			card.classList.toggle('hunt', rule === RULE.HUNT);
+			card.classList.toggle('avoid', rule === RULE.AVOID);
+		}
+		const name = monsterName(mob);
+		card.title = `${name} (#${mob.id}) – Lv ${mob.lv}, ${mob.count} on the map`;
+		card.appendChild(el('div', 'name', name));
+		const sub = el('div', 'sub', `Lv ${mob.lv} · ×${mob.count}`);
+		if (mob.flags & MOB_FLAG.BOSS) {
+			sub.appendChild(el('span', 'tag boss', 'Boss'));
+		} else if (mob.flags & MOB_FLAG.AGGRESSIVE) {
+			sub.appendChild(el('span', 'tag aggr', 'Aggr'));
+		}
+		card.appendChild(sub);
+		grid.appendChild(card);
+	});
+
+	const note = root.querySelector(plants ? '.plantnote' : '.mobnote');
+	if (!list.length) {
+		note.textContent = plants ? 'No plants spawn on this map.' : 'No monsters spawn on this map.';
+	} else if (plants) {
+		note.textContent = _state.gather.length
+			? `Gathers ${_state.gather.length} picked plant(s).`
+			: 'Nothing picked: gathers every plant.';
+	} else {
+		const hunt = [..._state.mobs.values()].filter(r => r === RULE.HUNT).length;
+		note.textContent = hunt
+			? `Hunts only the ${hunt} green monster(s); fights back anything that attacks.`
+			: 'Nothing picked: hunts every monster except the red ones.';
+	}
+}
+
+function drawItemBag(box, items, page, label) {
 	const pages = Math.max(1, Math.ceil(items.length / BAG_PAGE));
-	_page = Math.min(_page, pages - 1);
-	root.querySelector('.bag .pageinfo').textContent = `${_page + 1} / ${pages}`;
-
-	const grid = root.querySelector('.bag .grid');
+	const shown = Math.min(page, pages - 1);
+	box.querySelector('.pageinfo').textContent = `${shown + 1} / ${pages}`;
+	const grid = box.querySelector('.grid');
 	grid.innerHTML = '';
 	if (!items.length) {
-		grid.appendChild(
-			el(
-				'div',
-				'empty-bag',
-				_target.list === 'buff' ? 'No usable buff items in your bag.' : 'No healing items in your bag.'
-			)
-		);
-		return;
+		grid.appendChild(el('div', 'empty-bag', label));
+		return shown;
 	}
-	items.slice(_page * BAG_PAGE, (_page + 1) * BAG_PAGE).forEach(item => {
+	items.slice(shown * BAG_PAGE, (shown + 1) * BAG_PAGE).forEach(item => {
 		const card = el('div', 'card');
 		card.dataset.id = item.ITID;
 		card.title = itemName(item.ITID);
@@ -392,6 +593,44 @@ function drawBag(root) {
 		card.appendChild(text);
 		grid.appendChild(card);
 	});
+	return shown;
+}
+
+function drawBag(root) {
+	const box = root.querySelector('.bag');
+	const label = { hp: 'HP potion', sp: 'SP potion', buff: 'buff item' }[_target.list];
+	const hint = box.querySelector('.hint');
+	hint.textContent = 'Bag → click to put in ';
+	hint.appendChild(el('b', '', `${label} ${_target.slot + 1}`));
+	_page = drawItemBag(
+		box,
+		bagItems(),
+		_page,
+		_target.list === 'buff' ? 'No usable buff items in your bag.' : 'No healing items in your bag.'
+	);
+}
+
+function drawLoot(root) {
+	const list = root.querySelector('.list.loot');
+	list.innerHTML = '';
+	_state.lootlist.forEach(id => {
+		const row = el('div', 'skill');
+		row.dataset.id = id;
+		const icon = el('span', 'icon');
+		setItemIcon(icon, id);
+		row.appendChild(icon);
+		row.appendChild(el('span', 'name', `${itemName(id)} (#${id})`));
+		const tools = el('span', 'tools');
+		tools.appendChild(button('del', '✕', 'Remove'));
+		row.appendChild(tools);
+		list.appendChild(row);
+	});
+	if (!_state.lootlist.length) {
+		list.appendChild(el('div', 'note', 'The list is empty.'));
+	}
+	root.querySelector('.lootcount').textContent = `(${_state.lootlist.length} / ${MAX_RULES})`;
+	root.querySelector('.lootnote').textContent = LOOT_NOTES[_state.opt.loot] || '';
+	_lootPage = drawItemBag(root.querySelector('.lootbag'), lootBagItems(), _lootPage, 'Nothing else in your bag.');
 }
 
 function drawSkills(root) {
@@ -422,16 +661,9 @@ function drawSkills(root) {
 		}
 		lv.value = String(s.lv);
 		tools.appendChild(lv);
-		[
-			['up', '▲', 'Use earlier'],
-			['down', '▼', 'Use later'],
-			['del', '✕', 'Remove']
-		].forEach(([cls, label, title]) => {
-			const b = el('button', cls, label);
-			b.type = 'button';
-			b.title = title;
-			tools.appendChild(b);
-		});
+		tools.appendChild(button('up', '▲', 'Use earlier'));
+		tools.appendChild(button('down', '▼', 'Use later'));
+		tools.appendChild(button('del', '✕', 'Remove'));
 		row.appendChild(tools);
 		chosen.appendChild(row);
 	});
@@ -458,12 +690,21 @@ function drawSkills(root) {
 	}
 }
 
+function drawTabs(root) {
+	root.querySelectorAll('.tab').forEach(b => b.classList.toggle('active', b.dataset.tab === _tab));
+	root.querySelectorAll('.page').forEach(page => {
+		page.style.display = page.dataset.page === _tab ? '' : 'none';
+	});
+}
+
 function drawFooter(root) {
 	const running = _state.mode !== 'none';
 	root.querySelector('#AIControl').classList.toggle('running', running);
 	const mode = running ? _state.mode : _preferences.mode;
 	root.querySelectorAll('.mode').forEach(b => b.classList.toggle('active', b.dataset.mode === mode));
-	root.querySelector('.keep-on').checked = !_state.logoutStop;
+	root.querySelector('.modenote').textContent = MODE_NOTES[mode] || '';
+	root.querySelector('.modelabel').textContent = `Mode: ${mode.charAt(0).toUpperCase()}${mode.slice(1)}`;
+	root.querySelector('.deaths').textContent = running && _state.deaths ? `Deaths: ${_state.deaths}` : '';
 	const start = root.querySelector('.start');
 	start.textContent = running ? 'STOP' : 'START';
 	start.classList.toggle('running', running);
@@ -480,12 +721,16 @@ AIControl.refresh = function refresh() {
 		return;
 	}
 	const root = this.getRoot();
+	drawTabs(root);
+	drawMobGrid(root, 'hunt');
+	drawMobGrid(root, 'gather');
 	drawPotions(root, 'hp');
 	drawPotions(root, 'sp');
 	drawBuffs(root);
-	drawSafety(root);
 	drawBag(root);
 	drawSkills(root);
+	drawOptions(root);
+	drawLoot(root);
 	drawFooter(root);
 };
 
@@ -517,6 +762,43 @@ function placeItem(id) {
 	AIControl.refresh();
 }
 
+/** Add an item to the loot list */
+function addLoot(id) {
+	if (!(id > 0) || _state.lootlist.includes(id) || _state.lootlist.length >= MAX_RULES) {
+		return;
+	}
+	_state.lootlist.push(id);
+	sendLoot();
+	drawLoot(AIControl.getRoot());
+}
+
+/** Hunt grid: normal → hunt → avoid → normal */
+function cycleMob(id) {
+	const rule = _state.mobs.get(id) || RULE.NONE;
+	const next = rule === RULE.NONE ? RULE.HUNT : rule === RULE.HUNT ? RULE.AVOID : RULE.NONE;
+	if (next === RULE.NONE) {
+		_state.mobs.delete(id);
+	} else if (rule === RULE.NONE && _state.mobs.size >= MAX_RULES) {
+		return;
+	} else {
+		_state.mobs.set(id, next);
+	}
+	sendMobs();
+	drawMobGrid(AIControl.getRoot(), 'hunt');
+}
+
+function togglePlant(id) {
+	if (_state.gather.includes(id)) {
+		_state.gather = _state.gather.filter(g => g !== id);
+	} else if (_state.gather.length < MAX_RULES) {
+		_state.gather.push(id);
+	} else {
+		return;
+	}
+	sendGather();
+	drawMobGrid(AIControl.getRoot(), 'gather');
+}
+
 function onClick(event) {
 	const root = AIControl.getRoot();
 	const t = event.target;
@@ -525,11 +807,21 @@ function onClick(event) {
 		AIControl.toggle(false);
 		return;
 	}
-	const tab = t.closest('.tab');
+	const tab = t.closest('.tab') || t.closest('[data-goto]');
 	if (tab) {
-		root.querySelectorAll('.tab').forEach(b => b.classList.toggle('active', b === tab));
-		root.querySelector('.page.items').style.display = tab.dataset.tab === 'items' ? '' : 'none';
-		root.querySelector('.page.skills').style.display = tab.dataset.tab === 'skills' ? '' : 'none';
+		_tab = tab.dataset.tab || tab.dataset.goto;
+		drawTabs(root);
+		return;
+	}
+
+	const mob = t.closest('.mob');
+	if (mob) {
+		const id = parseInt(mob.dataset.id, 10);
+		if (mob.closest('.mobgrid').dataset.grid === 'gather') {
+			togglePlant(id);
+		} else {
+			cycleMob(id);
+		}
 		return;
 	}
 
@@ -557,7 +849,22 @@ function onClick(event) {
 		return;
 	}
 
-	const card = t.closest('.card');
+	// Bags
+	const lootbag = t.closest('.lootbag');
+	if (lootbag) {
+		const card = t.closest('.card');
+		if (card) {
+			addLoot(parseInt(card.dataset.id, 10));
+		} else if (t.closest('.prev')) {
+			_lootPage = Math.max(0, _lootPage - 1);
+			drawLoot(root);
+		} else if (t.closest('.next')) {
+			_lootPage += 1;
+			drawLoot(root);
+		}
+		return;
+	}
+	const card = t.closest('.bag .card');
 	if (card) {
 		placeItem(parseInt(card.dataset.id, 10));
 		return;
@@ -573,17 +880,41 @@ function onClick(event) {
 		return;
 	}
 
+	// Loot list
+	if (t.closest('.loot-add')) {
+		const input = root.querySelector('.loot-id');
+		addLoot(parseInt(input.value, 10));
+		input.value = '';
+		return;
+	}
+	const lootRow = t.closest('.list.loot .skill');
+	if (lootRow && t.closest('.del')) {
+		const id = parseInt(lootRow.dataset.id, 10);
+		_state.lootlist = _state.lootlist.filter(i => i !== id);
+		sendLoot();
+		drawLoot(root);
+		return;
+	}
+
+	// Number steppers: safety fields or options
 	const step = t.closest('.step');
 	if (step) {
-		const field = step.dataset.field;
 		const delta = parseInt(step.dataset.step, 10);
-		if (field === 'idle') {
-			_state.idle = Math.min(120, Math.max(5, _state.idle + delta));
+		if (step.dataset.opt) {
+			const key = step.dataset.opt;
+			const [, min, max] = OPTS[key];
+			_state.opt[key] = Math.min(max, Math.max(min, _state.opt[key] + delta));
+			sendOpt(key);
 		} else {
-			_state[field] = Math.min(90, Math.max(0, _state[field] + delta));
+			const field = step.dataset.field;
+			if (field === 'idle') {
+				_state.idle = Math.min(120, Math.max(5, _state.idle + delta));
+			} else {
+				_state[field] = Math.min(90, Math.max(0, _state[field] + delta));
+			}
+			sendSafety();
 		}
-		sendSafety();
-		drawSafety(root);
+		drawOptions(root);
 		return;
 	}
 
@@ -618,7 +949,7 @@ function onClick(event) {
 		return;
 	}
 
-	// Footer
+	// Mode, map, start / stop
 	const mode = t.closest('.mode');
 	if (mode) {
 		_preferences.mode = mode.dataset.mode;
@@ -643,18 +974,28 @@ function onChange(event) {
 	const root = AIControl.getRoot();
 	const t = event.target;
 
+	if (t.dataset.opt) {
+		const key = t.dataset.opt;
+		const [, min, max] = OPTS[key];
+		const value = t.type === 'checkbox' ? (t.checked ? 1 : 0) : parseInt(t.value, 10) || 0;
+		_state.opt[key] = Math.min(max, Math.max(min, value));
+		sendOpt(key);
+		drawOptions(root);
+		drawLoot(root);
+		return;
+	}
 	if (t.classList.contains('pot-on')) {
 		const kind = t.dataset.kind;
 		_state[kind].pct = t.checked ? (kind === 'hp' ? 50 : 20) : -1;
 		sendPotions(kind);
-		drawPotions(root, kind);
+		drawThresholds(root, kind);
 		return;
 	}
 	if (t.classList.contains('pot-pct')) {
 		const kind = t.dataset.kind;
 		_state[kind].pct = parseInt(t.value, 10);
 		sendPotions(kind);
-		drawPotions(root, kind);
+		drawThresholds(root, kind);
 		return;
 	}
 	if (t.classList.contains('interval')) {
@@ -687,7 +1028,17 @@ function onChange(event) {
 function onInput(event) {
 	const t = event.target;
 	if (t.classList.contains('pot-pct')) {
-		t.closest('.box').querySelector('.pct').textContent = `${t.value}%`;
+		t.closest('.threshold').querySelector('.pct').textContent = `${t.value}%`;
+	}
+}
+
+function onKeyDown(event) {
+	// Typing an item id: keep the keys away from the game's shortcuts
+	if (event.target.classList.contains('loot-id')) {
+		event.stopImmediatePropagation();
+		if (event.key === 'Enter') {
+			AIControl.getRoot().querySelector('.loot-add').click();
+		}
 	}
 }
 
@@ -697,6 +1048,7 @@ AIControl.init = function init() {
 	box.addEventListener('click', onClick);
 	box.addEventListener('change', onChange);
 	box.addEventListener('input', onInput);
+	box.addEventListener('keydown', onKeyDown);
 	// Keep clicks on controls from starting a drag or reaching the game
 	box.querySelectorAll('.page, footer, .tabs').forEach(part => {
 		part.addEventListener('mousedown', event => event.stopImmediatePropagation());

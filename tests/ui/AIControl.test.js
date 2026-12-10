@@ -55,7 +55,16 @@ const STATE = [
 	'idle=15',
 	'fleehp=30',
 	'fleesp=10',
-	'max=10,8,3'
+	'max=10,8,3',
+	'opt=loot:1,lootrange:14,lootweight:90,ondeath:0,maxdeath:0,sithp:0,sitsp:0,nopots:0,overweight:0,avoidboss:0,avoidpc:0,gfight:1,pparty:1,pguild:1,pmobs:0,pweak:1,prun:0',
+	'mobs=1002:2',
+	'gather=',
+	'lootlist=',
+	'maplist=',
+	'mob=1002,1,70,0,Poring',
+	'mob=1113,3,20,2,Drops',
+	'mob=1084,1,10,4,Black Mushroom',
+	'mob=1159,25,1,3,Phreeoni, the Big'
 ].join('\n');
 
 const root = () => AIControl.getRoot();
@@ -91,7 +100,7 @@ describe('AI Control window', () => {
 		expect(root().querySelector('.box.hp .pct').textContent).toBe('40%');
 		expect(root().querySelector('.slots[data-list="sp"] .slot .name').textContent).toBe('Blue Potion');
 		expect(root().querySelector('.slots[data-list="buff"] .slot .name').textContent).toBe('Concentration Potion');
-		expect(root().querySelector('.val.fleehp').textContent).toBe('30%');
+		expect(root().querySelector('.val[data-val="fleehp"]').textContent).toBe('30%');
 		expect(root().querySelector('.titlebar .where').textContent).toContain('prt_fild08');
 	});
 
@@ -128,6 +137,78 @@ describe('AI Control window', () => {
 		expect(root().querySelector('.start').textContent).toBe('STOP');
 		click('.start');
 		expect(sent).toEqual(['stop']);
+	});
+});
+
+describe('AI Control tabs', () => {
+	beforeEach(() => {
+		Configs.setServer({ autoAI: true });
+		AIControl.onState({ open: 1, text: STATE });
+		sent.length = 0;
+	});
+
+	it('reads the map monsters, rules and options', () => {
+		const state = AIControl.parseState(STATE);
+		expect(state.maplist.map(m => m.id)).toEqual([1002, 1113, 1084, 1159]);
+		expect(state.maplist[3]).toEqual({ id: 1159, lv: 25, count: 1, flags: 3, name: 'Phreeoni, the Big' });
+		expect(state.mobs.get(1002)).toBe(2);
+		expect(state.opt.lootrange).toBe(14);
+	});
+
+	it('shows the monsters, not the plants, on the Hunt tab', () => {
+		const ids = [...root().querySelectorAll('.mobgrid[data-grid="hunt"] .mob')].map(c => c.dataset.id);
+		expect(ids).toEqual(['1002', '1113', '1159']);
+		expect(root().querySelector('.mob[data-id="1002"]').classList.contains('avoid')).toBe(true);
+		expect(root().querySelector('.mob[data-id="1159"] .tag.boss')).not.toBeNull();
+	});
+
+	it('cycles a monster through hunt, avoid and normal', () => {
+		click('.mobgrid[data-grid="hunt"] .mob[data-id="1113"]');
+		click('.mobgrid[data-grid="hunt"] .mob[data-id="1113"]');
+		click('.mobgrid[data-grid="hunt"] .mob[data-id="1113"]');
+		expect(sent).toEqual(['mobs 1002:2,1113:1', 'mobs 1002:2,1113:2', 'mobs 1002:2']);
+	});
+
+	it('picks plants on the Gather tab', () => {
+		const ids = [...root().querySelectorAll('.mobgrid[data-grid="gather"] .mob')].map(c => c.dataset.id);
+		expect(ids).toEqual(['1084']);
+		click('.mobgrid[data-grid="gather"] .mob[data-id="1084"]');
+		click('.mobgrid[data-grid="gather"] .mob[data-id="1084"]');
+		expect(sent).toEqual(['gather 1084', 'gather -']);
+	});
+
+	it('switches pages with the tabs', () => {
+		click('.tab[data-tab="pvp"]');
+		const page = name => root().querySelector(`.page[data-page="${name}"]`).style.display;
+		expect(page('pvp')).toBe('');
+		expect(page('hunt')).toBe('none');
+		click('.tab[data-tab="hunt"]');
+		expect(page('hunt')).toBe('');
+	});
+
+	it('sends options from checkboxes, selects and steppers', () => {
+		const box = root().querySelector('input[data-opt="avoidboss"]');
+		box.checked = true;
+		box.dispatchEvent(new Event('change', { bubbles: true }));
+		const death = root().querySelector('select[data-opt="ondeath"]');
+		death.value = '1';
+		death.dispatchEvent(new Event('change', { bubbles: true }));
+		click('.step[data-opt="sithp"][data-step="5"]');
+		click('.step[data-opt="lootrange"][data-step="1"]'); // already the most
+		expect(sent).toEqual(['opt avoidboss 1', 'opt ondeath 1', 'opt sithp 5', 'opt lootrange 14']);
+		expect(root().querySelector('.val[data-val="sithp"]').textContent).toBe('5%');
+	});
+
+	it('builds the loot list from the bag and by item id', () => {
+		const loot = root().querySelector('select[data-opt="loot"]');
+		loot.value = '2';
+		loot.dispatchEvent(new Event('change', { bubbles: true }));
+		click('.lootbag .card[data-id="657"]');
+		root().querySelector('.loot-id').value = '7005';
+		click('.loot-add');
+		click('.list.loot .skill[data-id="657"] .del');
+		expect(sent).toEqual(['opt loot 2', 'lootlist 657', 'lootlist 657,7005', 'lootlist 7005']);
+		expect(root().querySelector('.lootnote').textContent).toContain('only the items on the list');
 	});
 });
 
