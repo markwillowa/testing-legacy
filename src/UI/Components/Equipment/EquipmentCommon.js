@@ -21,6 +21,7 @@ import PACKETVER from 'Network/PacketVerManager.js';
 import PACKET from 'Network/PacketStructure.js';
 import ItemType from 'DB/Items/ItemType.js';
 import Client from 'Core/Client.js';
+import Configs from 'Core/Configs.js';
 import Preferences from 'Core/Preferences.js';
 import Session from 'Engine/SessionStorage.js';
 import Renderer from 'Renderer/Renderer.js';
@@ -157,6 +158,11 @@ export function createEquipment({
 			};
 			if (idx === 0) tabLinks[id].className = 'tab selected';
 			idx++;
+		}
+
+		// Titles come from achievements: no Title tab on a server without them
+		if (tabLinks.title && !Configs.get('enableAchievements')) {
+			tabLinks.title.parentElement.style.display = 'none';
 		}
 
 		idx = 0;
