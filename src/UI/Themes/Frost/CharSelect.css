@@ -403,3 +403,9 @@
 #CharSelectV4 .charinfo .map {
 	order: -1;
 }
+
+/* A little bigger than the stock size; scaled around the center, so it stays centered */
+#CharSelectV4 .char_select_container {
+	transform: scale(1.15);
+	transform-origin: center center;
+}

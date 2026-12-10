@@ -32,6 +32,7 @@ import FrostNpcMenu from './Frost/NpcMenu.css?raw';
 import FrostEscape from './Frost/Escape.css?raw';
 import FrostBasicInfo from './Frost/BasicInfo.css?raw';
 import FrostSkillList from './Frost/SkillList.css?raw';
+import FrostShortCut from './Frost/ShortCut.css?raw';
 
 /**
  * In-game windows that get Frost's shared frame (title bars, close / minimize buttons, footer
@@ -111,7 +112,8 @@ const THEMES = {
 				BasicInfoV4: FrostBasicInfo,
 				// Same markup with an AP gauge, under its own id
 				BasicInfoV5: FrostBasicInfo.replaceAll('#BasicInfoV4', '#BasicInfoV5'),
-				SkillListV2: FrostSkillList
+				SkillListV2: FrostSkillList,
+				ShortCut: FrostShortCut
 			}),
 			Intro: FrostIntro,
 			WinLoginV2: FrostWinLogin,

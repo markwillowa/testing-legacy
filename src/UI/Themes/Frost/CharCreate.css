@@ -196,3 +196,12 @@
 #charcreate_v4 .btns .cancel::after {
 	content: '\2715';
 }
+
+/* A little bigger, and centered on the screen (the window is 794 x 422; the code centers a
+   576 x 342 box, which left it off-center). Scaled around its center. */
+:host {
+	top: calc(50% - 211px) !important;
+	left: calc(50% - 397px) !important;
+	transform: scale(1.15);
+	transform-origin: center center;
+}
