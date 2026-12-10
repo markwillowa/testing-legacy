@@ -111,7 +111,7 @@ export function createCharSelect(config) {
 	// Large copy of the selected character, for themes with a showcase layout
 	let _showcase = null;
 	// Its visible area in the slot canvas: which slot, when it was measured
-	const _showcaseBox = { index: -1, time: 0, box: null };
+	const _showcaseBox = { index: -1, since: 0, time: 0, box: null };
 
 	const render = gridLayout ? renderGrid : renderPaginated;
 	const moveCursorTo = gridLayout ? moveCursorToGrid : moveCursorToPaginated;
@@ -1498,11 +1498,16 @@ export function createCharSelect(config) {
 			showCtx.clearRect(0, 0, _showcase.width, _showcase.height);
 			const source = _ctx[_index - idx];
 			if (source && _slots[_index]) {
-				// The character stands still, so measure it again only on a new selection or a few
-				// times a second (its sprites and headgear finish loading after it appears)
+				// The character stands still, so measure it on a new selection, then a few times a
+				// second only for the first 3 seconds (its sprites and headgear finish loading after
+				// it appears). Reading pixels back every frame or forever makes the screen stutter.
 				const now = Date.now();
-				if (_showcaseBox.index !== _index || now - _showcaseBox.time > 300) {
+				if (_showcaseBox.index !== _index) {
 					_showcaseBox.index = _index;
+					_showcaseBox.since = now;
+					_showcaseBox.time = now;
+					_showcaseBox.box = contentBox(source);
+				} else if (now - _showcaseBox.since < 3000 && now - _showcaseBox.time > 300) {
 					_showcaseBox.time = now;
 					_showcaseBox.box = contentBox(source);
 				}

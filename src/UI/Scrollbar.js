@@ -349,8 +349,18 @@ class ScrollBar {
 		 * top = scrollTop, so it counts in scrollHeight: once the list gets shorter (items
 		 * removed, a sell list emptied) it would keep the old height and leave blank rows to
 		 * scroll through. Hiding it while measuring also lets the browser clamp scrollTop.
+		 * Hiding forces a full layout, so it is done only when the bar could be what sets
+		 * scrollHeight: this runs for every list a few times a second.
 		 */
 		const contentHeight = () => {
+			const sh0 = element.scrollHeight;
+			if (scrollbar.style.display === 'none') {
+				return sh0;
+			}
+			const barBottom = (parseFloat(scrollbar.style.top) || 0) + (parseFloat(scrollbar.style.height) || 0);
+			if (sh0 > barBottom + 1) {
+				return sh0;
+			}
 			const shown = scrollbar.style.display;
 			scrollbar.style.display = 'none';
 			const sh = element.scrollHeight;
@@ -417,6 +427,10 @@ class ScrollBar {
 				if (!element.isConnected) {
 					clearInterval(poller);
 					poller = null;
+					return;
+				}
+				// Not on screen (window closed or hidden): nothing to measure
+				if (element.offsetParent === null && element.getClientRects().length === 0) {
 					return;
 				}
 				updateThumb();
