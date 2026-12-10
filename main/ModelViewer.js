@@ -341775,6 +341775,7 @@ var init_AIControl$1 = __esmMin((() => {
 * @param {string} text
 */
 function send(text) {
+	if (!AIControl.isSupported()) return;
 	const pkt = new PACKET.CZ.AI_CONTROL();
 	pkt.text = text;
 	Network.sendPacket(pkt);
@@ -342207,6 +342208,7 @@ function onInput(event) {
 var AIControl, _preferences$12, BUFF_SLOTS, BAG_PAGE, SKIP_BUFF_ITEMS, BUFF_INTERVALS, _state, _target, _page, _open, AIControl_default;
 var init_AIControl = __esmMin((() => {
 	init_Client();
+	init_Configs();
 	init_Preferences$1();
 	init_DBManager();
 	init_ItemType();
@@ -342341,6 +342343,14 @@ var init_AIControl = __esmMin((() => {
 		});
 		return _state;
 	};
+	/**
+	* Does this server have the Auto AI (`autoAI: true` in its server config)?
+	*
+	* @return {boolean}
+	*/
+	AIControl.isSupported = function isSupported() {
+		return Configs.get("autoAI", false) === true;
+	};
 	/** Tell the server this client has the window (sent on every map load) */
 	AIControl.hello = function hello() {
 		send("hello");
@@ -342385,6 +342395,11 @@ var init_AIControl = __esmMin((() => {
 	* @param {boolean} [show] force a state
 	*/
 	AIControl.toggle = function toggle(show) {
+		if (!this.isSupported()) {
+			this._host.style.display = "none";
+			_open = false;
+			return;
+		}
 		const visible = this._host.style.display !== "none";
 		const want = show === void 0 ? !visible : show;
 		_open = want;
