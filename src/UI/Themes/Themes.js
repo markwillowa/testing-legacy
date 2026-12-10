@@ -21,6 +21,9 @@ import SugarplumCharCreate from './Sugarplum/CharCreate.css?raw';
 
 import FrostBase from './Frost/base.css?raw';
 import FrostWinLogin from './Frost/WinLogin.css?raw';
+import FrostCharSelect from './Frost/CharSelect.css?raw';
+import FrostCharCreate from './Frost/CharCreate.css?raw';
+import FrostWinPopup from './Frost/WinPopup.css?raw';
 
 /**
  * Registered themes: fonts to load in the page, a base sheet shared by every themed window, and
@@ -41,7 +44,11 @@ const THEMES = {
 		fonts: null,
 		base: FrostBase,
 		components: {
-			WinLoginV2: FrostWinLogin
+			WinLoginV2: FrostWinLogin,
+			CharSelectV4: FrostCharSelect,
+			CharCreatev4: FrostCharCreate,
+			// Message boxes, here and in game (WinMSG, WinError and WinPrompt are its clones)
+			WinPopup: FrostWinPopup
 		}
 	}
 };

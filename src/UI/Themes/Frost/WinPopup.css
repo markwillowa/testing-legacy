@@ -1,0 +1,78 @@
+/* Frost: message boxes (WinPopup and its clones WinMSG, WinError, WinPrompt).
+   Buttons Frost knows by name (data-name from UIManager) are redrawn; any other keeps its GRF art. */
+
+#win_popup {
+	box-sizing: border-box;
+	font-family: var(--fr-font);
+	font-size: 12px;
+	color: var(--fr-ink);
+	background: var(--fr-panel) !important;
+	border: 1px solid var(--fr-edge);
+}
+
+/* Title strip, as on the other Frost windows */
+#win_popup::before {
+	content: '';
+	position: absolute;
+	top: 0;
+	left: 0;
+	right: 0;
+	height: 16px;
+	background: var(--fr-title);
+	border-bottom: 1px solid var(--fr-edge);
+}
+
+#win_popup .container {
+	scrollbar-width: thin;
+	scrollbar-color: var(--fr-edge) var(--fr-panel);
+}
+
+#win_popup .btn[data-name='ok'],
+#win_popup .btn[data-name='cancel'],
+#win_popup .btn[data-name='yes'],
+#win_popup .btn[data-name='no'],
+#win_popup .btn[data-name='close'] {
+	width: 56px;
+	height: 20px;
+	padding: 0;
+	box-sizing: border-box;
+	font-family: var(--fr-font);
+	font-size: 12px;
+	color: var(--fr-ink);
+	background: var(--fr-btn) !important;
+	border: 1px solid var(--fr-edge);
+	cursor: pointer;
+}
+#win_popup .btn[data-name]:hover {
+	background-color: var(--fr-btn-hover) !important;
+}
+#win_popup .btn[data-name='ok'],
+#win_popup .btn[data-name='yes'] {
+	color: var(--fr-primary-ink);
+	background: var(--fr-primary) !important;
+	border-color: var(--fr-primary);
+}
+#win_popup .btn[data-name='ok']:hover,
+#win_popup .btn[data-name='yes']:hover {
+	background: var(--fr-primary-hover) !important;
+}
+#win_popup .btn[data-name='ok']::after {
+	content: 'OK';
+}
+#win_popup .btn[data-name='cancel']::after {
+	content: 'Cancel';
+}
+#win_popup .btn[data-name='yes']::after {
+	content: 'Yes';
+}
+#win_popup .btn[data-name='no']::after {
+	content: 'No';
+}
+#win_popup .btn[data-name='close']::after {
+	content: 'Close';
+}
+
+#win_popup .btns {
+	right: 6px;
+	bottom: 5px;
+}

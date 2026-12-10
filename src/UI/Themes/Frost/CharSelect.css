@@ -1,0 +1,225 @@
+/* Frost: character select (CharSelectV4).
+   Slots, stats panel and buttons are redrawn; the character sprites and the GRF job icons stay.
+   Slot state comes from the is-empty / is-filled / is-selected classes set by CharSelectCommon. */
+
+#CharSelectV4 {
+	font-family: var(--fr-font);
+	font-size: 12px;
+	color: var(--fr-ink);
+}
+
+#CharSelectV4 .char_select_container {
+	background: var(--fr-panel);
+	border: 1px solid var(--fr-edge);
+	border-radius: 0;
+	padding: calc(var(--fr-title-h) + 8px) 8px 8px 8px;
+}
+
+/* Title bar */
+#CharSelectV4 .char_select_container::before {
+	content: 'Select character';
+	position: absolute;
+	top: 0;
+	left: 0;
+	right: 0;
+	height: var(--fr-title-h);
+	padding: 0 8px;
+	line-height: var(--fr-title-h);
+	color: var(--fr-title-ink);
+	background: var(--fr-title);
+	border-bottom: 1px solid var(--fr-edge);
+}
+
+/* Close button in the title bar */
+#CharSelectV4 .btn.cancel {
+	top: 3px;
+	right: 4px;
+	width: 16px;
+	height: 16px;
+	line-height: 14px;
+	text-align: center;
+	font-size: 11px;
+	color: var(--fr-title-ink);
+	background: transparent !important;
+	border: 1px solid transparent;
+	box-sizing: border-box;
+	cursor: pointer;
+	z-index: 20;
+}
+#CharSelectV4 .btn.cancel:hover {
+	background: var(--fr-primary-hover) !important;
+	border-color: var(--fr-title-ink);
+}
+#CharSelectV4 .btn.cancel::after {
+	content: '\2715';
+}
+
+/* Slots */
+#CharSelectV4 .char_list {
+	/* Four slots per row, so the stats panel sits right next to them */
+	max-width: 640px;
+	gap: 4px;
+	scrollbar-width: thin;
+	scrollbar-color: var(--fr-edge) var(--fr-panel);
+}
+#CharSelectV4 .char_canvas canvas {
+	background: var(--fr-field) !important;
+	box-shadow: inset 0 0 0 1px var(--fr-edge);
+	cursor: pointer;
+}
+#CharSelectV4 .char_canvas:hover canvas {
+	box-shadow: inset 0 0 0 1px var(--fr-focus);
+}
+#CharSelectV4 .char_canvas.is-selected canvas {
+	background: #e3eef8 !important;
+	box-shadow: inset 0 0 0 2px var(--fr-focus);
+}
+#CharSelectV4 .char_canvas .name {
+	color: var(--fr-ink);
+}
+#CharSelectV4 .char_canvas.is-empty::after {
+	content: '+ New character';
+	position: absolute;
+	top: 50%;
+	left: 0;
+	right: 0;
+	transform: translateY(-50%);
+	text-align: center;
+	color: var(--fr-ink-2);
+	pointer-events: none;
+}
+
+/* Stats panel: the labels were part of the GRF art, so they are written here */
+#CharSelectV4 .charinfo {
+	background: var(--fr-field) !important;
+	border: 1px solid var(--fr-edge);
+	box-sizing: border-box;
+	color: var(--fr-ink);
+}
+#CharSelectV4 .charinfo::before {
+	content: 'Character info';
+	position: absolute;
+	top: 0;
+	left: 0;
+	right: 0;
+	height: 22px;
+	padding: 0 8px;
+	line-height: 22px;
+	font-weight: bold;
+	color: var(--fr-ink);
+	background: var(--fr-btn);
+	border-bottom: 1px solid var(--fr-edge);
+}
+#CharSelectV4 .charinfo .map,
+#CharSelectV4 .charinfo .job,
+#CharSelectV4 .charinfo .lvl,
+#CharSelectV4 .charinfo .exp,
+#CharSelectV4 .charinfo .hp,
+#CharSelectV4 .charinfo .sp,
+#CharSelectV4 .charinfo .str,
+#CharSelectV4 .charinfo .agi,
+#CharSelectV4 .charinfo .vit,
+#CharSelectV4 .charinfo .int,
+#CharSelectV4 .charinfo .dex,
+#CharSelectV4 .charinfo .luk {
+	width: 110px;
+	white-space: nowrap;
+	overflow: visible;
+}
+#CharSelectV4 .charinfo .map::before,
+#CharSelectV4 .charinfo .job::before,
+#CharSelectV4 .charinfo .lvl::before,
+#CharSelectV4 .charinfo .exp::before,
+#CharSelectV4 .charinfo .hp::before,
+#CharSelectV4 .charinfo .sp::before,
+#CharSelectV4 .charinfo .str::before,
+#CharSelectV4 .charinfo .agi::before,
+#CharSelectV4 .charinfo .vit::before,
+#CharSelectV4 .charinfo .int::before,
+#CharSelectV4 .charinfo .dex::before,
+#CharSelectV4 .charinfo .luk::before {
+	position: absolute;
+	left: -48px;
+	width: 44px;
+	color: var(--fr-ink-2);
+}
+#CharSelectV4 .charinfo .map::before {
+	content: 'Map';
+}
+#CharSelectV4 .charinfo .job::before {
+	content: 'Job';
+}
+#CharSelectV4 .charinfo .lvl::before {
+	content: 'Level';
+}
+#CharSelectV4 .charinfo .exp::before {
+	content: 'Exp';
+}
+#CharSelectV4 .charinfo .hp::before {
+	content: 'HP';
+}
+#CharSelectV4 .charinfo .sp::before {
+	content: 'SP';
+}
+#CharSelectV4 .charinfo .str::before {
+	content: 'Str';
+}
+#CharSelectV4 .charinfo .agi::before {
+	content: 'Agi';
+}
+#CharSelectV4 .charinfo .vit::before {
+	content: 'Vit';
+}
+#CharSelectV4 .charinfo .int::before {
+	content: 'Int';
+}
+#CharSelectV4 .charinfo .dex::before {
+	content: 'Dex';
+}
+#CharSelectV4 .charinfo .luk::before {
+	content: 'Luk';
+}
+#CharSelectV4 .pageinfo {
+	color: var(--fr-ink-2);
+}
+#CharSelectV4 .pageinfo .current {
+	color: var(--fr-focus);
+}
+
+/* Buttons */
+#CharSelectV4 .btn.delete,
+#CharSelectV4 .btn.canceldelete,
+#CharSelectV4 .btn.finaldelete,
+#CharSelectV4 .btn.ok {
+	box-sizing: border-box;
+	font-family: var(--fr-font);
+	font-size: 12px;
+	color: var(--fr-ink);
+	background: var(--fr-btn) !important;
+	border: 1px solid var(--fr-edge);
+	cursor: pointer;
+}
+#CharSelectV4 .btn.delete:hover,
+#CharSelectV4 .btn.canceldelete:hover,
+#CharSelectV4 .btn.finaldelete:hover {
+	background: var(--fr-btn-hover) !important;
+}
+#CharSelectV4 .btn.delete,
+#CharSelectV4 .btn.canceldelete,
+#CharSelectV4 .btn.finaldelete {
+	line-height: 22px;
+}
+#CharSelectV4 .btn.ok {
+	width: 131px;
+	height: 28px;
+	right: 27px;
+	padding-top: 0;
+	line-height: 26px;
+	color: var(--fr-primary-ink);
+	background: var(--fr-primary) !important;
+	border-color: var(--fr-primary);
+}
+#CharSelectV4 .btn.ok:hover {
+	text-shadow: none;
+	background: var(--fr-primary-hover) !important;
+}

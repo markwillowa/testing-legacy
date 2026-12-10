@@ -1,0 +1,171 @@
+/* Frost: character create (CharCreatev4).
+   Frame, race panels, gender toggle, name field and buttons are redrawn. The GRF hair style
+   thumbnails, hair color swatches and turn arrows stay: they show the actual game content.
+   Selection comes from the checked radio inputs. */
+
+#charcreate_v4 {
+	box-sizing: border-box;
+	font-family: var(--fr-font);
+	font-size: 12px;
+	color: var(--fr-ink);
+	background: var(--fr-panel);
+	border: 1px solid var(--fr-edge);
+}
+
+/* The stock window picture from the GRF (the hair thumbnails are nested deeper and stay) */
+#charcreate_v4 > ui-image {
+	display: none;
+}
+
+/* Title bar */
+#charcreate_v4 .title {
+	top: 0;
+	left: 0;
+	width: 100%;
+	height: var(--fr-title-h);
+	padding: 0 8px;
+	box-sizing: border-box;
+	line-height: var(--fr-title-h);
+	color: var(--fr-title-ink);
+	background: var(--fr-title);
+	border-bottom: 1px solid var(--fr-edge);
+}
+
+/* Race panels */
+#charcreate_v4 .human_label,
+#charcreate_v4 .doram_label {
+	box-sizing: border-box;
+	background: var(--fr-field) !important;
+	border: 1px solid var(--fr-edge);
+	cursor: pointer;
+}
+#charcreate_v4 .race:checked + label {
+	background: #e3eef8 !important;
+	border: 2px solid var(--fr-focus);
+}
+#charcreate_v4 .human_title,
+#charcreate_v4 .doram_title {
+	color: var(--fr-ink);
+	font-weight: bold;
+}
+#charcreate_v4 .human_desc,
+#charcreate_v4 .doram_desc {
+	color: var(--fr-ink-2);
+}
+
+/* Gender toggle */
+#charcreate_v4 #male_container,
+#charcreate_v4 #female_container {
+	background: none !important;
+}
+#charcreate_v4 #style .male_button,
+#charcreate_v4 #style .female_button {
+	box-sizing: border-box;
+	text-align: center;
+	line-height: 23px;
+	color: var(--fr-ink);
+	background: var(--fr-btn);
+	border: 1px solid var(--fr-edge);
+	cursor: pointer;
+}
+#charcreate_v4 #style .male_button::after {
+	content: 'Male';
+}
+#charcreate_v4 #style .female_button::after {
+	content: 'Female';
+}
+#charcreate_v4 #style .gender_button:checked + label {
+	color: var(--fr-primary-ink);
+	background: var(--fr-primary);
+	border-color: var(--fr-primary);
+}
+
+/* Name */
+#charcreate_v4 #char_name {
+	height: 22px;
+	padding: 0 6px;
+	box-sizing: border-box;
+	font-family: var(--fr-font);
+	font-size: 12px;
+	color: var(--fr-ink);
+	background: var(--fr-field);
+	border: 1px solid var(--fr-edge);
+	outline: none;
+}
+#charcreate_v4 #char_name:focus {
+	border-color: var(--fr-focus);
+}
+
+/* Hair */
+#charcreate_v4 #hair_setting {
+	border-left: 1px solid var(--fr-edge);
+}
+#charcreate_v4 .hair_style_title,
+#charcreate_v4 .hair_color_title {
+	color: var(--fr-ink);
+	font-weight: bold;
+	white-space: nowrap;
+}
+#charcreate_v4 .hstyle_button {
+	box-sizing: border-box;
+	background: var(--fr-field) !important;
+	box-shadow: inset 0 0 0 1px var(--fr-edge);
+	cursor: pointer;
+}
+#charcreate_v4 .hstyle:checked + .hstyle_button {
+	background: #e3eef8 !important;
+	box-shadow: inset 0 0 0 2px var(--fr-focus);
+}
+#charcreate_v4 .hcolor_button {
+	cursor: pointer;
+}
+#charcreate_v4 .hcolor:checked + .hcolor_button {
+	outline: 2px solid var(--fr-focus);
+	outline-offset: 1px;
+}
+
+/* Buttons */
+#charcreate_v4 .btns .make,
+#charcreate_v4 .btns .return {
+	box-sizing: border-box;
+	font-family: var(--fr-font);
+	font-size: 12px;
+	border: 1px solid var(--fr-edge);
+	cursor: pointer;
+}
+#charcreate_v4 .btns .make {
+	color: var(--fr-primary-ink);
+	background: var(--fr-primary) !important;
+	border-color: var(--fr-primary);
+}
+#charcreate_v4 .btns .make:hover {
+	background: var(--fr-primary-hover) !important;
+}
+#charcreate_v4 .btns .return {
+	color: var(--fr-ink);
+	background: var(--fr-btn) !important;
+}
+#charcreate_v4 .btns .return:hover {
+	background: var(--fr-btn-hover) !important;
+}
+
+/* Close button in the title bar (the button row sits 398px down the window) */
+#charcreate_v4 .btns .cancel {
+	top: -395px;
+	right: 4px;
+	width: 16px;
+	height: 16px;
+	box-sizing: border-box;
+	font-size: 11px;
+	color: var(--fr-title-ink);
+	background: transparent !important;
+	border: 1px solid transparent;
+	cursor: pointer;
+}
+#charcreate_v4 .btns .cancel:hover {
+	background: var(--fr-primary-hover) !important;
+	border-color: var(--fr-title-ink);
+}
+#charcreate_v4 .btns .cancel::after {
+	content: '\2715';
+}

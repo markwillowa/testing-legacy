@@ -1251,6 +1251,12 @@ export function createCharSelect(config) {
 
 		// Not found, just clean up.
 		entity = _slots[_index];
+
+		// State class for themes: the GRF marks the selected slot by swapping its picture
+		root.querySelectorAll('.char_canvas.is-selected').forEach(el => el.classList.remove('is-selected'));
+		if (entity) {
+			root.querySelector(`#slot${_index}`)?.parentElement?.classList.add('is-selected');
+		}
 		if (!entity) {
 			charinfo.querySelectorAll('div').forEach(div => {
 				div.textContent = '';
@@ -1336,6 +1342,9 @@ export function createCharSelect(config) {
 		for (let i = start; i < loopMax; ++i) {
 			if (charCanvases[i]) {
 				charCanvases[i].querySelector('.name').innerHTML = _slots[i] ? _slots[i].name : '';
+				// State classes for themes (the GRF art tells empty and used slots apart by picture)
+				charCanvases[i].classList.toggle('is-empty', !_slots[i]);
+				charCanvases[i].classList.toggle('is-filled', !!_slots[i]);
 			}
 			if (!_slots[i]) {
 				if (jobIcons[i]) {

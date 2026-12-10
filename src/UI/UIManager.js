@@ -36,6 +36,8 @@ function _popupPosition() {
 function _createButton(name, onClick) {
 	const btn = document.createElement('button');
 	btn.className = 'btn';
+	// Which button it is (ok, cancel...), so a theme can label it without the GRF art
+	btn.dataset.name = name;
 	btn.dataset.background = `btn_${name}.bmp`;
 	btn.dataset.hover = `btn_${name}_a.bmp`;
 	btn.dataset.down = `btn_${name}_b.bmp`;
