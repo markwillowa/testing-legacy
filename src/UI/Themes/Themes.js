@@ -6,7 +6,7 @@
  * A theme is a set of extra stylesheets keyed by GUIComponent name. GUIComponent appends the
  * matching sheet after the component's own CSS, so a theme only restyles the windows it lists and
  * every other window keeps the original look. Only the entry screens are themed: windows that
- * also show up in game (message boxes, NPC dialogs...) keep the stock look so the game is unchanged. Turn a theme on with `theme: 'sugarplum'` in
+ * also show up in game (message boxes, NPC dialogs...) keep the stock look so the game is unchanged. Turn a theme on with `theme: 'frost'` or `theme: 'sugarplum'` in
  * ROConfig (applications/pwa/Config.js); leave it unset or 'classic' for the stock UI.
  *
  * This file is part of ROBrowser, (http://www.robrowser.com/).
@@ -18,6 +18,9 @@ import SugarplumBase from './Sugarplum/base.css?raw';
 import SugarplumIntro from './Sugarplum/Intro.css?raw';
 import SugarplumWinList from './Sugarplum/WinList.css?raw';
 import SugarplumCharCreate from './Sugarplum/CharCreate.css?raw';
+
+import FrostBase from './Frost/base.css?raw';
+import FrostWinLogin from './Frost/WinLogin.css?raw';
 
 /**
  * Registered themes: fonts to load in the page, a base sheet shared by every themed window, and
@@ -31,6 +34,14 @@ const THEMES = {
 			Intro: SugarplumIntro,
 			WinList: SugarplumWinList,
 			CharCreatev4: SugarplumCharCreate
+		}
+	},
+	// Icy white panels and steel blue title bars, system fonts only (nothing downloaded)
+	frost: {
+		fonts: null,
+		base: FrostBase,
+		components: {
+			WinLoginV2: FrostWinLogin
 		}
 	}
 };

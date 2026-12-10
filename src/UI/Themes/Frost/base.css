@@ -1,0 +1,25 @@
+/* ==========================================================================
+   Frost theme: shared tokens
+   Icy white panels, steel blue title bars, compact game-window layout.
+   Prepended to every themed window (each lives in its own shadow root).
+   ========================================================================== */
+
+:host {
+	--fr-panel: #f2f7fb;
+	--fr-title: #4a6f93;
+	--fr-title-ink: #ffffff;
+	--fr-edge: #8eaac4;
+	--fr-ink: #1d3349;
+	--fr-ink-2: #56718c;
+	--fr-field: #ffffff;
+	--fr-focus: #2f6fa8;
+	--fr-btn: #dbe7f2;
+	--fr-btn-hover: #c8dbec;
+	--fr-btn-down: #b3cce3;
+	--fr-primary: #4a6f93;
+	--fr-primary-hover: #3d5f80;
+	--fr-primary-ink: #ffffff;
+
+	--fr-font: 'Trebuchet MS', Tahoma, Verdana, sans-serif;
+	--fr-title-h: 22px;
+}

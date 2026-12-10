@@ -1,0 +1,181 @@
+/* Frost: login window (WinLoginV2). The GRF login art is replaced by a Frost panel. */
+
+:host {
+	top: calc(60% - 20px);
+	left: calc(50% - 150px);
+	width: 300px;
+	height: 150px;
+}
+
+#WinLogin {
+	width: 300px;
+	height: 150px;
+	box-sizing: border-box;
+	font-family: var(--fr-font);
+	font-size: 12px;
+	color: var(--fr-ink);
+	background: var(--fr-panel);
+	border: 1px solid var(--fr-edge);
+}
+
+#WinLogin .win_login {
+	position: relative;
+}
+
+/* The stock background picture from the GRF */
+#WinLogin ui-image {
+	display: none;
+}
+
+/* Title bar */
+#WinLogin .win_login::before {
+	content: 'Login';
+	position: absolute;
+	top: 0;
+	left: 0;
+	right: 0;
+	height: var(--fr-title-h);
+	padding: 0 8px;
+	line-height: var(--fr-title-h);
+	color: var(--fr-title-ink);
+	background: var(--fr-title);
+	border-bottom: 1px solid var(--fr-edge);
+}
+
+/* Fields */
+#WinLogin .win_login input {
+	left: 14px;
+	width: 270px;
+	height: 22px;
+	padding: 0 6px;
+	box-sizing: border-box;
+	text-align: left;
+	font-family: var(--fr-font);
+	font-size: 12px;
+	color: var(--fr-ink);
+	background-color: var(--fr-field);
+	border: 1px solid var(--fr-edge);
+}
+#WinLogin .win_login input::placeholder {
+	color: var(--fr-ink-2);
+}
+#WinLogin .win_login input:focus {
+	border-color: var(--fr-focus);
+}
+#WinLogin .win_login input.user {
+	top: 32px;
+}
+#WinLogin .win_login input.pass {
+	top: 60px;
+}
+#WinLogin .win_login input:-webkit-autofill,
+#WinLogin .win_login input:-webkit-autofill:hover,
+#WinLogin .win_login input:-webkit-autofill:focus {
+	-webkit-text-fill-color: var(--fr-ink) !important;
+	-webkit-box-shadow: 0 0 0 30px var(--fr-field) inset !important;
+}
+
+/* Save ID: square checkbox */
+#WinLogin .win_login .save {
+	top: 92px;
+	left: 14px;
+	width: 13px;
+	height: 13px;
+	box-sizing: border-box;
+	background: var(--fr-field) !important;
+	border: 1px solid var(--fr-edge);
+	cursor: pointer;
+}
+#WinLogin .win_login .save.is-on {
+	background: var(--fr-primary) !important;
+	border-color: var(--fr-primary);
+}
+#WinLogin .win_login .save.is-on::before {
+	content: '';
+	position: absolute;
+	left: 3px;
+	top: 0;
+	width: 3px;
+	height: 7px;
+	border: solid var(--fr-primary-ink);
+	border-width: 0 2px 2px 0;
+	transform: rotate(45deg);
+}
+#WinLogin .win_login .save::after {
+	content: 'Save ID';
+	position: absolute;
+	left: 19px;
+	top: -2px;
+	white-space: nowrap;
+	font-family: var(--fr-font);
+	font-size: 12px;
+	color: var(--fr-ink-2);
+}
+
+/* Buttons */
+#WinLogin .win_login .btn {
+	box-sizing: border-box;
+	font-family: var(--fr-font);
+	font-size: 12px;
+	color: var(--fr-ink);
+	background: var(--fr-btn) !important;
+	border: 1px solid var(--fr-edge);
+	cursor: pointer;
+}
+#WinLogin .win_login .btn:hover {
+	background: var(--fr-btn-hover) !important;
+}
+#WinLogin .win_login .btn:active {
+	background: var(--fr-btn-down) !important;
+}
+
+#WinLogin .win_login .btn.connect {
+	width: 90px;
+	height: 24px;
+	right: 14px;
+	bottom: 12px;
+	color: var(--fr-primary-ink);
+	background: var(--fr-primary) !important;
+	border-color: var(--fr-primary);
+}
+#WinLogin .win_login .btn.connect:hover,
+#WinLogin .win_login .btn.connect:active {
+	background: var(--fr-primary-hover) !important;
+}
+#WinLogin .win_login .btn.connect::after {
+	content: 'Connect';
+}
+
+#WinLogin .win_login .btn.signup {
+	width: 90px;
+	height: 24px;
+	right: 110px;
+	bottom: 12px;
+}
+
+/* Replay viewer is a developer tool; keep it out of the player's way */
+#WinLogin .btn.replay {
+	display: none;
+}
+
+/* Close button in the title bar */
+#WinLogin .win_login .btn.exit {
+	top: 3px;
+	right: 4px;
+	bottom: auto;
+	width: 16px;
+	height: 16px;
+	padding: 0;
+	line-height: 14px;
+	font-size: 11px;
+	color: var(--fr-title-ink);
+	background: transparent !important;
+	border: 1px solid transparent;
+}
+#WinLogin .win_login .btn.exit:hover {
+	background: var(--fr-primary-hover) !important;
+	border-color: var(--fr-title-ink);
+}
+#WinLogin .win_login .btn.exit::after {
+	content: '\2715';
+}
