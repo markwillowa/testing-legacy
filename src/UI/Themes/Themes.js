@@ -119,8 +119,9 @@ const THEMES = {
 			WinLoginV2: FrostWinLogin,
 			CharSelectV4: FrostCharSelect,
 			CharCreatev4: FrostCharCreate,
-			// Message boxes, here and in game (WinMSG, WinError and WinPrompt are its clones)
-			WinPopup: FrostWinPopup
+			// Message boxes, here and in game (WinMSG, WinError, WinPrompt and the NPC deal window
+			// are its clones); the shared frame labels their stock buttons (Buy, Sell...)
+			WinPopup: FrostInGame + '\n' + FrostWinPopup
 		}
 	}
 };

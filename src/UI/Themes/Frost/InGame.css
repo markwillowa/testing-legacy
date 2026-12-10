@@ -75,7 +75,9 @@ ui-button[bg*='sys_base'] {
 	border-radius: 0 !important;
 }
 
-/* Stock text buttons (btn_ok.bmp...): the word was part of the GRF picture */
+/* Stock text buttons (btn_ok.bmp, btn_buy.bmp...): the word was part of the GRF picture, so
+   it is written here. Matched on the picture name, wherever the button is (HTML template,
+   message boxes, the NPC deal window...). */
 [data-background='btn_ok.bmp'],
 ui-button[bg='btn_ok.bmp'],
 [data-background='btn_cancel.bmp'],
@@ -91,30 +93,172 @@ ui-button[bg='btn_no.bmp'],
 [data-background='btn_apply.bmp'],
 ui-button[bg='btn_apply.bmp'],
 [data-background='btn_reset.bmp'],
-ui-button[bg='btn_reset.bmp'] {
+ui-button[bg='btn_reset.bmp'],
+[data-background='btn_buy.bmp'],
+ui-button[bg='btn_buy.bmp'],
+[data-background='btn_sell.bmp'],
+ui-button[bg='btn_sell.bmp'],
+[data-background='btn_deal.bmp'],
+ui-button[bg='btn_deal.bmp'],
+[data-background='btn_make.bmp'],
+ui-button[bg='btn_make.bmp'],
+[data-background='btn_del.bmp'],
+ui-button[bg='btn_del.bmp'],
+[data-background='btn_del_res.bmp'],
+ui-button[bg='btn_del_res.bmp'],
+[data-background='btn_cancel_res.bmp'],
+ui-button[bg='btn_cancel_res.bmp'],
+[data-background='btn_view.bmp'],
+ui-button[bg='btn_view.bmp'],
+[data-background='btn_skill.bmp'],
+ui-button[bg='btn_skill.bmp'],
+[data-background='btn_exchange.bmp'],
+ui-button[bg='btn_exchange.bmp'],
+[data-background='btn_edit.bmp'],
+ui-button[bg='btn_edit.bmp'],
+[data-background='btn_use.bmp'],
+ui-button[bg='btn_use.bmp'],
+[data-background='btn_rewrite.bmp'],
+ui-button[bg='btn_rewrite.bmp'],
+[data-background='btn_feed.bmp'],
+ui-button[bg='btn_feed.bmp'],
+[data-background='btn_disband.bmp'],
+ui-button[bg='btn_disband.bmp'],
+[data-background='btn_send.bmp'],
+ui-button[bg='btn_send.bmp'],
+[data-background='btn_end.bmp'],
+ui-button[bg='btn_end.bmp'],
+[data-background='btn_add.bmp'],
+ui-button[bg='btn_add.bmp'],
+[data-background='btn_join.bmp'],
+ui-button[bg='btn_join.bmp'],
+[data-background='btn_leave.bmp'],
+ui-button[bg='btn_leave.bmp'],
+[data-background='btn_invite.bmp'],
+ui-button[bg='btn_invite.bmp'],
+[data-background='btn_big_ok.bmp'],
+ui-button[bg='btn_big_ok.bmp'],
+[data-background='btn_big_cancel.bmp'],
+ui-button[bg='btn_big_cancel.bmp'],
+[data-background='btn_big_next.bmp'],
+ui-button[bg='btn_big_next.bmp'],
+[data-background='btn_big_change.bmp'],
+ui-button[bg='btn_big_change.bmp'],
+[data-background='btn_cancel2_normal.bmp'],
+ui-button[bg='btn_cancel2_normal.bmp'],
+[data-background='btn_ok_dis.bmp'],
+ui-button[bg='btn_ok_dis.bmp'],
+[data-background='btn_exchange_dis.bmp'],
+ui-button[bg='btn_exchange_dis.bmp'] {
 	box-sizing: border-box;
-	padding: 0;
+	padding: 0 4px;
 	font-family: var(--fr-font);
 	font-size: 11px;
 	line-height: 18px;
 	text-align: center;
+	white-space: nowrap;
+	overflow: hidden;
 	color: var(--fr-ink);
 	background: var(--fr-btn) !important;
 	border: 1px solid var(--fr-edge);
 	border-radius: 0;
 	cursor: pointer;
 }
+[data-background='btn_cancel.bmp']:hover,
+ui-button[bg='btn_cancel.bmp']:hover,
+[data-background='btn_close.bmp']:hover,
+ui-button[bg='btn_close.bmp']:hover,
+[data-background='btn_no.bmp']:hover,
+ui-button[bg='btn_no.bmp']:hover,
+[data-background='btn_reset.bmp']:hover,
+ui-button[bg='btn_reset.bmp']:hover,
+[data-background='btn_buy.bmp']:hover,
+ui-button[bg='btn_buy.bmp']:hover,
+[data-background='btn_sell.bmp']:hover,
+ui-button[bg='btn_sell.bmp']:hover,
+[data-background='btn_deal.bmp']:hover,
+ui-button[bg='btn_deal.bmp']:hover,
+[data-background='btn_make.bmp']:hover,
+ui-button[bg='btn_make.bmp']:hover,
+[data-background='btn_del.bmp']:hover,
+ui-button[bg='btn_del.bmp']:hover,
+[data-background='btn_del_res.bmp']:hover,
+ui-button[bg='btn_del_res.bmp']:hover,
+[data-background='btn_cancel_res.bmp']:hover,
+ui-button[bg='btn_cancel_res.bmp']:hover,
+[data-background='btn_view.bmp']:hover,
+ui-button[bg='btn_view.bmp']:hover,
+[data-background='btn_skill.bmp']:hover,
+ui-button[bg='btn_skill.bmp']:hover,
+[data-background='btn_exchange.bmp']:hover,
+ui-button[bg='btn_exchange.bmp']:hover,
+[data-background='btn_edit.bmp']:hover,
+ui-button[bg='btn_edit.bmp']:hover,
+[data-background='btn_use.bmp']:hover,
+ui-button[bg='btn_use.bmp']:hover,
+[data-background='btn_rewrite.bmp']:hover,
+ui-button[bg='btn_rewrite.bmp']:hover,
+[data-background='btn_feed.bmp']:hover,
+ui-button[bg='btn_feed.bmp']:hover,
+[data-background='btn_disband.bmp']:hover,
+ui-button[bg='btn_disband.bmp']:hover,
+[data-background='btn_send.bmp']:hover,
+ui-button[bg='btn_send.bmp']:hover,
+[data-background='btn_end.bmp']:hover,
+ui-button[bg='btn_end.bmp']:hover,
+[data-background='btn_add.bmp']:hover,
+ui-button[bg='btn_add.bmp']:hover,
+[data-background='btn_join.bmp']:hover,
+ui-button[bg='btn_join.bmp']:hover,
+[data-background='btn_leave.bmp']:hover,
+ui-button[bg='btn_leave.bmp']:hover,
+[data-background='btn_invite.bmp']:hover,
+ui-button[bg='btn_invite.bmp']:hover,
+[data-background='btn_big_cancel.bmp']:hover,
+ui-button[bg='btn_big_cancel.bmp']:hover,
+[data-background='btn_big_change.bmp']:hover,
+ui-button[bg='btn_big_change.bmp']:hover,
+[data-background='btn_cancel2_normal.bmp']:hover,
+ui-button[bg='btn_cancel2_normal.bmp']:hover {
+	background: var(--fr-btn-hover) !important;
+}
 [data-background='btn_ok.bmp'],
 ui-button[bg='btn_ok.bmp'],
-[data-background='btn_next.bmp'],
-ui-button[bg='btn_next.bmp'],
 [data-background='btn_yes.bmp'],
 ui-button[bg='btn_yes.bmp'],
 [data-background='btn_apply.bmp'],
-ui-button[bg='btn_apply.bmp'] {
+ui-button[bg='btn_apply.bmp'],
+[data-background='btn_next.bmp'],
+ui-button[bg='btn_next.bmp'],
+[data-background='btn_big_ok.bmp'],
+ui-button[bg='btn_big_ok.bmp'],
+[data-background='btn_big_next.bmp'],
+ui-button[bg='btn_big_next.bmp'] {
 	color: var(--fr-primary-ink);
 	background: var(--fr-primary) !important;
-	border-color: var(--fr-primary);
+	border-color: var(--fr-primary-hover);
+}
+[data-background='btn_ok.bmp']:hover,
+ui-button[bg='btn_ok.bmp']:hover,
+[data-background='btn_yes.bmp']:hover,
+ui-button[bg='btn_yes.bmp']:hover,
+[data-background='btn_apply.bmp']:hover,
+ui-button[bg='btn_apply.bmp']:hover,
+[data-background='btn_next.bmp']:hover,
+ui-button[bg='btn_next.bmp']:hover,
+[data-background='btn_big_ok.bmp']:hover,
+ui-button[bg='btn_big_ok.bmp']:hover,
+[data-background='btn_big_next.bmp']:hover,
+ui-button[bg='btn_big_next.bmp']:hover {
+	background: var(--fr-primary-hover) !important;
+}
+/* Greyed-out variants */
+[data-background='btn_ok_dis.bmp'],
+ui-button[bg='btn_ok_dis.bmp'],
+[data-background='btn_exchange_dis.bmp'],
+ui-button[bg='btn_exchange_dis.bmp'] {
+	opacity: 0.55;
+	cursor: default;
 }
 [data-background='btn_ok.bmp']::after,
 ui-button[bg='btn_ok.bmp']::after {
@@ -147,4 +291,126 @@ ui-button[bg='btn_apply.bmp']::after {
 [data-background='btn_reset.bmp']::after,
 ui-button[bg='btn_reset.bmp']::after {
 	content: 'Reset';
+}
+[data-background='btn_buy.bmp']::after,
+ui-button[bg='btn_buy.bmp']::after {
+	content: 'Buy';
+}
+[data-background='btn_sell.bmp']::after,
+ui-button[bg='btn_sell.bmp']::after {
+	content: 'Sell';
+}
+[data-background='btn_deal.bmp']::after,
+ui-button[bg='btn_deal.bmp']::after {
+	content: 'Deal';
+}
+[data-background='btn_make.bmp']::after,
+ui-button[bg='btn_make.bmp']::after {
+	content: 'Make';
+}
+[data-background='btn_del.bmp']::after,
+ui-button[bg='btn_del.bmp']::after {
+	content: 'Delete';
+}
+[data-background='btn_del_res.bmp']::after,
+ui-button[bg='btn_del_res.bmp']::after {
+	content: 'Delete';
+}
+[data-background='btn_cancel_res.bmp']::after,
+ui-button[bg='btn_cancel_res.bmp']::after {
+	content: 'Cancel';
+}
+[data-background='btn_view.bmp']::after,
+ui-button[bg='btn_view.bmp']::after {
+	content: 'View';
+}
+[data-background='btn_skill.bmp']::after,
+ui-button[bg='btn_skill.bmp']::after {
+	content: 'Skill';
+}
+[data-background='btn_exchange.bmp']::after,
+ui-button[bg='btn_exchange.bmp']::after {
+	content: 'Exchange';
+}
+[data-background='btn_edit.bmp']::after,
+ui-button[bg='btn_edit.bmp']::after {
+	content: 'Edit';
+}
+[data-background='btn_use.bmp']::after,
+ui-button[bg='btn_use.bmp']::after {
+	content: 'Use';
+}
+[data-background='btn_rewrite.bmp']::after,
+ui-button[bg='btn_rewrite.bmp']::after {
+	content: 'Rewrite';
+}
+[data-background='btn_feed.bmp']::after,
+ui-button[bg='btn_feed.bmp']::after {
+	content: 'Feed';
+}
+[data-background='btn_disband.bmp']::after,
+ui-button[bg='btn_disband.bmp']::after {
+	content: 'Disband';
+}
+[data-background='btn_send.bmp']::after,
+ui-button[bg='btn_send.bmp']::after {
+	content: 'Send';
+}
+[data-background='btn_end.bmp']::after,
+ui-button[bg='btn_end.bmp']::after {
+	content: 'End';
+}
+[data-background='btn_add.bmp']::after,
+ui-button[bg='btn_add.bmp']::after {
+	content: 'Add';
+}
+[data-background='btn_join.bmp']::after,
+ui-button[bg='btn_join.bmp']::after {
+	content: 'Join';
+}
+[data-background='btn_leave.bmp']::after,
+ui-button[bg='btn_leave.bmp']::after {
+	content: 'Leave';
+}
+[data-background='btn_invite.bmp']::after,
+ui-button[bg='btn_invite.bmp']::after {
+	content: 'Invite';
+}
+[data-background='btn_big_ok.bmp']::after,
+ui-button[bg='btn_big_ok.bmp']::after {
+	content: 'OK';
+}
+[data-background='btn_big_cancel.bmp']::after,
+ui-button[bg='btn_big_cancel.bmp']::after {
+	content: 'Cancel';
+}
+[data-background='btn_big_next.bmp']::after,
+ui-button[bg='btn_big_next.bmp']::after {
+	content: 'Next';
+}
+[data-background='btn_big_change.bmp']::after,
+ui-button[bg='btn_big_change.bmp']::after {
+	content: 'Change';
+}
+[data-background='btn_cancel2_normal.bmp']::after,
+ui-button[bg='btn_cancel2_normal.bmp']::after {
+	content: 'Cancel';
+}
+[data-background='btn_ok_dis.bmp']::after,
+ui-button[bg='btn_ok_dis.bmp']::after {
+	content: 'OK';
+}
+[data-background='btn_exchange_dis.bmp']::after,
+ui-button[bg='btn_exchange_dis.bmp']::after {
+	content: 'Exchange';
+}
+
+/* Resize grip (btn_resize.bmp) in window corners */
+[data-background='btn_resize.bmp'],
+ui-button[bg='btn_resize.bmp'] {
+	box-sizing: border-box;
+	background: none !important;
+	border: none;
+	border-right: 2px solid var(--fr-edge);
+	border-bottom: 2px solid var(--fr-edge);
 }
