@@ -334275,8 +334275,13 @@ var init_Scrollbar = __esmMin((() => {
 			* top = scrollTop, so it counts in scrollHeight: once the list gets shorter (items
 			* removed, a sell list emptied) it would keep the old height and leave blank rows to
 			* scroll through. Hiding it while measuring also lets the browser clamp scrollTop.
+			* Hiding forces a full layout, so it is done only when the bar could be what sets
+			* scrollHeight: this runs for every list a few times a second.
 			*/
 			const contentHeight = () => {
+				const sh0 = element.scrollHeight;
+				if (scrollbar.style.display === "none") return sh0;
+				if (sh0 > (parseFloat(scrollbar.style.top) || 0) + (parseFloat(scrollbar.style.height) || 0) + 1) return sh0;
 				const shown = scrollbar.style.display;
 				scrollbar.style.display = "none";
 				const sh = element.scrollHeight;
@@ -334328,6 +334333,7 @@ var init_Scrollbar = __esmMin((() => {
 						poller = null;
 						return;
 					}
+					if (element.offsetParent === null && element.getClientRects().length === 0) return;
 					updateThumb();
 				}, 300);
 			};
@@ -361337,6 +361343,7 @@ function createCharSelect(config) {
 	let _showcase = null;
 	const _showcaseBox = {
 		index: -1,
+		since: 0,
 		time: 0,
 		box: null
 	};
@@ -362317,8 +362324,12 @@ function createCharSelect(config) {
 			const source = _ctx[_index - idx];
 			if (source && _slots[_index]) {
 				const now = Date.now();
-				if (_showcaseBox.index !== _index || now - _showcaseBox.time > 300) {
+				if (_showcaseBox.index !== _index) {
 					_showcaseBox.index = _index;
+					_showcaseBox.since = now;
+					_showcaseBox.time = now;
+					_showcaseBox.box = contentBox(source);
+				} else if (now - _showcaseBox.since < 3e3 && now - _showcaseBox.time > 300) {
 					_showcaseBox.time = now;
 					_showcaseBox.box = contentBox(source);
 				}
