@@ -341761,14 +341761,21 @@ var init_CommandList = __esmMin((() => {
 // src/UI/Components/AIControl/AIControl.html?raw
 var AIControl_default$2;
 var init_AIControl$2 = __esmMin((() => {
-	AIControl_default$2 = "<div id=\"AIControl\">\r\n	<div class=\"titlebar\">\r\n		<span class=\"title\">AI Control</span>\r\n		<span class=\"where\"></span>\r\n		<span class=\"status\"></span>\r\n		<button class=\"close\" type=\"button\" title=\"Close (Alt+B)\"></button>\r\n	</div>\r\n\r\n	<div class=\"tabs\">\r\n		<button class=\"tab active\" type=\"button\" data-tab=\"items\">Potions &amp; buffs</button>\r\n		<button class=\"tab\" type=\"button\" data-tab=\"skills\">Skills</button>\r\n	</div>\r\n\r\n	<div class=\"page items\">\r\n		<div class=\"columns\">\r\n			<section class=\"box hp\">\r\n				<header>Auto HP <small>(used 1 &rarr; 3)</small></header>\r\n				<div class=\"threshold\">\r\n					<label\r\n						><input type=\"checkbox\" class=\"pot-on\" data-kind=\"hp\" /> Drink below <b class=\"pct\"></b\r\n					></label>\r\n					<input type=\"range\" class=\"pot-pct\" data-kind=\"hp\" min=\"5\" max=\"95\" step=\"5\" />\r\n				</div>\r\n				<div class=\"slots\" data-list=\"hp\"></div>\r\n			</section>\r\n\r\n			<section class=\"box sp\">\r\n				<header>Auto SP <small>(used 1 &rarr; 3)</small></header>\r\n				<div class=\"threshold\">\r\n					<label\r\n						><input type=\"checkbox\" class=\"pot-on\" data-kind=\"sp\" /> Drink below <b class=\"pct\"></b\r\n					></label>\r\n					<input type=\"range\" class=\"pot-pct\" data-kind=\"sp\" min=\"5\" max=\"95\" step=\"5\" />\r\n				</div>\r\n				<div class=\"slots\" data-list=\"sp\"></div>\r\n			</section>\r\n\r\n			<div class=\"side\">\r\n				<section class=\"box buff\">\r\n					<header>Auto Buff items</header>\r\n					<div class=\"slots\" data-list=\"buff\"></div>\r\n				</section>\r\n				<section class=\"box safety\">\r\n					<header>Safety &amp; teleport</header>\r\n					<div class=\"row\">\r\n						<span>No monster &rarr; teleport</span>\r\n						<button type=\"button\" class=\"step\" data-field=\"idle\" data-step=\"-5\">-5</button>\r\n						<b class=\"val idle\"></b>\r\n						<button type=\"button\" class=\"step\" data-field=\"idle\" data-step=\"5\">+5</button>\r\n					</div>\r\n					<div class=\"row\">\r\n						<span>Teleport when HP &lt;</span>\r\n						<button type=\"button\" class=\"step\" data-field=\"fleehp\" data-step=\"-5\">-5</button>\r\n						<b class=\"val fleehp\"></b>\r\n						<button type=\"button\" class=\"step\" data-field=\"fleehp\" data-step=\"5\">+5</button>\r\n					</div>\r\n					<div class=\"row\">\r\n						<span>Teleport when SP &lt;</span>\r\n						<button type=\"button\" class=\"step\" data-field=\"fleesp\" data-step=\"-5\">-5</button>\r\n						<b class=\"val fleesp\"></b>\r\n						<button type=\"button\" class=\"step\" data-field=\"fleesp\" data-step=\"5\">+5</button>\r\n					</div>\r\n					<div class=\"row\">\r\n						<span>Rest at save point</span>\r\n						<select class=\"return\">\r\n							<option value=\"0\">Never</option>\r\n							<option value=\"15\">Every 15 min</option>\r\n							<option value=\"30\">Every 30 min</option>\r\n							<option value=\"60\">Every 1 hour</option>\r\n							<option value=\"120\">Every 2 hours</option>\r\n						</select>\r\n					</div>\r\n				</section>\r\n			</div>\r\n		</div>\r\n\r\n		<section class=\"box bag\">\r\n			<header>\r\n				<span class=\"hint\"></span>\r\n				<span class=\"pager\">\r\n					<button type=\"button\" class=\"prev\">&lsaquo;</button>\r\n					<span class=\"pageinfo\"></span>\r\n					<button type=\"button\" class=\"next\">&rsaquo;</button>\r\n				</span>\r\n			</header>\r\n			<div class=\"grid\"></div>\r\n		</section>\r\n	</div>\r\n\r\n	<div class=\"page skills\" style=\"display: none\">\r\n		<div class=\"columns two\">\r\n			<section class=\"box\">\r\n				<header>Your skills <small>(click to add)</small></header>\r\n				<div class=\"list known\"></div>\r\n			</section>\r\n			<section class=\"box\">\r\n				<header>The AI uses <small>(in this order, buffs are kept up)</small></header>\r\n				<div class=\"list chosen\"></div>\r\n			</section>\r\n		</div>\r\n	</div>\r\n\r\n	<footer>\r\n		<div class=\"modes\">\r\n			<button type=\"button\" class=\"mode\" data-mode=\"roam\">Roam</button>\r\n			<button type=\"button\" class=\"mode\" data-mode=\"hunt\">Hunt</button>\r\n			<button type=\"button\" class=\"mode\" data-mode=\"gather\">Gather</button>\r\n			<button type=\"button\" class=\"mode\" data-mode=\"pvp\">PvP</button>\r\n		</div>\r\n		<label class=\"keep\"><input type=\"checkbox\" class=\"keep-on\" /> Keep playing after logout</label>\r\n		<span class=\"spacer\"></span>\r\n		<button type=\"button\" class=\"choose-map\">Choose map&hellip;</button>\r\n		<button type=\"button\" class=\"start\">START</button>\r\n	</footer>\r\n</div>\r\n";
+	AIControl_default$2 = "<div id=\"AIControl\">\r\n	<div class=\"titlebar\">\r\n		<span class=\"title\">AI Control</span>\r\n		<span class=\"where\"></span>\r\n		<span class=\"status\"></span>\r\n		<button class=\"close\" type=\"button\" title=\"Close (Alt+B)\"></button>\r\n	</div>\r\n\r\n	<div class=\"tabs\">\r\n		<button class=\"tab active\" type=\"button\" data-tab=\"hunt\">Hunt</button>\r\n		<button class=\"tab\" type=\"button\" data-tab=\"skills\">Skills</button>\r\n		<button class=\"tab\" type=\"button\" data-tab=\"potions\">Potions</button>\r\n		<button class=\"tab\" type=\"button\" data-tab=\"bot\">Bot</button>\r\n		<button class=\"tab\" type=\"button\" data-tab=\"gather\">Gather</button>\r\n		<button class=\"tab\" type=\"button\" data-tab=\"pvp\">PvP</button>\r\n		<button class=\"tab\" type=\"button\" data-tab=\"loot\">Loot</button>\r\n	</div>\r\n\r\n	<!-- 1. Monsters on this map, quick potion lines -->\r\n	<div class=\"page\" data-page=\"hunt\">\r\n		<section class=\"box\">\r\n			<header>\r\n				Monsters on this map\r\n				<small>click: <b class=\"hunt\">hunt</b> &rarr; <b class=\"avoid\">avoid</b> &rarr; normal</small>\r\n			</header>\r\n			<div class=\"mobgrid\" data-grid=\"hunt\"></div>\r\n			<div class=\"note mobnote\"></div>\r\n		</section>\r\n		<section class=\"box quick\">\r\n			<header>\r\n				Potions <button type=\"button\" class=\"link\" data-goto=\"potions\">Potion lists &rsaquo;</button>\r\n			</header>\r\n			<div class=\"threshold hp\" data-kind=\"hp\">\r\n				<label><input type=\"checkbox\" class=\"pot-on\" data-kind=\"hp\" /> HP below <b class=\"pct\"></b></label>\r\n				<input type=\"range\" class=\"pot-pct\" data-kind=\"hp\" min=\"5\" max=\"95\" step=\"5\" />\r\n			</div>\r\n			<div class=\"threshold sp\" data-kind=\"sp\">\r\n				<label><input type=\"checkbox\" class=\"pot-on\" data-kind=\"sp\" /> SP below <b class=\"pct\"></b></label>\r\n				<input type=\"range\" class=\"pot-pct\" data-kind=\"sp\" min=\"5\" max=\"95\" step=\"5\" />\r\n			</div>\r\n		</section>\r\n	</div>\r\n\r\n	<!-- 2. Skills -->\r\n	<div class=\"page\" data-page=\"skills\" style=\"display: none\">\r\n		<div class=\"columns two\">\r\n			<section class=\"box\">\r\n				<header>Your skills <small>(click to add)</small></header>\r\n				<div class=\"list known\"></div>\r\n			</section>\r\n			<section class=\"box\">\r\n				<header>The AI uses <small>(in order; buffs kept up)</small></header>\r\n				<div class=\"list chosen\"></div>\r\n			</section>\r\n		</div>\r\n	</div>\r\n\r\n	<!-- 3. Potions and buff items -->\r\n	<div class=\"page items\" data-page=\"potions\" style=\"display: none\">\r\n		<div class=\"columns three\">\r\n			<section class=\"box hp\">\r\n				<header>Auto HP <small>(1 &rarr; 3)</small></header>\r\n				<div class=\"threshold hp\" data-kind=\"hp\">\r\n					<label><input type=\"checkbox\" class=\"pot-on\" data-kind=\"hp\" /> Below <b class=\"pct\"></b></label>\r\n					<input type=\"range\" class=\"pot-pct\" data-kind=\"hp\" min=\"5\" max=\"95\" step=\"5\" />\r\n				</div>\r\n				<div class=\"slots\" data-list=\"hp\"></div>\r\n			</section>\r\n			<section class=\"box sp\">\r\n				<header>Auto SP <small>(1 &rarr; 3)</small></header>\r\n				<div class=\"threshold sp\" data-kind=\"sp\">\r\n					<label><input type=\"checkbox\" class=\"pot-on\" data-kind=\"sp\" /> Below <b class=\"pct\"></b></label>\r\n					<input type=\"range\" class=\"pot-pct\" data-kind=\"sp\" min=\"5\" max=\"95\" step=\"5\" />\r\n				</div>\r\n				<div class=\"slots\" data-list=\"sp\"></div>\r\n			</section>\r\n			<section class=\"box buff\">\r\n				<header>Buff items</header>\r\n				<div class=\"slots\" data-list=\"buff\"></div>\r\n			</section>\r\n		</div>\r\n		<section class=\"box bag\">\r\n			<header>\r\n				<span class=\"hint\"></span>\r\n				<span class=\"pager\">\r\n					<button type=\"button\" class=\"prev\">&lsaquo;</button>\r\n					<span class=\"pageinfo\"></span>\r\n					<button type=\"button\" class=\"next\">&rsaquo;</button>\r\n				</span>\r\n			</header>\r\n			<div class=\"grid\"></div>\r\n		</section>\r\n	</div>\r\n\r\n	<!-- 4. Bot: mode and behaviour -->\r\n	<div class=\"page\" data-page=\"bot\" style=\"display: none\">\r\n		<section class=\"box\">\r\n			<header>Mode</header>\r\n			<div class=\"modes\">\r\n				<button type=\"button\" class=\"mode\" data-mode=\"roam\">Roam</button>\r\n				<button type=\"button\" class=\"mode\" data-mode=\"hunt\">Hunt</button>\r\n				<button type=\"button\" class=\"mode\" data-mode=\"gather\">Gather</button>\r\n				<button type=\"button\" class=\"mode\" data-mode=\"pvp\">PvP</button>\r\n			</div>\r\n			<div class=\"note modenote\"></div>\r\n		</section>\r\n		<div class=\"columns two\">\r\n			<section class=\"box rows\">\r\n				<header>Safety &amp; teleport</header>\r\n				<div class=\"row\">\r\n					<span>No monster &rarr; teleport</span>\r\n					<button type=\"button\" class=\"step\" data-field=\"idle\" data-step=\"-5\">-</button>\r\n					<b class=\"val\" data-val=\"idle\"></b>\r\n					<button type=\"button\" class=\"step\" data-field=\"idle\" data-step=\"5\">+</button>\r\n				</div>\r\n				<div class=\"row\">\r\n					<span>Teleport when HP &lt;</span>\r\n					<button type=\"button\" class=\"step\" data-field=\"fleehp\" data-step=\"-5\">-</button>\r\n					<b class=\"val\" data-val=\"fleehp\"></b>\r\n					<button type=\"button\" class=\"step\" data-field=\"fleehp\" data-step=\"5\">+</button>\r\n				</div>\r\n				<div class=\"row\">\r\n					<span>Teleport when SP &lt;</span>\r\n					<button type=\"button\" class=\"step\" data-field=\"fleesp\" data-step=\"-5\">-</button>\r\n					<b class=\"val\" data-val=\"fleesp\"></b>\r\n					<button type=\"button\" class=\"step\" data-field=\"fleesp\" data-step=\"5\">+</button>\r\n				</div>\r\n				<div class=\"row\">\r\n					<span>Player within &rarr; teleport</span>\r\n					<button type=\"button\" class=\"step\" data-opt=\"avoidpc\" data-step=\"-1\">-</button>\r\n					<b class=\"val\" data-val=\"avoidpc\"></b>\r\n					<button type=\"button\" class=\"step\" data-opt=\"avoidpc\" data-step=\"1\">+</button>\r\n				</div>\r\n				<label class=\"row check\"\r\n					><input type=\"checkbox\" data-opt=\"avoidboss\" /> Teleport away from bosses / MVPs</label\r\n				>\r\n				<div class=\"row wide\">\r\n					<span>Rest at save point</span>\r\n					<select class=\"return\">\r\n						<option value=\"0\">Never</option>\r\n						<option value=\"15\">Every 15 min</option>\r\n						<option value=\"30\">Every 30 min</option>\r\n						<option value=\"60\">Every 1 hour</option>\r\n						<option value=\"120\">Every 2 hours</option>\r\n					</select>\r\n				</div>\r\n			</section>\r\n			<section class=\"box rows\">\r\n				<header>Recovery</header>\r\n				<div class=\"row wide\">\r\n					<span>When you die</span>\r\n					<select data-opt=\"ondeath\">\r\n						<option value=\"0\">Stop the AI</option>\r\n						<option value=\"1\">Respawn, back to hunting</option>\r\n					</select>\r\n				</div>\r\n				<div class=\"row\">\r\n					<span>Stop after deaths</span>\r\n					<button type=\"button\" class=\"step\" data-opt=\"maxdeath\" data-step=\"-1\">-</button>\r\n					<b class=\"val\" data-val=\"maxdeath\"></b>\r\n					<button type=\"button\" class=\"step\" data-opt=\"maxdeath\" data-step=\"1\">+</button>\r\n				</div>\r\n				<div class=\"row\">\r\n					<span>Sit to rest HP &lt;</span>\r\n					<button type=\"button\" class=\"step\" data-opt=\"sithp\" data-step=\"-5\">-</button>\r\n					<b class=\"val\" data-val=\"sithp\"></b>\r\n					<button type=\"button\" class=\"step\" data-opt=\"sithp\" data-step=\"5\">+</button>\r\n				</div>\r\n				<div class=\"row\">\r\n					<span>Sit to rest SP &lt;</span>\r\n					<button type=\"button\" class=\"step\" data-opt=\"sitsp\" data-step=\"-5\">-</button>\r\n					<b class=\"val\" data-val=\"sitsp\"></b>\r\n					<button type=\"button\" class=\"step\" data-opt=\"sitsp\" data-step=\"5\">+</button>\r\n				</div>\r\n				<div class=\"row wide\">\r\n					<span>Out of HP potions</span>\r\n					<select data-opt=\"nopots\">\r\n						<option value=\"0\">Keep going</option>\r\n						<option value=\"1\">Go to save point, stop</option>\r\n					</select>\r\n				</div>\r\n				<div class=\"row wide\">\r\n					<span>90% weight</span>\r\n					<select data-opt=\"overweight\">\r\n						<option value=\"0\">Stop here</option>\r\n						<option value=\"1\">Go to save point, stop</option>\r\n					</select>\r\n				</div>\r\n				<label class=\"row check keep\"\r\n					><input type=\"checkbox\" class=\"keep-on\" /> Keep playing after logout</label\r\n				>\r\n			</section>\r\n		</div>\r\n	</div>\r\n\r\n	<!-- 5. Gather -->\r\n	<div class=\"page\" data-page=\"gather\" style=\"display: none\">\r\n		<section class=\"box\">\r\n			<header>Plants on this map <small>(click to pick; none picked = all)</small></header>\r\n			<div class=\"mobgrid\" data-grid=\"gather\"></div>\r\n			<div class=\"note plantnote\"></div>\r\n		</section>\r\n		<section class=\"box rows\">\r\n			<header>Gathering</header>\r\n			<label class=\"row check\"><input type=\"checkbox\" data-opt=\"gfight\" /> Fight back monsters that attack</label>\r\n			<div class=\"row note\">What gets picked up is set on the Loot tab.</div>\r\n		</section>\r\n	</div>\r\n\r\n	<!-- 6. PvP -->\r\n	<div class=\"page\" data-page=\"pvp\" style=\"display: none\">\r\n		<section class=\"box rows\">\r\n			<header>PvP <small>(PvP, GvG and battleground maps only)</small></header>\r\n			<label class=\"row check\"><input type=\"checkbox\" data-opt=\"pparty\" /> Leave party members alone</label>\r\n			<label class=\"row check\"><input type=\"checkbox\" data-opt=\"pguild\" /> Leave guild members alone</label>\r\n			<label class=\"row check\"><input type=\"checkbox\" data-opt=\"pweak\" /> Go for the weakest player first</label>\r\n			<label class=\"row check\"><input type=\"checkbox\" data-opt=\"pmobs\" /> Hunt monsters too</label>\r\n			<div class=\"row\">\r\n				<span>Enemies near &rarr; teleport</span>\r\n				<button type=\"button\" class=\"step\" data-opt=\"prun\" data-step=\"-1\">-</button>\r\n				<b class=\"val\" data-val=\"prun\"></b>\r\n				<button type=\"button\" class=\"step\" data-opt=\"prun\" data-step=\"1\">+</button>\r\n			</div>\r\n		</section>\r\n	</div>\r\n\r\n	<!-- 7. Loot -->\r\n	<div class=\"page\" data-page=\"loot\" style=\"display: none\">\r\n		<div class=\"columns two\">\r\n			<section class=\"box rows\">\r\n				<header>Looting <small>(hunt and gather)</small></header>\r\n				<div class=\"row wide\">\r\n					<span>Pick up</span>\r\n					<select data-opt=\"loot\">\r\n						<option value=\"0\">Nothing</option>\r\n						<option value=\"1\">Everything</option>\r\n						<option value=\"2\">Only the list</option>\r\n						<option value=\"3\">All but the list</option>\r\n					</select>\r\n				</div>\r\n				<div class=\"row\">\r\n					<span>Walk for loot up to</span>\r\n					<button type=\"button\" class=\"step\" data-opt=\"lootrange\" data-step=\"-1\">-</button>\r\n					<b class=\"val\" data-val=\"lootrange\"></b>\r\n					<button type=\"button\" class=\"step\" data-opt=\"lootrange\" data-step=\"1\">+</button>\r\n				</div>\r\n				<div class=\"row\">\r\n					<span>Stop looting at weight</span>\r\n					<button type=\"button\" class=\"step\" data-opt=\"lootweight\" data-step=\"-5\">-</button>\r\n					<b class=\"val\" data-val=\"lootweight\"></b>\r\n					<button type=\"button\" class=\"step\" data-opt=\"lootweight\" data-step=\"5\">+</button>\r\n				</div>\r\n				<div class=\"row note lootnote\"></div>\r\n			</section>\r\n			<section class=\"box\">\r\n				<header>Loot list <small class=\"lootcount\"></small></header>\r\n				<div class=\"list loot\"></div>\r\n				<div class=\"addid\">\r\n					<input type=\"number\" class=\"loot-id\" min=\"1\" placeholder=\"Item ID\" />\r\n					<button type=\"button\" class=\"loot-add\">Add</button>\r\n				</div>\r\n			</section>\r\n		</div>\r\n		<section class=\"box lootbag\">\r\n			<header>\r\n				<span class=\"hint\">Items in your bag &rarr; click to add to the loot list</span>\r\n				<span class=\"pager\">\r\n					<button type=\"button\" class=\"prev\">&lsaquo;</button>\r\n					<span class=\"pageinfo\"></span>\r\n					<button type=\"button\" class=\"next\">&rsaquo;</button>\r\n				</span>\r\n			</header>\r\n			<div class=\"grid\"></div>\r\n		</section>\r\n	</div>\r\n\r\n	<footer>\r\n		<span class=\"modelabel\"></span>\r\n		<span class=\"deaths\"></span>\r\n		<span class=\"spacer\"></span>\r\n		<button type=\"button\" class=\"choose-map\">Choose map&hellip;</button>\r\n		<button type=\"button\" class=\"start\">START</button>\r\n	</footer>\r\n</div>\r\n";
 }));
 // src/UI/Components/AIControl/AIControl.css?raw
 var AIControl_default$1;
 var init_AIControl$1 = __esmMin((() => {
-	AIControl_default$1 = "/* AI Control window. Colors come from the Frost tokens when the Frost theme is on\r\n   (UI/Themes/Frost/base.css), with the same values as fallbacks otherwise. */\r\n:host {\r\n	top: 80px;\r\n	left: 120px;\r\n	width: 760px;\r\n}\r\n\r\n#AIControl {\r\n	--ai-panel: var(--fr-panel, #f6f9fe);\r\n	--ai-title: var(--fr-title, #2a64c5);\r\n	--ai-title-ink: var(--fr-title-ink, #ffffff);\r\n	--ai-edge: var(--fr-edge, #9cc3ee);\r\n	--ai-ink: var(--fr-ink, #3a2418);\r\n	--ai-ink-2: var(--fr-ink-2, #7a5a48);\r\n	--ai-field: var(--fr-field, #ffffff);\r\n	--ai-select: var(--fr-select, #dcebfd);\r\n	--ai-btn: var(--fr-btn, #e3effd);\r\n	--ai-btn-hover: var(--fr-btn-hover, #cfe3fb);\r\n	--ai-primary: var(--fr-primary, #f0b23e);\r\n	--ai-primary-hover: var(--fr-primary-hover, #dc9a22);\r\n	--ai-hp: #d9534f;\r\n	--ai-sp: #2a64c5;\r\n	--ai-buff: #7b5cc9;\r\n	--ai-go: #2e9a52;\r\n	--ai-stop: #c43c3c;\r\n\r\n	position: absolute;\r\n	box-sizing: border-box;\r\n	width: 760px;\r\n	font-family: var(--fr-font, 'Trebuchet MS', Tahoma, Verdana, sans-serif);\r\n	font-size: 12px;\r\n	color: var(--ai-ink);\r\n	background: var(--ai-panel);\r\n	border: 1px solid var(--ai-edge);\r\n	border-top: 4px solid var(--ai-title);\r\n	box-shadow: 0 6px 18px rgba(24, 52, 104, 0.3);\r\n	user-select: none;\r\n}\r\n#AIControl * {\r\n	box-sizing: border-box;\r\n}\r\n#AIControl button,\r\n#AIControl select {\r\n	font: inherit;\r\n	color: inherit;\r\n}\r\n#AIControl button {\r\n	cursor: pointer;\r\n	background: var(--ai-btn);\r\n	border: 1px solid var(--ai-edge);\r\n	border-radius: 0;\r\n}\r\n#AIControl button:hover {\r\n	background: var(--ai-btn-hover);\r\n}\r\n\r\n/* ── Title ──────────────────────────────────────────────────── */\r\n#AIControl .titlebar {\r\n	display: flex;\r\n	align-items: center;\r\n	gap: 10px;\r\n	height: 28px;\r\n	padding: 0 6px 0 10px;\r\n	color: var(--ai-title-ink);\r\n	background: var(--ai-title);\r\n	cursor: move;\r\n}\r\n#AIControl .titlebar .title {\r\n	font-weight: bold;\r\n	font-size: 13px;\r\n}\r\n#AIControl .titlebar .where {\r\n	opacity: 0.85;\r\n}\r\n#AIControl .titlebar .status {\r\n	margin-left: auto;\r\n	padding: 1px 8px;\r\n	font-weight: bold;\r\n	background: rgba(255, 255, 255, 0.2);\r\n}\r\n#AIControl .titlebar .status.on {\r\n	background: var(--ai-go);\r\n}\r\n#AIControl .titlebar .close {\r\n	width: 20px;\r\n	height: 20px;\r\n	padding: 0;\r\n	color: var(--ai-title-ink);\r\n	background: transparent;\r\n	border: none;\r\n}\r\n#AIControl .titlebar .close::after {\r\n	content: '\\2715';\r\n}\r\n#AIControl .titlebar .close:hover {\r\n	background: rgba(255, 255, 255, 0.2);\r\n}\r\n\r\n/* ── Tabs ───────────────────────────────────────────────────── */\r\n#AIControl .tabs {\r\n	display: flex;\r\n	gap: 6px;\r\n	padding: 8px 10px 0;\r\n}\r\n#AIControl .tab {\r\n	padding: 5px 14px;\r\n}\r\n#AIControl .tab.active {\r\n	color: var(--ai-title-ink);\r\n	background: var(--ai-title);\r\n	border-color: var(--ai-title);\r\n}\r\n#AIControl .page {\r\n	padding: 8px 10px;\r\n}\r\n\r\n/* ── Boxes ──────────────────────────────────────────────────── */\r\n#AIControl .columns {\r\n	display: grid;\r\n	grid-template-columns: 1fr 1fr 1.25fr;\r\n	gap: 8px;\r\n	align-items: start;\r\n}\r\n#AIControl .columns.two {\r\n	grid-template-columns: 1fr 1fr;\r\n}\r\n#AIControl .side {\r\n	display: flex;\r\n	flex-direction: column;\r\n	gap: 8px;\r\n}\r\n#AIControl .box {\r\n	background: var(--ai-field);\r\n	border: 1px solid var(--ai-edge);\r\n}\r\n#AIControl .box > header {\r\n	display: flex;\r\n	align-items: center;\r\n	justify-content: center;\r\n	gap: 6px;\r\n	min-height: 26px;\r\n	padding: 3px 8px;\r\n	font-weight: bold;\r\n	background: var(--ai-select);\r\n	border-bottom: 1px solid var(--ai-edge);\r\n}\r\n#AIControl .box.hp > header {\r\n	color: var(--ai-hp);\r\n	background: #fbe7e6;\r\n}\r\n#AIControl .box.sp > header {\r\n	color: var(--ai-sp);\r\n}\r\n#AIControl .box.buff > header {\r\n	color: var(--ai-buff);\r\n	background: #eee8fb;\r\n}\r\n#AIControl .box > header small {\r\n	font-weight: normal;\r\n	color: var(--ai-ink-2);\r\n}\r\n\r\n/* HP / SP threshold */\r\n#AIControl .threshold {\r\n	padding: 6px 8px 2px;\r\n}\r\n#AIControl .threshold label {\r\n	display: flex;\r\n	align-items: center;\r\n	gap: 4px;\r\n	cursor: pointer;\r\n}\r\n#AIControl .threshold input[type='range'] {\r\n	width: 100%;\r\n	margin: 4px 0 0;\r\n}\r\n#AIControl .box.hp input[type='range'] {\r\n	accent-color: var(--ai-hp);\r\n}\r\n#AIControl .box.sp input[type='range'] {\r\n	accent-color: var(--ai-sp);\r\n}\r\n#AIControl .threshold.off b.pct,\r\n#AIControl .threshold.off input[type='range'] {\r\n	opacity: 0.4;\r\n}\r\n\r\n/* Slots (potions, buff items) */\r\n#AIControl .slots {\r\n	display: flex;\r\n	flex-direction: column;\r\n	gap: 6px;\r\n	padding: 6px 8px 8px;\r\n}\r\n#AIControl .slot {\r\n	position: relative;\r\n	display: grid;\r\n	grid-template-columns: 18px 32px 1fr auto;\r\n	align-items: center;\r\n	gap: 6px;\r\n	min-height: 44px;\r\n	padding: 4px 6px;\r\n	background: var(--ai-panel);\r\n	border: 1px solid var(--ai-edge);\r\n	cursor: pointer;\r\n}\r\n#AIControl .slot:hover {\r\n	border-color: var(--ai-title);\r\n}\r\n#AIControl .slot.target {\r\n	background: #fff6e2;\r\n	border: 2px solid var(--ai-primary);\r\n	padding: 3px 5px;\r\n}\r\n#AIControl .slot .num {\r\n	align-self: stretch;\r\n	display: flex;\r\n	align-items: center;\r\n	justify-content: center;\r\n	font-weight: bold;\r\n	color: #fff;\r\n	background: var(--ai-title);\r\n}\r\n#AIControl .slots[data-list='hp'] .slot .num {\r\n	background: var(--ai-hp);\r\n}\r\n#AIControl .slots[data-list='buff'] .slot .num {\r\n	background: var(--ai-buff);\r\n}\r\n#AIControl .icon {\r\n	width: 32px;\r\n	height: 32px;\r\n	background-color: var(--ai-field);\r\n	background-position: center;\r\n	background-repeat: no-repeat;\r\n	border: 1px solid var(--ai-edge);\r\n}\r\n#AIControl .slot .text {\r\n	min-width: 0;\r\n	line-height: 15px;\r\n}\r\n#AIControl .slot .name {\r\n	display: block;\r\n	overflow: hidden;\r\n	white-space: nowrap;\r\n	text-overflow: ellipsis;\r\n	font-weight: bold;\r\n}\r\n#AIControl .slot .sub {\r\n	font-size: 11px;\r\n	color: var(--ai-ink-2);\r\n}\r\n#AIControl .slot .sub .none {\r\n	color: var(--ai-stop);\r\n}\r\n#AIControl .slot.empty .name {\r\n	font-weight: normal;\r\n	color: var(--ai-ink-2);\r\n}\r\n#AIControl .slot .remove {\r\n	width: 18px;\r\n	height: 18px;\r\n	padding: 0;\r\n	line-height: 14px;\r\n	color: var(--ai-stop);\r\n	background: #fff;\r\n	border-color: #e7b4b2;\r\n}\r\n#AIControl .slot select {\r\n	display: block;\r\n	width: 100%;\r\n	margin-top: 2px;\r\n	font-size: 11px;\r\n}\r\n\r\n/* Safety */\r\n#AIControl .safety .row {\r\n	display: grid;\r\n	grid-template-columns: 1fr 30px 56px 30px;\r\n	align-items: center;\r\n	gap: 4px;\r\n	padding: 4px 8px;\r\n	border-bottom: 1px solid var(--ai-select);\r\n}\r\n#AIControl .safety .row:last-child {\r\n	grid-template-columns: 1fr auto;\r\n	border-bottom: none;\r\n}\r\n#AIControl .safety .val {\r\n	text-align: center;\r\n	color: var(--ai-hp);\r\n}\r\n#AIControl .safety .val.idle {\r\n	color: var(--ai-go);\r\n}\r\n#AIControl .safety .step {\r\n	padding: 2px 0;\r\n	font-size: 11px;\r\n}\r\n\r\n/* Bag */\r\n#AIControl .bag {\r\n	margin-top: 8px;\r\n}\r\n#AIControl .bag > header {\r\n	justify-content: space-between;\r\n	font-weight: normal;\r\n	background: #fdf3df;\r\n}\r\n#AIControl .bag .hint b {\r\n	color: var(--ai-hp);\r\n}\r\n#AIControl .bag .pager {\r\n	display: flex;\r\n	align-items: center;\r\n	gap: 6px;\r\n}\r\n#AIControl .bag .pager button {\r\n	width: 24px;\r\n	height: 20px;\r\n	padding: 0;\r\n}\r\n#AIControl .bag .grid {\r\n	display: grid;\r\n	grid-template-columns: repeat(6, 1fr);\r\n	gap: 6px;\r\n	min-height: 104px;\r\n	padding: 8px;\r\n	align-content: start;\r\n}\r\n#AIControl .card {\r\n	display: grid;\r\n	grid-template-columns: 32px 1fr;\r\n	align-items: center;\r\n	gap: 6px;\r\n	padding: 4px;\r\n	background: var(--ai-panel);\r\n	border: 1px solid var(--ai-edge);\r\n	cursor: pointer;\r\n}\r\n#AIControl .card:hover {\r\n	background: var(--ai-select);\r\n	border-color: var(--ai-title);\r\n}\r\n#AIControl .card .name {\r\n	overflow: hidden;\r\n	white-space: nowrap;\r\n	text-overflow: ellipsis;\r\n	font-size: 11px;\r\n	font-weight: bold;\r\n}\r\n#AIControl .card .sub {\r\n	font-size: 11px;\r\n	color: var(--ai-go);\r\n}\r\n#AIControl .bag .empty-bag {\r\n	grid-column: 1 / -1;\r\n	padding: 24px 0;\r\n	text-align: center;\r\n	color: var(--ai-ink-2);\r\n}\r\n\r\n/* Skills */\r\n#AIControl .list {\r\n	display: flex;\r\n	flex-direction: column;\r\n	gap: 4px;\r\n	height: 330px;\r\n	padding: 6px;\r\n	overflow-y: auto;\r\n	scrollbar-width: thin;\r\n	scrollbar-color: var(--ai-edge) transparent;\r\n}\r\n#AIControl .skill {\r\n	display: grid;\r\n	grid-template-columns: 26px 1fr auto;\r\n	align-items: center;\r\n	gap: 6px;\r\n	padding: 3px 6px;\r\n	background: var(--ai-panel);\r\n	border: 1px solid var(--ai-edge);\r\n}\r\n#AIControl .list.known .skill {\r\n	cursor: pointer;\r\n}\r\n#AIControl .list.known .skill:hover {\r\n	background: var(--ai-select);\r\n	border-color: var(--ai-title);\r\n}\r\n#AIControl .skill .icon {\r\n	width: 24px;\r\n	height: 24px;\r\n}\r\n#AIControl .skill .name {\r\n	overflow: hidden;\r\n	white-space: nowrap;\r\n	text-overflow: ellipsis;\r\n}\r\n#AIControl .skill .tools {\r\n	display: flex;\r\n	align-items: center;\r\n	gap: 3px;\r\n}\r\n#AIControl .skill .tools button {\r\n	width: 20px;\r\n	height: 20px;\r\n	padding: 0;\r\n	font-size: 11px;\r\n}\r\n#AIControl .list .note {\r\n	padding: 20px 6px;\r\n	text-align: center;\r\n	color: var(--ai-ink-2);\r\n}\r\n\r\n/* ── Footer ─────────────────────────────────────────────────── */\r\n#AIControl footer {\r\n	display: flex;\r\n	align-items: center;\r\n	gap: 8px;\r\n	padding: 8px 10px 10px;\r\n	border-top: 1px solid var(--ai-edge);\r\n}\r\n#AIControl .modes {\r\n	display: flex;\r\n}\r\n#AIControl .mode {\r\n	padding: 7px 12px;\r\n	margin-right: -1px;\r\n}\r\n#AIControl .mode.active {\r\n	color: var(--ai-title-ink);\r\n	background: var(--ai-title);\r\n	border-color: var(--ai-title);\r\n}\r\n#AIControl .keep {\r\n	display: flex;\r\n	align-items: center;\r\n	gap: 4px;\r\n	cursor: pointer;\r\n}\r\n#AIControl .spacer {\r\n	flex: 1;\r\n}\r\n#AIControl .choose-map {\r\n	padding: 7px 12px;\r\n}\r\n#AIControl .start {\r\n	min-width: 150px;\r\n	padding: 7px 16px;\r\n	font-size: 14px;\r\n	font-weight: bold;\r\n	letter-spacing: 0.08em;\r\n	color: #fff;\r\n	background: var(--ai-go);\r\n	border-color: #23783f;\r\n}\r\n#AIControl .start:hover {\r\n	background: #23783f;\r\n}\r\n#AIControl .start.running {\r\n	background: var(--ai-stop);\r\n	border-color: #9e2f2f;\r\n}\r\n#AIControl .start.running:hover {\r\n	background: #9e2f2f;\r\n}\r\n#AIControl.running .modes,\r\n#AIControl.running .keep,\r\n#AIControl.running .choose-map {\r\n	opacity: 0.45;\r\n	pointer-events: none;\r\n}\r\n";
+	AIControl_default$1 = "/* AI Control window. Colors come from the Frost tokens when the Frost theme is on\r\n   (UI/Themes/Frost/base.css), with the same values as fallbacks otherwise. */\r\n:host {\r\n	top: 80px;\r\n	left: 120px;\r\n	width: 540px;\r\n}\r\n\r\n#AIControl {\r\n	--ai-panel: var(--fr-panel, #f6f9fe);\r\n	--ai-title: var(--fr-title, #2a64c5);\r\n	--ai-title-ink: var(--fr-title-ink, #ffffff);\r\n	--ai-edge: var(--fr-edge, #9cc3ee);\r\n	--ai-ink: var(--fr-ink, #3a2418);\r\n	--ai-ink-2: var(--fr-ink-2, #7a5a48);\r\n	--ai-field: var(--fr-field, #ffffff);\r\n	--ai-select: var(--fr-select, #dcebfd);\r\n	--ai-btn: var(--fr-btn, #e3effd);\r\n	--ai-btn-hover: var(--fr-btn-hover, #cfe3fb);\r\n	--ai-primary: var(--fr-primary, #f0b23e);\r\n	--ai-primary-hover: var(--fr-primary-hover, #dc9a22);\r\n	--ai-hp: #d9534f;\r\n	--ai-sp: #2a64c5;\r\n	--ai-buff: #7b5cc9;\r\n	--ai-go: #2e9a52;\r\n	--ai-stop: #c43c3c;\r\n\r\n	position: absolute;\r\n	box-sizing: border-box;\r\n	width: 540px;\r\n	font-family: var(--fr-font, 'Trebuchet MS', Tahoma, Verdana, sans-serif);\r\n	font-size: 11px;\r\n	color: var(--ai-ink);\r\n	background: var(--ai-panel);\r\n	border: 1px solid var(--ai-edge);\r\n	border-top: 3px solid var(--ai-title);\r\n	box-shadow: 0 4px 14px rgba(24, 52, 104, 0.3);\r\n	user-select: none;\r\n}\r\n#AIControl * {\r\n	box-sizing: border-box;\r\n}\r\n#AIControl button,\r\n#AIControl select,\r\n#AIControl input {\r\n	font: inherit;\r\n	color: inherit;\r\n}\r\n#AIControl button {\r\n	cursor: pointer;\r\n	background: var(--ai-btn);\r\n	border: 1px solid var(--ai-edge);\r\n	border-radius: 0;\r\n}\r\n#AIControl button:hover {\r\n	background: var(--ai-btn-hover);\r\n}\r\n#AIControl select {\r\n	max-width: 100%;\r\n	padding: 0 2px;\r\n	font-size: 11px;\r\n}\r\n#AIControl .note {\r\n	padding: 4px 6px;\r\n	color: var(--ai-ink-2);\r\n}\r\n\r\n/* ── Title ──────────────────────────────────────────────────── */\r\n#AIControl .titlebar {\r\n	display: flex;\r\n	align-items: center;\r\n	gap: 8px;\r\n	height: 22px;\r\n	padding: 0 4px 0 8px;\r\n	color: var(--ai-title-ink);\r\n	background: var(--ai-title);\r\n	cursor: move;\r\n}\r\n#AIControl .titlebar .title {\r\n	font-weight: bold;\r\n	font-size: 12px;\r\n}\r\n#AIControl .titlebar .where {\r\n	opacity: 0.85;\r\n}\r\n#AIControl .titlebar .status {\r\n	margin-left: auto;\r\n	padding: 0 6px;\r\n	font-weight: bold;\r\n	background: rgba(255, 255, 255, 0.2);\r\n}\r\n#AIControl .titlebar .status.on {\r\n	background: var(--ai-go);\r\n}\r\n#AIControl .titlebar .close {\r\n	width: 18px;\r\n	height: 18px;\r\n	padding: 0;\r\n	color: var(--ai-title-ink);\r\n	background: transparent;\r\n	border: none;\r\n}\r\n#AIControl .titlebar .close::after {\r\n	content: '\\2715';\r\n}\r\n#AIControl .titlebar .close:hover {\r\n	background: rgba(255, 255, 255, 0.2);\r\n}\r\n\r\n/* ── Tabs ───────────────────────────────────────────────────── */\r\n#AIControl .tabs {\r\n	display: flex;\r\n	gap: 3px;\r\n	padding: 5px 6px 0;\r\n}\r\n#AIControl .tab {\r\n	flex: 1;\r\n	padding: 3px 0;\r\n}\r\n#AIControl .tab.active {\r\n	color: var(--ai-title-ink);\r\n	background: var(--ai-title);\r\n	border-color: var(--ai-title);\r\n}\r\n#AIControl .page {\r\n	display: flex;\r\n	flex-direction: column;\r\n	gap: 6px;\r\n	padding: 6px;\r\n}\r\n\r\n/* ── Boxes ──────────────────────────────────────────────────── */\r\n#AIControl .columns {\r\n	display: grid;\r\n	gap: 6px;\r\n	align-items: start;\r\n}\r\n#AIControl .columns.two {\r\n	grid-template-columns: 1fr 1fr;\r\n}\r\n#AIControl .columns.three {\r\n	grid-template-columns: 1fr 1fr 1fr;\r\n}\r\n#AIControl .box {\r\n	background: var(--ai-field);\r\n	border: 1px solid var(--ai-edge);\r\n}\r\n#AIControl .box > header {\r\n	display: flex;\r\n	align-items: center;\r\n	justify-content: center;\r\n	gap: 6px;\r\n	min-height: 20px;\r\n	padding: 2px 6px;\r\n	font-weight: bold;\r\n	background: var(--ai-select);\r\n	border-bottom: 1px solid var(--ai-edge);\r\n}\r\n#AIControl .box.hp > header {\r\n	color: var(--ai-hp);\r\n	background: #fbe7e6;\r\n}\r\n#AIControl .box.sp > header {\r\n	color: var(--ai-sp);\r\n}\r\n#AIControl .box.buff > header {\r\n	color: var(--ai-buff);\r\n	background: #eee8fb;\r\n}\r\n#AIControl .box > header small {\r\n	font-weight: normal;\r\n	color: var(--ai-ink-2);\r\n}\r\n#AIControl .box > header small b.hunt {\r\n	color: var(--ai-go);\r\n}\r\n#AIControl .box > header small b.avoid {\r\n	color: var(--ai-stop);\r\n}\r\n#AIControl .box > header .link {\r\n	margin-left: auto;\r\n	padding: 0 6px;\r\n	font-weight: normal;\r\n}\r\n\r\n/* ── Monster cards (Hunt, Gather): 4 per row, 4 rows, then scroll ── */\r\n#AIControl .mobgrid {\r\n	display: grid;\r\n	grid-template-columns: repeat(4, 1fr);\r\n	grid-auto-rows: 34px;\r\n	gap: 3px;\r\n	max-height: calc(4 * 34px + 3 * 3px + 8px);\r\n	padding: 4px;\r\n	overflow-y: auto;\r\n	scrollbar-width: thin;\r\n	scrollbar-color: var(--ai-edge) transparent;\r\n}\r\n#AIControl .mob {\r\n	min-width: 0;\r\n	padding: 2px 4px;\r\n	line-height: 14px;\r\n	background: var(--ai-panel);\r\n	border: 1px solid var(--ai-edge);\r\n	cursor: pointer;\r\n}\r\n#AIControl .mob:hover {\r\n	border-color: var(--ai-title);\r\n}\r\n#AIControl .mob .name {\r\n	overflow: hidden;\r\n	white-space: nowrap;\r\n	text-overflow: ellipsis;\r\n	font-weight: bold;\r\n}\r\n#AIControl .mob .sub {\r\n	overflow: hidden;\r\n	white-space: nowrap;\r\n	font-size: 10px;\r\n	color: var(--ai-ink-2);\r\n}\r\n#AIControl .mob .tag {\r\n	margin-left: 3px;\r\n	padding: 0 2px;\r\n	font-weight: bold;\r\n	color: #fff;\r\n}\r\n#AIControl .mob .tag.boss {\r\n	background: var(--ai-stop);\r\n}\r\n#AIControl .mob .tag.aggr {\r\n	background: var(--ai-primary-hover);\r\n}\r\n#AIControl .mob.hunt,\r\n#AIControl .mob.picked {\r\n	background: #e3f4e8;\r\n	border-color: var(--ai-go);\r\n	box-shadow: inset 3px 0 0 var(--ai-go);\r\n}\r\n#AIControl .mob.avoid {\r\n	background: #fbe7e6;\r\n	border-color: var(--ai-stop);\r\n	box-shadow: inset 3px 0 0 var(--ai-stop);\r\n}\r\n#AIControl .mob.avoid .name {\r\n	text-decoration: line-through;\r\n}\r\n\r\n/* ── HP / SP lines ──────────────────────────────────────────── */\r\n#AIControl .threshold {\r\n	display: grid;\r\n	grid-template-columns: auto 1fr;\r\n	align-items: center;\r\n	gap: 6px;\r\n	padding: 3px 6px;\r\n}\r\n#AIControl .box.hp .threshold,\r\n#AIControl .box.sp .threshold {\r\n	grid-template-columns: 1fr;\r\n	gap: 0;\r\n}\r\n#AIControl .threshold label {\r\n	display: flex;\r\n	align-items: center;\r\n	gap: 3px;\r\n	min-width: 92px;\r\n	cursor: pointer;\r\n}\r\n#AIControl .threshold input[type='range'] {\r\n	width: 100%;\r\n	height: 14px;\r\n	margin: 0;\r\n}\r\n#AIControl .threshold.hp input[type='range'] {\r\n	accent-color: var(--ai-hp);\r\n}\r\n#AIControl .threshold.sp input[type='range'] {\r\n	accent-color: var(--ai-sp);\r\n}\r\n#AIControl .threshold.off b.pct,\r\n#AIControl .threshold.off input[type='range'] {\r\n	opacity: 0.4;\r\n}\r\n\r\n/* ── Slots (potions, buff items) ────────────────────────────── */\r\n#AIControl .slots {\r\n	display: flex;\r\n	flex-direction: column;\r\n	gap: 3px;\r\n	padding: 4px 5px 5px;\r\n}\r\n#AIControl .slot {\r\n	display: grid;\r\n	grid-template-columns: 12px 24px 1fr auto;\r\n	align-items: center;\r\n	gap: 4px;\r\n	min-height: 32px;\r\n	padding: 2px 4px;\r\n	background: var(--ai-panel);\r\n	border: 1px solid var(--ai-edge);\r\n	cursor: pointer;\r\n}\r\n#AIControl .slot:hover {\r\n	border-color: var(--ai-title);\r\n}\r\n#AIControl .slot.target {\r\n	background: #fff6e2;\r\n	border: 2px solid var(--ai-primary);\r\n	padding: 1px 3px;\r\n}\r\n#AIControl .slot .num {\r\n	align-self: stretch;\r\n	display: flex;\r\n	align-items: center;\r\n	justify-content: center;\r\n	font-weight: bold;\r\n	color: #fff;\r\n	background: var(--ai-sp);\r\n}\r\n#AIControl .slots[data-list='hp'] .slot .num {\r\n	background: var(--ai-hp);\r\n}\r\n#AIControl .slots[data-list='buff'] .slot .num {\r\n	background: var(--ai-buff);\r\n}\r\n#AIControl .icon {\r\n	width: 24px;\r\n	height: 24px;\r\n	background-color: var(--ai-field);\r\n	background-position: center;\r\n	background-repeat: no-repeat;\r\n	background-size: contain;\r\n	border: 1px solid var(--ai-edge);\r\n}\r\n#AIControl .slot .text {\r\n	min-width: 0;\r\n	line-height: 13px;\r\n}\r\n#AIControl .slot .name {\r\n	display: block;\r\n	overflow: hidden;\r\n	white-space: nowrap;\r\n	text-overflow: ellipsis;\r\n	font-weight: bold;\r\n}\r\n#AIControl .slot .sub {\r\n	font-size: 10px;\r\n	color: var(--ai-ink-2);\r\n}\r\n#AIControl .slot .sub .none {\r\n	color: var(--ai-stop);\r\n}\r\n#AIControl .slot.empty .name {\r\n	font-weight: normal;\r\n	color: var(--ai-ink-2);\r\n}\r\n#AIControl .slot .remove {\r\n	width: 16px;\r\n	height: 16px;\r\n	padding: 0;\r\n	line-height: 12px;\r\n	color: var(--ai-stop);\r\n	background: #fff;\r\n	border-color: #e7b4b2;\r\n}\r\n#AIControl .slot select {\r\n	display: block;\r\n	width: 100%;\r\n	margin-top: 1px;\r\n	font-size: 10px;\r\n}\r\n\r\n/* ── Setting rows (Bot, Gather, PvP, Loot) ──────────────────── */\r\n#AIControl .rows .row {\r\n	display: grid;\r\n	grid-template-columns: 1fr 20px 58px 20px;\r\n	align-items: center;\r\n	gap: 3px;\r\n	min-height: 22px;\r\n	padding: 2px 6px;\r\n	border-bottom: 1px solid var(--ai-select);\r\n}\r\n#AIControl .rows .row:last-child {\r\n	border-bottom: none;\r\n}\r\n#AIControl .rows .row.wide {\r\n	grid-template-columns: 1fr auto;\r\n}\r\n#AIControl .rows .row.check {\r\n	display: flex;\r\n	gap: 4px;\r\n	cursor: pointer;\r\n}\r\n#AIControl .rows .row.note {\r\n	display: block;\r\n}\r\n#AIControl .rows .val {\r\n	text-align: center;\r\n	color: var(--ai-go);\r\n}\r\n#AIControl .rows .val.off {\r\n	color: var(--ai-ink-2);\r\n	font-weight: normal;\r\n}\r\n#AIControl .rows .step {\r\n	height: 18px;\r\n	padding: 0;\r\n	line-height: 14px;\r\n}\r\n#AIControl .modes {\r\n	display: flex;\r\n	padding: 4px 6px 0;\r\n}\r\n#AIControl .mode {\r\n	flex: 1;\r\n	padding: 4px 0;\r\n	margin-right: -1px;\r\n}\r\n#AIControl .mode.active {\r\n	color: var(--ai-title-ink);\r\n	background: var(--ai-title);\r\n	border-color: var(--ai-title);\r\n}\r\n\r\n/* ── Bags (potions, loot) ───────────────────────────────────── */\r\n#AIControl .bag > header,\r\n#AIControl .lootbag > header {\r\n	justify-content: space-between;\r\n	font-weight: normal;\r\n	background: #fdf3df;\r\n}\r\n#AIControl .bag .hint b {\r\n	color: var(--ai-hp);\r\n}\r\n#AIControl .pager {\r\n	display: flex;\r\n	align-items: center;\r\n	gap: 4px;\r\n}\r\n#AIControl .pager button {\r\n	width: 20px;\r\n	height: 16px;\r\n	padding: 0;\r\n	line-height: 12px;\r\n}\r\n#AIControl .bag .grid,\r\n#AIControl .lootbag .grid {\r\n	display: grid;\r\n	grid-template-columns: repeat(4, 1fr);\r\n	gap: 3px;\r\n	min-height: 64px;\r\n	padding: 4px;\r\n	align-content: start;\r\n}\r\n#AIControl .card {\r\n	display: grid;\r\n	grid-template-columns: 24px 1fr;\r\n	align-items: center;\r\n	gap: 4px;\r\n	min-width: 0;\r\n	padding: 2px;\r\n	background: var(--ai-panel);\r\n	border: 1px solid var(--ai-edge);\r\n	cursor: pointer;\r\n}\r\n#AIControl .card:hover {\r\n	background: var(--ai-select);\r\n	border-color: var(--ai-title);\r\n}\r\n#AIControl .card .text {\r\n	min-width: 0;\r\n}\r\n#AIControl .card .name {\r\n	overflow: hidden;\r\n	white-space: nowrap;\r\n	text-overflow: ellipsis;\r\n	font-weight: bold;\r\n}\r\n#AIControl .card .sub {\r\n	font-size: 10px;\r\n	color: var(--ai-go);\r\n}\r\n#AIControl .empty-bag {\r\n	grid-column: 1 / -1;\r\n	padding: 18px 0;\r\n	text-align: center;\r\n	color: var(--ai-ink-2);\r\n}\r\n\r\n/* ── Lists (skills, loot list) ──────────────────────────────── */\r\n#AIControl .list {\r\n	display: flex;\r\n	flex-direction: column;\r\n	gap: 3px;\r\n	height: 220px;\r\n	padding: 4px;\r\n	overflow-y: auto;\r\n	scrollbar-width: thin;\r\n	scrollbar-color: var(--ai-edge) transparent;\r\n}\r\n#AIControl .list.loot {\r\n	height: 120px;\r\n}\r\n#AIControl .skill {\r\n	display: grid;\r\n	grid-template-columns: 20px 1fr auto;\r\n	align-items: center;\r\n	gap: 4px;\r\n	padding: 2px 4px;\r\n	background: var(--ai-panel);\r\n	border: 1px solid var(--ai-edge);\r\n}\r\n#AIControl .list.known .skill {\r\n	cursor: pointer;\r\n}\r\n#AIControl .list.known .skill:hover {\r\n	background: var(--ai-select);\r\n	border-color: var(--ai-title);\r\n}\r\n#AIControl .skill .icon {\r\n	width: 20px;\r\n	height: 20px;\r\n}\r\n#AIControl .skill .name {\r\n	overflow: hidden;\r\n	white-space: nowrap;\r\n	text-overflow: ellipsis;\r\n}\r\n#AIControl .skill .tools {\r\n	display: flex;\r\n	align-items: center;\r\n	gap: 2px;\r\n}\r\n#AIControl .skill .tools button {\r\n	width: 16px;\r\n	height: 16px;\r\n	padding: 0;\r\n	font-size: 9px;\r\n}\r\n#AIControl .list .note {\r\n	padding: 14px 4px;\r\n	text-align: center;\r\n}\r\n#AIControl .addid {\r\n	display: flex;\r\n	gap: 3px;\r\n	padding: 4px;\r\n	border-top: 1px solid var(--ai-select);\r\n}\r\n#AIControl .addid input {\r\n	flex: 1;\r\n	min-width: 0;\r\n	padding: 1px 4px;\r\n	border: 1px solid var(--ai-edge);\r\n	user-select: text;\r\n}\r\n#AIControl .addid button {\r\n	padding: 0 10px;\r\n}\r\n\r\n/* ── Footer ─────────────────────────────────────────────────── */\r\n#AIControl footer {\r\n	display: flex;\r\n	align-items: center;\r\n	gap: 6px;\r\n	padding: 5px 6px 6px;\r\n	border-top: 1px solid var(--ai-edge);\r\n}\r\n#AIControl .modelabel {\r\n	font-weight: bold;\r\n	color: var(--ai-title);\r\n}\r\n#AIControl .deaths {\r\n	color: var(--ai-stop);\r\n}\r\n#AIControl .spacer {\r\n	flex: 1;\r\n}\r\n#AIControl .choose-map {\r\n	padding: 4px 8px;\r\n}\r\n#AIControl .start {\r\n	min-width: 100px;\r\n	padding: 4px 12px;\r\n	font-size: 12px;\r\n	font-weight: bold;\r\n	letter-spacing: 0.08em;\r\n	color: #fff;\r\n	background: var(--ai-go);\r\n	border-color: #23783f;\r\n}\r\n#AIControl .start:hover {\r\n	background: #23783f;\r\n}\r\n#AIControl .start.running {\r\n	background: var(--ai-stop);\r\n	border-color: #9e2f2f;\r\n}\r\n#AIControl .start.running:hover {\r\n	background: #9e2f2f;\r\n}\r\n#AIControl.running .modes,\r\n#AIControl.running .keep,\r\n#AIControl.running .choose-map {\r\n	opacity: 0.45;\r\n	pointer-events: none;\r\n}\r\n";
 }));
 // src/UI/Components/AIControl/AIControl.js
+function defaultOpts() {
+	const out = {};
+	Object.keys(OPTS).forEach((key) => {
+		out[key] = OPTS[key][0];
+	});
+	return out;
+}
 /**
 * Send one command to the server
 *
@@ -341792,6 +341799,19 @@ function sendSkills() {
 }
 function sendSafety() {
 	send(`safety ${_state.idle} ${_state.fleehp} ${_state.fleesp}`);
+}
+function sendOpt(key) {
+	send(`opt ${key} ${_state.opt[key]}`);
+}
+function sendMobs() {
+	const list = [..._state.mobs].map(([id, rule]) => `${id}:${rule}`);
+	send("mobs " + (list.length ? list.join(",") : "-"));
+}
+function sendGather() {
+	send("gather " + (_state.gather.length ? _state.gather.join(",") : "-"));
+}
+function sendLoot() {
+	send("lootlist " + (_state.lootlist.length ? _state.lootlist.join(",") : "-"));
 }
 function inventoryList() {
 	return Array.isArray(InventoryController.list) ? InventoryController.list : [];
@@ -341818,25 +341838,43 @@ function setSkillIcon(node, id) {
 		node.style.backgroundImage = `url(${data})`;
 	});
 }
+function monsterName(mob) {
+	if (mob.name) return mob.name;
+	const name = typeof DB.getMonsterName === "function" ? DB.getMonsterName(mob.id) : "";
+	return name && name !== "Unknown" ? name : `Monster #${mob.id}`;
+}
 /** Learned skills the AI can use (not passive) */
 function learnedSkills() {
 	return (typeof Controller$4.getSkills === "function" ? Controller$4.getSkills() : []).filter((sk) => sk.level > 0 && sk.type);
 }
-/** Bag items that fit the selected slot */
-function bagItems() {
+/** One entry per item id, identified items only */
+function uniqueBag(filter) {
 	const seen = /* @__PURE__ */ new Set();
 	return inventoryList().filter((item) => {
-		if (seen.has(item.ITID) || item.IsIdentified === 0) return false;
-		const fits = _target.list === "buff" ? (item.type === ItemType_default.USABLE || item.type === ItemType_default.CASH) && !SKIP_BUFF_ITEMS.includes(item.ITID) : item.type === ItemType_default.HEALING;
-		if (fits) seen.add(item.ITID);
-		return fits;
+		if (seen.has(item.ITID) || item.IsIdentified === 0 || !filter(item)) return false;
+		seen.add(item.ITID);
+		return true;
 	});
+}
+/** Bag items that fit the selected potion / buff slot */
+function bagItems() {
+	return uniqueBag((item) => _target.list === "buff" ? (item.type === ItemType_default.USABLE || item.type === ItemType_default.CASH) && !SKIP_BUFF_ITEMS.includes(item.ITID) : item.type === ItemType_default.HEALING);
+}
+/** Bag items that can go on the loot list */
+function lootBagItems() {
+	return uniqueBag((item) => !_state.lootlist.includes(item.ITID));
 }
 function el(tag, className, text) {
 	const node = document.createElement(tag);
 	if (className) node.className = className;
 	if (text !== void 0) node.textContent = text;
 	return node;
+}
+function button(className, label, title) {
+	const b = el("button", className, label);
+	b.type = "button";
+	if (title) b.title = title;
+	return b;
 }
 function makeSlot(list, index, id, extra) {
 	const slot = el("div", "slot" + (id ? "" : " empty"));
@@ -341851,7 +341889,6 @@ function makeSlot(list, index, id, extra) {
 		text.appendChild(el("span", "name", itemName(id)));
 		const sub = el("span", "sub");
 		const count = countOf(id);
-		sub.appendChild(document.createTextNode(`#${id} · `));
 		sub.appendChild(el("span", count ? "have" : "none", `in bag: ${count}`));
 		text.appendChild(sub);
 		if (extra) text.appendChild(extra);
@@ -341859,27 +341896,28 @@ function makeSlot(list, index, id, extra) {
 	} else text.appendChild(el("span", "name", "(empty – click to fill)"));
 	slot.appendChild(text);
 	const tools = el("span", "tools");
-	if (id) {
-		const remove = el("button", "remove", "✕");
-		remove.type = "button";
-		remove.title = "Remove";
-		tools.appendChild(remove);
-	}
+	if (id) tools.appendChild(button("remove", "✕", "Remove"));
 	slot.appendChild(tools);
 	return slot;
 }
-function drawPotions(root, kind) {
-	const box = root.querySelector(`.box.${kind}`);
-	const { pct, items } = _state[kind];
+/** HP / SP lines: on the Hunt tab and the Potions tab */
+function drawThresholds(root, kind) {
+	const { pct } = _state[kind];
 	const on = pct >= 0;
-	box.querySelector(".threshold").classList.toggle("off", !on);
-	box.querySelector(".pot-on").checked = on;
-	const range = box.querySelector(".pot-pct");
 	const shown = on ? pct : kind === "hp" ? 50 : 20;
-	range.value = shown;
-	range.disabled = !on;
-	box.querySelector(".pct").textContent = `${shown}%`;
-	const slots = box.querySelector(".slots");
+	root.querySelectorAll(`.threshold[data-kind="${kind}"]`).forEach((line) => {
+		line.classList.toggle("off", !on);
+		line.querySelector(".pot-on").checked = on;
+		const range = line.querySelector(".pot-pct");
+		range.value = shown;
+		range.disabled = !on;
+		line.querySelector(".pct").textContent = `${shown}%`;
+	});
+}
+function drawPotions(root, kind) {
+	drawThresholds(root, kind);
+	const { items } = _state[kind];
+	const slots = root.querySelector(`.slots[data-list="${kind}"]`);
 	slots.innerHTML = "";
 	for (let i = 0; i < _state.max.pots; i++) slots.appendChild(makeSlot(kind, i, items[i]));
 	if (!items.length) slots.firstChild.querySelector(".name").textContent = "(empty – best in bag)";
@@ -341909,10 +341947,36 @@ function drawBuffs(root) {
 		slots.appendChild(makeSlot("buff", i, buff && buff.id, select));
 	}
 }
-function drawSafety(root) {
-	root.querySelector(".val.idle").textContent = `${_state.idle} s`;
-	root.querySelector(".val.fleehp").textContent = _state.fleehp ? `${_state.fleehp}%` : "off";
-	root.querySelector(".val.fleesp").textContent = _state.fleesp ? `${_state.fleesp}%` : "off";
+/** Text for a number setting */
+function valueText(key, v) {
+	switch (key) {
+		case "idle": return `${v} s`;
+		case "fleehp":
+		case "fleesp":
+		case "sithp":
+		case "sitsp": return v ? `${v}%` : "off";
+		case "avoidpc": return v ? `${v} cells` : "off";
+		case "maxdeath": return v ? String(v) : "no limit";
+		case "prun": return v ? `${v}+` : "off";
+		case "lootrange": return `${v} cells`;
+		case "lootweight": return `${v}%`;
+		default: return String(v);
+	}
+}
+/** Every option control (checkboxes, selects, steppers) and the safety values */
+function drawOptions(root) {
+	root.querySelectorAll("input[type=\"checkbox\"][data-opt]").forEach((box) => {
+		box.checked = !!_state.opt[box.dataset.opt];
+	});
+	root.querySelectorAll("select[data-opt]").forEach((select) => {
+		select.value = String(_state.opt[select.dataset.opt]);
+	});
+	root.querySelectorAll(".val[data-val]").forEach((node) => {
+		const key = node.dataset.val;
+		const v = key in OPTS ? _state.opt[key] : _state[key];
+		node.textContent = valueText(key, v);
+		node.classList.toggle("off", !v);
+	});
 	const ret = root.querySelector("select.return");
 	if (![...ret.options].some((o) => o.value === String(_state.ret))) {
 		const opt = el("option", "", `Every ${_state.ret} min`);
@@ -341920,27 +341984,51 @@ function drawSafety(root) {
 		ret.appendChild(opt);
 	}
 	ret.value = String(_state.ret);
+	root.querySelector(".keep-on").checked = !_state.logoutStop;
 }
-function drawBag(root) {
-	const label = {
-		hp: "HP potion",
-		sp: "SP potion",
-		buff: "buff item"
-	}[_target.list];
-	const hint = root.querySelector(".bag .hint");
-	hint.textContent = "Items in your bag → click to put in ";
-	hint.appendChild(el("b", "", `${label} ${_target.slot + 1}`));
-	const items = bagItems();
+/** Monster cards: grid 'hunt' (everything but plants) or 'gather' (plants) */
+function drawMobGrid(root, kind) {
+	const grid = root.querySelector(`.mobgrid[data-grid="${kind}"]`);
+	grid.innerHTML = "";
+	const plants = kind === "gather";
+	const list = _state.maplist.filter((mob) => !!(mob.flags & MOB_FLAG.PLANT) === plants).sort((a, b) => a.lv - b.lv || a.id - b.id);
+	list.forEach((mob) => {
+		const card = el("div", "mob");
+		card.dataset.id = mob.id;
+		if (plants) card.classList.toggle("picked", _state.gather.includes(mob.id));
+		else {
+			const rule = _state.mobs.get(mob.id) || RULE.NONE;
+			card.classList.toggle("hunt", rule === RULE.HUNT);
+			card.classList.toggle("avoid", rule === RULE.AVOID);
+		}
+		const name = monsterName(mob);
+		card.title = `${name} (#${mob.id}) – Lv ${mob.lv}, ${mob.count} on the map`;
+		card.appendChild(el("div", "name", name));
+		const sub = el("div", "sub", `Lv ${mob.lv} · ×${mob.count}`);
+		if (mob.flags & MOB_FLAG.BOSS) sub.appendChild(el("span", "tag boss", "Boss"));
+		else if (mob.flags & MOB_FLAG.AGGRESSIVE) sub.appendChild(el("span", "tag aggr", "Aggr"));
+		card.appendChild(sub);
+		grid.appendChild(card);
+	});
+	const note = root.querySelector(plants ? ".plantnote" : ".mobnote");
+	if (!list.length) note.textContent = plants ? "No plants spawn on this map." : "No monsters spawn on this map.";
+	else if (plants) note.textContent = _state.gather.length ? `Gathers ${_state.gather.length} picked plant(s).` : "Nothing picked: gathers every plant.";
+	else {
+		const hunt = [..._state.mobs.values()].filter((r) => r === RULE.HUNT).length;
+		note.textContent = hunt ? `Hunts only the ${hunt} green monster(s); fights back anything that attacks.` : "Nothing picked: hunts every monster except the red ones.";
+	}
+}
+function drawItemBag(box, items, page, label) {
 	const pages = Math.max(1, Math.ceil(items.length / BAG_PAGE));
-	_page = Math.min(_page, pages - 1);
-	root.querySelector(".bag .pageinfo").textContent = `${_page + 1} / ${pages}`;
-	const grid = root.querySelector(".bag .grid");
+	const shown = Math.min(page, pages - 1);
+	box.querySelector(".pageinfo").textContent = `${shown + 1} / ${pages}`;
+	const grid = box.querySelector(".grid");
 	grid.innerHTML = "";
 	if (!items.length) {
-		grid.appendChild(el("div", "empty-bag", _target.list === "buff" ? "No usable buff items in your bag." : "No healing items in your bag."));
-		return;
+		grid.appendChild(el("div", "empty-bag", label));
+		return shown;
 	}
-	items.slice(_page * BAG_PAGE, (_page + 1) * BAG_PAGE).forEach((item) => {
+	items.slice(shown * BAG_PAGE, (shown + 1) * BAG_PAGE).forEach((item) => {
 		const card = el("div", "card");
 		card.dataset.id = item.ITID;
 		card.title = itemName(item.ITID);
@@ -341953,6 +342041,39 @@ function drawBag(root) {
 		card.appendChild(text);
 		grid.appendChild(card);
 	});
+	return shown;
+}
+function drawBag(root) {
+	const box = root.querySelector(".bag");
+	const label = {
+		hp: "HP potion",
+		sp: "SP potion",
+		buff: "buff item"
+	}[_target.list];
+	const hint = box.querySelector(".hint");
+	hint.textContent = "Bag → click to put in ";
+	hint.appendChild(el("b", "", `${label} ${_target.slot + 1}`));
+	_page = drawItemBag(box, bagItems(), _page, _target.list === "buff" ? "No usable buff items in your bag." : "No healing items in your bag.");
+}
+function drawLoot(root) {
+	const list = root.querySelector(".list.loot");
+	list.innerHTML = "";
+	_state.lootlist.forEach((id) => {
+		const row = el("div", "skill");
+		row.dataset.id = id;
+		const icon = el("span", "icon");
+		setItemIcon(icon, id);
+		row.appendChild(icon);
+		row.appendChild(el("span", "name", `${itemName(id)} (#${id})`));
+		const tools = el("span", "tools");
+		tools.appendChild(button("del", "✕", "Remove"));
+		row.appendChild(tools);
+		list.appendChild(row);
+	});
+	if (!_state.lootlist.length) list.appendChild(el("div", "note", "The list is empty."));
+	root.querySelector(".lootcount").textContent = `(${_state.lootlist.length} / ${MAX_RULES})`;
+	root.querySelector(".lootnote").textContent = LOOT_NOTES[_state.opt.loot] || "";
+	_lootPage = drawItemBag(root.querySelector(".lootbag"), lootBagItems(), _lootPage, "Nothing else in your bag.");
 }
 function drawSkills(root) {
 	const chosen = root.querySelector(".list.chosen");
@@ -341981,28 +342102,9 @@ function drawSkills(root) {
 		}
 		lv.value = String(s.lv);
 		tools.appendChild(lv);
-		[
-			[
-				"up",
-				"▲",
-				"Use earlier"
-			],
-			[
-				"down",
-				"▼",
-				"Use later"
-			],
-			[
-				"del",
-				"✕",
-				"Remove"
-			]
-		].forEach(([cls, label, title]) => {
-			const b = el("button", cls, label);
-			b.type = "button";
-			b.title = title;
-			tools.appendChild(b);
-		});
+		tools.appendChild(button("up", "▲", "Use earlier"));
+		tools.appendChild(button("down", "▼", "Use later"));
+		tools.appendChild(button("del", "✕", "Remove"));
 		row.appendChild(tools);
 		chosen.appendChild(row);
 	});
@@ -342021,12 +342123,20 @@ function drawSkills(root) {
 	});
 	if (!available.length) known.appendChild(el("div", "note", learned.length ? "Every skill is in the AI list." : "No active skills learned."));
 }
+function drawTabs(root) {
+	root.querySelectorAll(".tab").forEach((b) => b.classList.toggle("active", b.dataset.tab === _tab));
+	root.querySelectorAll(".page").forEach((page) => {
+		page.style.display = page.dataset.page === _tab ? "" : "none";
+	});
+}
 function drawFooter(root) {
 	const running = _state.mode !== "none";
 	root.querySelector("#AIControl").classList.toggle("running", running);
 	const mode = running ? _state.mode : _preferences$12.mode;
 	root.querySelectorAll(".mode").forEach((b) => b.classList.toggle("active", b.dataset.mode === mode));
-	root.querySelector(".keep-on").checked = !_state.logoutStop;
+	root.querySelector(".modenote").textContent = MODE_NOTES[mode] || "";
+	root.querySelector(".modelabel").textContent = `Mode: ${mode.charAt(0).toUpperCase()}${mode.slice(1)}`;
+	root.querySelector(".deaths").textContent = running && _state.deaths ? `Deaths: ${_state.deaths}` : "";
 	const start = root.querySelector(".start");
 	start.textContent = running ? "STOP" : "START";
 	start.classList.toggle("running", running);
@@ -342061,6 +342171,30 @@ function placeItem(id) {
 	}
 	AIControl.refresh();
 }
+/** Add an item to the loot list */
+function addLoot(id) {
+	if (!(id > 0) || _state.lootlist.includes(id) || _state.lootlist.length >= MAX_RULES) return;
+	_state.lootlist.push(id);
+	sendLoot();
+	drawLoot(AIControl.getRoot());
+}
+/** Hunt grid: normal → hunt → avoid → normal */
+function cycleMob(id) {
+	const rule = _state.mobs.get(id) || RULE.NONE;
+	const next = rule === RULE.NONE ? RULE.HUNT : rule === RULE.HUNT ? RULE.AVOID : RULE.NONE;
+	if (next === RULE.NONE) _state.mobs.delete(id);
+	else if (rule === RULE.NONE && _state.mobs.size >= MAX_RULES) return;
+	else _state.mobs.set(id, next);
+	sendMobs();
+	drawMobGrid(AIControl.getRoot(), "hunt");
+}
+function togglePlant(id) {
+	if (_state.gather.includes(id)) _state.gather = _state.gather.filter((g) => g !== id);
+	else if (_state.gather.length < MAX_RULES) _state.gather.push(id);
+	else return;
+	sendGather();
+	drawMobGrid(AIControl.getRoot(), "gather");
+}
 function onClick(event) {
 	const root = AIControl.getRoot();
 	const t = event.target;
@@ -342068,11 +342202,17 @@ function onClick(event) {
 		AIControl.toggle(false);
 		return;
 	}
-	const tab = t.closest(".tab");
+	const tab = t.closest(".tab") || t.closest("[data-goto]");
 	if (tab) {
-		root.querySelectorAll(".tab").forEach((b) => b.classList.toggle("active", b === tab));
-		root.querySelector(".page.items").style.display = tab.dataset.tab === "items" ? "" : "none";
-		root.querySelector(".page.skills").style.display = tab.dataset.tab === "skills" ? "" : "none";
+		_tab = tab.dataset.tab || tab.dataset.goto;
+		drawTabs(root);
+		return;
+	}
+	const mob = t.closest(".mob");
+	if (mob) {
+		const id = parseInt(mob.dataset.id, 10);
+		if (mob.closest(".mobgrid").dataset.grid === "gather") togglePlant(id);
+		else cycleMob(id);
 		return;
 	}
 	const slot = t.closest(".slot");
@@ -342094,7 +342234,19 @@ function onClick(event) {
 		AIControl.refresh();
 		return;
 	}
-	const card = t.closest(".card");
+	if (t.closest(".lootbag")) {
+		const card = t.closest(".card");
+		if (card) addLoot(parseInt(card.dataset.id, 10));
+		else if (t.closest(".prev")) {
+			_lootPage = Math.max(0, _lootPage - 1);
+			drawLoot(root);
+		} else if (t.closest(".next")) {
+			_lootPage += 1;
+			drawLoot(root);
+		}
+		return;
+	}
+	const card = t.closest(".bag .card");
 	if (card) {
 		placeItem(parseInt(card.dataset.id, 10));
 		return;
@@ -342109,14 +342261,35 @@ function onClick(event) {
 		drawBag(root);
 		return;
 	}
+	if (t.closest(".loot-add")) {
+		const input = root.querySelector(".loot-id");
+		addLoot(parseInt(input.value, 10));
+		input.value = "";
+		return;
+	}
+	const lootRow = t.closest(".list.loot .skill");
+	if (lootRow && t.closest(".del")) {
+		const id = parseInt(lootRow.dataset.id, 10);
+		_state.lootlist = _state.lootlist.filter((i) => i !== id);
+		sendLoot();
+		drawLoot(root);
+		return;
+	}
 	const step = t.closest(".step");
 	if (step) {
-		const field = step.dataset.field;
 		const delta = parseInt(step.dataset.step, 10);
-		if (field === "idle") _state.idle = Math.min(120, Math.max(5, _state.idle + delta));
-		else _state[field] = Math.min(90, Math.max(0, _state[field] + delta));
-		sendSafety();
-		drawSafety(root);
+		if (step.dataset.opt) {
+			const key = step.dataset.opt;
+			const [, min, max] = OPTS[key];
+			_state.opt[key] = Math.min(max, Math.max(min, _state.opt[key] + delta));
+			sendOpt(key);
+		} else {
+			const field = step.dataset.field;
+			if (field === "idle") _state.idle = Math.min(120, Math.max(5, _state.idle + delta));
+			else _state[field] = Math.min(90, Math.max(0, _state[field] + delta));
+			sendSafety();
+		}
+		drawOptions(root);
 		return;
 	}
 	const known = t.closest(".list.known .skill");
@@ -342163,18 +342336,28 @@ function onClick(event) {
 function onChange(event) {
 	const root = AIControl.getRoot();
 	const t = event.target;
+	if (t.dataset.opt) {
+		const key = t.dataset.opt;
+		const [, min, max] = OPTS[key];
+		const value = t.type === "checkbox" ? t.checked ? 1 : 0 : parseInt(t.value, 10) || 0;
+		_state.opt[key] = Math.min(max, Math.max(min, value));
+		sendOpt(key);
+		drawOptions(root);
+		drawLoot(root);
+		return;
+	}
 	if (t.classList.contains("pot-on")) {
 		const kind = t.dataset.kind;
 		_state[kind].pct = t.checked ? kind === "hp" ? 50 : 20 : -1;
 		sendPotions(kind);
-		drawPotions(root, kind);
+		drawThresholds(root, kind);
 		return;
 	}
 	if (t.classList.contains("pot-pct")) {
 		const kind = t.dataset.kind;
 		_state[kind].pct = parseInt(t.value, 10);
 		sendPotions(kind);
-		drawPotions(root, kind);
+		drawThresholds(root, kind);
 		return;
 	}
 	if (t.classList.contains("interval")) {
@@ -342203,9 +342386,15 @@ function onChange(event) {
 }
 function onInput(event) {
 	const t = event.target;
-	if (t.classList.contains("pot-pct")) t.closest(".box").querySelector(".pct").textContent = `${t.value}%`;
+	if (t.classList.contains("pot-pct")) t.closest(".threshold").querySelector(".pct").textContent = `${t.value}%`;
 }
-var AIControl, _preferences$12, BUFF_SLOTS, BAG_PAGE, SKIP_BUFF_ITEMS, BUFF_INTERVALS, _state, _target, _page, _open, AIControl_default;
+function onKeyDown(event) {
+	if (event.target.classList.contains("loot-id")) {
+		event.stopImmediatePropagation();
+		if (event.key === "Enter") AIControl.getRoot().querySelector(".loot-add").click();
+	}
+}
+var AIControl, _preferences$12, BUFF_SLOTS, BAG_PAGE, MAX_RULES, SKIP_BUFF_ITEMS, BUFF_INTERVALS, RULE, MOB_FLAG, OPTS, MODE_NOTES, LOOT_NOTES, _state, _target, _page, _lootPage, _tab, _open, AIControl_default;
 var init_AIControl = __esmMin((() => {
 	init_Client();
 	init_Configs();
@@ -342232,7 +342421,8 @@ var init_AIControl = __esmMin((() => {
 		mode: "hunt"
 	}, 1);
 	BUFF_SLOTS = 5;
-	BAG_PAGE = 12;
+	BAG_PAGE = 8;
+	MAX_RULES = 20;
 	SKIP_BUFF_ITEMS = [
 		601,
 		602,
@@ -342247,6 +342437,115 @@ var init_AIControl = __esmMin((() => {
 		[10, "Every 10 min"],
 		[30, "Every 30 min"],
 		[60, "Every 1 hour"]
+	];
+	RULE = {
+		NONE: 0,
+		HUNT: 1,
+		AVOID: 2
+	};
+	MOB_FLAG = {
+		BOSS: 1,
+		AGGRESSIVE: 2,
+		PLANT: 4
+	};
+	OPTS = {
+		loot: [
+			1,
+			0,
+			3
+		],
+		lootrange: [
+			14,
+			1,
+			14
+		],
+		lootweight: [
+			90,
+			50,
+			90
+		],
+		ondeath: [
+			0,
+			0,
+			1
+		],
+		maxdeath: [
+			0,
+			0,
+			99
+		],
+		sithp: [
+			0,
+			0,
+			90
+		],
+		sitsp: [
+			0,
+			0,
+			90
+		],
+		nopots: [
+			0,
+			0,
+			1
+		],
+		overweight: [
+			0,
+			0,
+			1
+		],
+		avoidboss: [
+			0,
+			0,
+			1
+		],
+		avoidpc: [
+			0,
+			0,
+			15
+		],
+		gfight: [
+			1,
+			0,
+			1
+		],
+		pparty: [
+			1,
+			0,
+			1
+		],
+		pguild: [
+			1,
+			0,
+			1
+		],
+		pmobs: [
+			0,
+			0,
+			1
+		],
+		pweak: [
+			1,
+			0,
+			1
+		],
+		prun: [
+			0,
+			0,
+			10
+		]
+	};
+	MODE_NOTES = {
+		roam: "Walks around the map and only fights back.",
+		hunt: "Hunts the monsters picked on the Hunt tab (or all), uses your skills and loots.",
+		gather: "Gathers the plants picked on the Gather tab (or all).",
+		pvp: "Fights players; set it up on the PvP tab. Only on PvP, GvG and battleground maps."
+	};
+	LOOT_NOTES = [
+		"The AI picks up nothing.",
+		"The AI picks up everything it can reach.",
+		"The AI picks up only the items on the list.",
+		"The AI picks up everything except the items on the list."
 	];
 	_state = {
 		mode: "none",
@@ -342270,13 +342569,21 @@ var init_AIControl = __esmMin((() => {
 			skills: 10,
 			buffs: 8,
 			pots: 3
-		}
+		},
+		opt: defaultOpts(),
+		mobs: /* @__PURE__ */ new Map(),
+		gather: [],
+		lootlist: [],
+		deaths: 0,
+		maplist: []
 	};
 	_target = {
 		list: "hp",
 		slot: 0
 	};
 	_page = 0;
+	_lootPage = 0;
+	_tab = "hunt";
 	_open = false;
 	/**
 	* Parse the server's "key=value" lines
@@ -342328,6 +342635,7 @@ var init_AIControl = __esmMin((() => {
 				case "idle":
 				case "fleehp":
 				case "fleesp":
+				case "deaths":
 					_state[key] = parseInt(value, 10) || 0;
 					break;
 				case "max": {
@@ -342337,6 +342645,36 @@ var init_AIControl = __esmMin((() => {
 						buffs: buffs || 8,
 						pots: pots || 3
 					};
+					break;
+				}
+				case "opt":
+					value.split(",").forEach((part) => {
+						const [name, v] = part.split(":");
+						if (name in OPTS && v !== void 0) _state.opt[name] = parseInt(v, 10) || 0;
+					});
+					break;
+				case "mobs":
+					_state.mobs = new Map(pairs(value).filter(([, rule]) => rule === RULE.HUNT || rule === RULE.AVOID));
+					break;
+				case "gather":
+					_state.gather = ids(value);
+					break;
+				case "lootlist":
+					_state.lootlist = ids(value);
+					break;
+				case "maplist":
+					_state.maplist = [];
+					break;
+				case "mob": {
+					const parts = value.split(",");
+					const id = parseInt(parts[0], 10);
+					if (id > 0) _state.maplist.push({
+						id,
+						lv: parseInt(parts[1], 10) || 0,
+						count: parseInt(parts[2], 10) || 0,
+						flags: parseInt(parts[3], 10) || 0,
+						name: parts.slice(4).join(",")
+					});
 					break;
 				}
 			}
@@ -342359,12 +342697,16 @@ var init_AIControl = __esmMin((() => {
 	AIControl.refresh = function refresh() {
 		if (!this.__loaded) return;
 		const root = this.getRoot();
+		drawTabs(root);
+		drawMobGrid(root, "hunt");
+		drawMobGrid(root, "gather");
 		drawPotions(root, "hp");
 		drawPotions(root, "sp");
 		drawBuffs(root);
-		drawSafety(root);
 		drawBag(root);
 		drawSkills(root);
+		drawOptions(root);
+		drawLoot(root);
 		drawFooter(root);
 	};
 	AIControl.init = function init() {
@@ -342372,6 +342714,7 @@ var init_AIControl = __esmMin((() => {
 		box.addEventListener("click", onClick);
 		box.addEventListener("change", onChange);
 		box.addEventListener("input", onInput);
+		box.addEventListener("keydown", onKeyDown);
 		box.querySelectorAll(".page, footer, .tabs").forEach((part) => {
 			part.addEventListener("mousedown", (event) => event.stopImmediatePropagation());
 		});
