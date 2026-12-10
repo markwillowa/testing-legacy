@@ -153800,6 +153800,17 @@ var init_ShortCutControls = __esmMin((() => {
 		component: "Achievement",
 		cmd: "TOGGLE"
 	};
+	ShortCuts$2.AIControl = {
+		init: {
+			key: KEYS.B,
+			alt: true,
+			ctrl: false,
+			shift: false
+		},
+		cust: false,
+		component: "Inventory",
+		cmd: "AI_CONTROL"
+	};
 	ShortCuts$2.Macro1 = {
 		init: {
 			key: KEYS[1],
@@ -221876,6 +221887,10 @@ function createInventory(config) {
 	* @param {object} key
 	*/
 	Component.onShortCut = function onShurtCut(key) {
+		if (key.cmd === "AI_CONTROL") {
+			Component.useAIControl();
+			return;
+		}
 		switch (key.cmd) {
 			case "TOGGLE": if (this._host.style.display === "none") {
 				this._host.style.display = "";
@@ -221894,6 +221909,18 @@ function createInventory(config) {
 			const changeUI = basicInfoUI.getRoot().querySelector("#item .btn_overlay");
 			if (changeUI) changeUI.style.display = "none";
 		}
+	};
+	/**
+	* Alt+B: use the AI Control item. The server answers with its Auto AI panel (an NPC dialog).
+	* The inventory window does not need to be open.
+	*/
+	Component.useAIControl = function useAIControl() {
+		const item = Component.getItemById(AI_CONTROL_ITEM_ID);
+		if (!item) {
+			ChatBox_default.addText("You do not have the AI Control item. Relog to get a new one.", ChatBox_default.TYPE.ERROR, ChatBox_default.FILTER.PUBLIC_LOG);
+			return;
+		}
+		Component.useItem(item);
 	};
 	/**
 	* Show/Hide UI
@@ -222748,6 +222775,7 @@ function createInventory(config) {
 	Component.reqMoveItemToCart = function reqMoveItemToCart() {};
 	return UIManager.addComponent(Component);
 }
+var AI_CONTROL_ITEM_ID;
 var init_InventoryCommon = __esmMin((() => {
 	init_DBManager();
 	init_ItemType();
@@ -222778,6 +222806,7 @@ var init_InventoryCommon = __esmMin((() => {
 	init_Mail$1();
 	init_WriteRodex();
 	init_InventoryItemTransfer();
+	AI_CONTROL_ITEM_ID = 990001;
 }));
 // src/UI/Components/Inventory/InventoryV0/InventoryV0.js
 var InventoryV0_default;
@@ -300931,7 +300960,21 @@ var init_ItemTable = __esmMin((() => {
 		25005: { ClassNum: 0 },
 		25006: { ClassNum: 0 },
 		25007: { ClassNum: 0 },
-		25008: { ClassNum: 0 }
+		25008: { ClassNum: 0 },
+		990001: {
+			unidentifiedDisplayName: "AI Control",
+			unidentifiedResourceName: "µ¸º¸±â",
+			unidentifiedDescriptionName: ["Opens the Auto AI control panel."],
+			identifiedDisplayName: "AI Control",
+			identifiedResourceName: "µ¸º¸±â",
+			identifiedDescriptionName: [
+				"Opens the Auto AI control panel: start or stop the AI,",
+				"and choose its skills, buff items, potions and rests.",
+				"Shortcut: ^0000FFAlt+B^000000. Cannot be dropped or traded."
+			],
+			slotCount: 0,
+			ClassNum: 0
+		}
 	};
 }));
 // src/DB/Items/WeaponQueries.js
