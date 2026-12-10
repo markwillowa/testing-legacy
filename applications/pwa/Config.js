@@ -51,6 +51,10 @@ window.ROConfigBase = {
 				(window.location.protocol === 'https:' ? 'wss://' : 'ws://') + window.location.host + ROBasePath + 'ws',
 			// Ignore the public/private IPs that char/map send back and keep using 127.0.0.1 via the proxy.
 			forceUseAddress: true,
+			// Auto AI window (Alt+B, item 7350). Needs a map-server built with server/src/map/autoai.cpp:
+			// an older map-server drops the connection on the window's packet (0x0cf0). Set to true
+			// once the map-server is rebuilt and restarted.
+			autoAI: false,
 			adminList: [],
 			// GM sprite for every rAthena account of group 99, listed by AetherCP (RO Legacy module).
 			// Change the address if AetherCP moves (Admin > RO Legacy shows it).

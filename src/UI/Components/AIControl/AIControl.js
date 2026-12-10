@@ -9,10 +9,14 @@
  * command (PACKET.CZ.AI_CONTROL, 0x0cf0) and the server answers with all settings
  * (PACKET.ZC.AI_STATE, 0x0cf1), which this window draws.
  *
+ * Only servers with `autoAI: true` in their config get these packets: a map-server built
+ * without autoai.cpp does not know 0x0cf0 and drops the connection when it arrives.
+ *
  * This file is part of ROBrowser, (http://www.robrowser.com/).
  */
 
 import Client from 'Core/Client.js';
+import Configs from 'Core/Configs.js';
 import Preferences from 'Core/Preferences.js';
 import DB from 'DB/DBManager.js';
 import ItemType from 'DB/Items/ItemType.js';
@@ -149,10 +153,22 @@ AIControl.parseState = function parseState(text) {
  * @param {string} text
  */
 function send(text) {
+	if (!AIControl.isSupported()) {
+		return;
+	}
 	const pkt = new PACKET.CZ.AI_CONTROL();
 	pkt.text = text;
 	Network.sendPacket(pkt);
 }
+
+/**
+ * Does this server have the Auto AI (`autoAI: true` in its server config)?
+ *
+ * @return {boolean}
+ */
+AIControl.isSupported = function isSupported() {
+	return Configs.get('autoAI', false) === true;
+};
 
 /** Tell the server this client has the window (sent on every map load) */
 AIControl.hello = function hello() {
@@ -710,6 +726,11 @@ AIControl.onRemove = function onRemove() {
  * @param {boolean} [show] force a state
  */
 AIControl.toggle = function toggle(show) {
+	if (!this.isSupported()) {
+		this._host.style.display = 'none';
+		_open = false;
+		return;
+	}
 	const visible = this._host.style.display !== 'none';
 	const want = show === undefined ? !visible : show;
 	_open = want;

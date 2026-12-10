@@ -39,6 +39,7 @@ vi.mock('UI/Components/SkillList/SkillList.js', () => ({
 	}
 }));
 
+const { default: Configs } = await import('../../src/Core/Configs.js');
 const { default: AIControl } = await import('../../src/UI/Components/AIControl/AIControl.js');
 const { default: PACKET } = await import('../../src/Network/PacketStructure.js');
 
@@ -65,8 +66,14 @@ describe('AI Control window', () => {
 		AIControl.prepare();
 	});
 	beforeEach(() => {
+		Configs.setServer({ autoAI: true });
 		sent.length = 0;
 		AIControl.onState({ open: 1, text: STATE });
+	});
+
+	it('says hello to a server with the Auto AI', () => {
+		AIControl.hello();
+		expect(sent).toEqual(['hello']);
 	});
 
 	it('reads the server settings', () => {
@@ -121,6 +128,22 @@ describe('AI Control window', () => {
 		expect(root().querySelector('.start').textContent).toBe('STOP');
 		click('.start');
 		expect(sent).toEqual(['stop']);
+	});
+});
+
+describe('AI Control on a server without the Auto AI', () => {
+	beforeEach(() => {
+		sent.length = 0;
+	});
+
+	it('sends nothing when the server config does not turn it on', () => {
+		for (const server of [{}, { autoAI: false }]) {
+			Configs.setServer(server);
+			AIControl.hello();
+			AIControl.toggle(true);
+		}
+		expect(sent).toEqual([]);
+		expect(AIControl._host.style.display).toBe('none');
 	});
 });
 
