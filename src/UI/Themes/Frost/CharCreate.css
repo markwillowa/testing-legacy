@@ -205,3 +205,38 @@
 	transform: scale(1.15);
 	transform-origin: center center;
 }
+
+/* Layout: 12px window margin, 8px between blocks, everything on a shared grid.
+   Window 794 x 422; title bar 22px. Race panels 34..202 and 210..378; hair column the same
+   height; Back and Create on one line at 386..414 (the button row itself sits at 398). */
+#charcreate_v4 .human_label,
+#charcreate_v4 .doram_label {
+	left: 12px;
+	width: 372px;
+	height: 168px;
+}
+#charcreate_v4 .human_label {
+	top: 34px;
+}
+#charcreate_v4 .doram_label {
+	top: 210px;
+}
+#charcreate_v4 #hair_setting {
+	top: 34px;
+	height: 344px;
+	box-sizing: border-box;
+}
+#charcreate_v4 .btns .return,
+#charcreate_v4 .btns .make {
+	top: -12px;
+	height: 28px;
+	line-height: 26px;
+}
+#charcreate_v4 .btns .return {
+	left: 12px;
+	width: 140px;
+}
+#charcreate_v4 .btns .make {
+	right: 12px;
+	width: 174px;
+}

@@ -240,7 +240,7 @@
 	flex: none;
 	flex-wrap: nowrap;
 	gap: 12px;
-	width: 534px;
+	width: 582px;
 	min-width: 0;
 	max-width: none;
 	height: 236px;
@@ -255,7 +255,7 @@
 }
 #CharSelectV4 .char_canvas {
 	flex: none;
-	width: 170px;
+	width: 186px;
 	height: 234px;
 	scroll-snap-align: start;
 	box-sizing: border-box;
@@ -332,7 +332,7 @@
 
 /* Details bar under the cards */
 #CharSelectV4 .charinfo {
-	width: 534px;
+	width: 582px;
 	height: 112px;
 	max-height: none;
 	margin: 12px 0 0 0;
@@ -380,25 +380,34 @@
 	display: none;
 }
 
-/* Buttons in the details bar, bottom right */
-#CharSelectV4 .charinfo .btn.ok {
+/* Buttons in the details bar, bottom right, on one line with 10px between them.
+   Wide enough for the longest label ("Delete Reservation"); a longer translation is cut
+   with an ellipsis instead of spilling out of the button. */
+#CharSelectV4 .charinfo .btn.ok,
+#CharSelectV4 .charinfo .btn.delete,
+#CharSelectV4 .charinfo .btn.canceldelete,
+#CharSelectV4 .charinfo .btn.finaldelete {
 	top: auto;
 	bottom: 8px;
+	height: 26px;
+	padding: 0 8px;
+	line-height: 24px;
+	white-space: nowrap;
+	overflow: hidden;
+	text-overflow: ellipsis;
+}
+#CharSelectV4 .charinfo .btn.ok {
 	right: 10px;
 	width: 120px;
 }
 #CharSelectV4 .charinfo .btn.delete,
 #CharSelectV4 .charinfo .btn.canceldelete {
-	top: auto;
-	bottom: 10px;
 	right: 140px;
-	width: 100px;
+	width: 150px;
 }
 #CharSelectV4 .charinfo .btn.finaldelete {
-	top: auto;
-	bottom: 10px;
-	right: 250px;
-	width: 100px;
+	right: 300px;
+	width: 110px;
 }
 #CharSelectV4 .charinfo .map {
 	order: -1;
