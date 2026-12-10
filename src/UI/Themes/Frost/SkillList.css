@@ -75,7 +75,7 @@
 	color: var(--fr-ink-2);
 }
 #SkillListV2 .upgradable {
-	background: #dbe7f2;
+	background: var(--fr-btn);
 	border-style: solid;
 	border-color: var(--fr-focus);
 }
@@ -83,11 +83,11 @@
 	background: #f3dca8 !important;
 }
 #SkillListV2 .selected.disabled .selectable {
-	background-color: #dbe2ea;
+	background-color: var(--fr-btn);
 }
 #SkillListV2 .selected.passive .selectable,
 #SkillListV2 .selected.active .selectable {
-	background-color: #cde0ff;
+	background-color: var(--fr-select);
 }
 
 /* Level up (+) and the level picker arrows */

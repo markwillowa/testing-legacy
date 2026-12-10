@@ -2,18 +2,18 @@
    background), tinted with the Frost ink; tabs and the input line are Frost. */
 
 #chatbox .body {
-	background: rgba(29, 51, 73, 0.6);
+	background: var(--fr-glass);
 	border-left: 1px solid var(--fr-edge);
 	border-right: 1px solid var(--fr-edge);
 	border-radius: 0;
 }
 #chatbox .header .tab div {
-	background: rgba(29, 51, 73, 0.85);
+	background: var(--fr-glass-strong);
 	border: 1px solid var(--fr-edge);
 	border-radius: 0;
 }
 #chatbox .header .tab div.on {
-	background: rgba(74, 111, 147, 0.9);
+	background: var(--fr-glass-on);
 	border: 1px solid var(--fr-edge);
 	border-bottom: none;
 }

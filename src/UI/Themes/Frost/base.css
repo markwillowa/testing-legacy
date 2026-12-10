@@ -1,24 +1,32 @@
 /* ==========================================================================
    Frost theme: shared tokens
-   Icy white panels, steel blue title bars, compact game-window layout.
+   Colors taken from the screen background (applications/pwa/background.jpg):
+   cloud-white panels, royal sky-blue title bars, warm brown text and gold for
+   the main buttons. Change these to re-color every Frost window at once.
    Prepended to every themed window (each lives in its own shadow root).
    ========================================================================== */
 
 :host {
-	--fr-panel: #f2f7fb;
-	--fr-title: #4a6f93;
+	--fr-panel: #f6f9fe;
+	--fr-title: #2a64c5;
 	--fr-title-ink: #ffffff;
-	--fr-edge: #8eaac4;
-	--fr-ink: #1d3349;
-	--fr-ink-2: #56718c;
+	--fr-title-hover: #1f4f9e;
+	--fr-edge: #9cc3ee;
+	--fr-ink: #3a2418;
+	--fr-ink-2: #7a5a48;
 	--fr-field: #ffffff;
-	--fr-focus: #2f6fa8;
-	--fr-btn: #dbe7f2;
-	--fr-btn-hover: #c8dbec;
-	--fr-btn-down: #b3cce3;
-	--fr-primary: #4a6f93;
-	--fr-primary-hover: #3d5f80;
-	--fr-primary-ink: #ffffff;
+	--fr-focus: #2a64c5;
+	--fr-select: #dcebfd;
+	--fr-btn: #e3effd;
+	--fr-btn-hover: #cfe3fb;
+	--fr-btn-down: #b8d5f8;
+	--fr-primary: #f0b23e;
+	--fr-primary-hover: #dc9a22;
+	--fr-primary-ink: #3a2418;
+	/* See-through panel over the game (chat log), from the title blue */
+	--fr-glass: rgba(24, 52, 104, 0.6);
+	--fr-glass-strong: rgba(24, 52, 104, 0.85);
+	--fr-glass-on: rgba(42, 100, 197, 0.9);
 
 	--fr-font: 'Trebuchet MS', Tahoma, Verdana, sans-serif;
 	--fr-title-h: 22px;

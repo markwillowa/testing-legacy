@@ -36,7 +36,7 @@
 	cursor: pointer;
 }
 #charcreate_v4 .race:checked + label {
-	background: #e3eef8 !important;
+	background: var(--fr-select) !important;
 	border: 2px solid var(--fr-focus);
 }
 #charcreate_v4 .human_title,
@@ -108,7 +108,7 @@
 	box-shadow: inset 0 0 0 1px var(--fr-edge);
 }
 #charcreate_v4 .styleCol:has(.hstyle:checked) {
-	background: #e3eef8 !important;
+	background: var(--fr-select) !important;
 }
 #charcreate_v4 .hstyle_button {
 	box-sizing: border-box;
@@ -190,7 +190,7 @@
 	cursor: pointer;
 }
 #charcreate_v4 .btns .cancel:hover {
-	background: var(--fr-primary-hover) !important;
+	background: var(--fr-title-hover) !important;
 	border-color: var(--fr-title-ink);
 }
 #charcreate_v4 .btns .cancel::after {

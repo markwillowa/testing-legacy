@@ -86,7 +86,7 @@ const THEMES = {
 			CharCreatev4: SugarplumCharCreate
 		}
 	},
-	// Icy white panels and steel blue title bars, system fonts only (nothing downloaded)
+	// Colors follow the screen background (see Frost/base.css), system fonts only (nothing downloaded)
 	frost: {
 		fonts: null,
 		base: FrostBase,
@@ -94,13 +94,13 @@ const THEMES = {
 		// ROConfig.themeBackground replaces it; this default is relative to the game page
 		// (applications/api/api.html). The color shows while it loads, or if the file is missing.
 		background: '../pwa/background.jpg',
-		backgroundColor: '#4a6f93',
+		backgroundColor: '#7fb6f5',
 		// Loading bar drawn on the background while maps and game files load
 		loadingBox: {
 			font: '13px "Trebuchet MS", Tahoma, Verdana, sans-serif',
 			title: 'Loading',
-			edge: '#8eaac4',
-			fill: '#4a6f93'
+			edge: '#9cc3ee',
+			fill: '#f0b23e'
 		},
 		components: {
 			...frostInGameSheets({

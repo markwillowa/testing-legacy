@@ -4,27 +4,32 @@
 
 #intro {
 	--gold: var(--fr-primary);
-	--gold-bright: #6d93b8;
+	--gold-bright: var(--fr-btn-down);
 	--gold-dark: var(--fr-primary-hover);
 	--bg-void: var(--fr-ink);
 	--bg-deep: var(--fr-panel);
 	--bg-panel: var(--fr-panel);
 	--bg-card: var(--fr-field);
-	--border-dim: rgba(74, 111, 147, 0.3);
-	--border-glow: rgba(74, 111, 147, 0.7);
+	--border-dim: rgba(42, 100, 197, 0.3);
+	--border-glow: rgba(42, 100, 197, 0.7);
 	--text-light: var(--fr-ink);
 	--text-muted: var(--fr-ink-2);
 	--radius: 0;
 	--radius-sm: 0;
 }
 
-#intro .intro {
-	font-family: var(--fr-font);
-	font-size-adjust: none;
+/* The picture fills the whole screen at its own proportions (cover). It sits on the full-screen
+   host, not on the 800x600 launcher box, which is stretched to the screen and would distort it. */
+:host {
 	background-color: var(--theme-background-color, var(--fr-title));
 	background-image: var(--theme-background, none);
 	background-size: cover;
 	background-position: center;
+	background-repeat: no-repeat;
+}
+#intro .intro {
+	font-family: var(--fr-font);
+	font-size-adjust: none;
 }
 
 /* The stock animated background (bundled picture with particles) */
@@ -100,7 +105,7 @@
 }
 #intro .drop-zone:hover,
 #intro .drop-zone.dragover {
-	background: #e3eef8;
+	background: var(--fr-select);
 	border-color: var(--fr-focus);
 	box-shadow: none;
 }
@@ -148,7 +153,7 @@
 
 /* Overlays */
 #intro .overlay {
-	background: rgba(230, 238, 246, 0.97);
+	background: rgba(246, 249, 254, 0.97);
 	color: var(--fr-ink);
 }
 #intro .loading-spinner {
@@ -186,7 +191,7 @@
 	border-radius: 0;
 }
 #intro .serverlist tbody tr:hover {
-	background: #e3eef8;
+	background: var(--fr-select);
 }
 #intro .clean,
 #intro .settings .btn_add {

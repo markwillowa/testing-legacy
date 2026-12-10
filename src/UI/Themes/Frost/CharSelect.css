@@ -47,7 +47,7 @@
 	z-index: 20;
 }
 #CharSelectV4 .btn.cancel:hover {
-	background: var(--fr-primary-hover) !important;
+	background: var(--fr-title-hover) !important;
 	border-color: var(--fr-title-ink);
 }
 #CharSelectV4 .btn.cancel::after {
@@ -71,7 +71,7 @@
 	box-shadow: inset 0 0 0 1px var(--fr-focus);
 }
 #CharSelectV4 .char_canvas.is-selected canvas {
-	background: #e3eef8 !important;
+	background: var(--fr-select) !important;
 	box-shadow: inset 0 0 0 2px var(--fr-focus);
 }
 #CharSelectV4 .char_canvas .name {

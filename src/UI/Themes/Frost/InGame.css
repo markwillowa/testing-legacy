@@ -47,7 +47,7 @@ ui-button[bg*='sys_base'] {
 ui-button[bg*='sys_close']:hover,
 [data-background*='sys_mini']:hover,
 ui-button[bg*='sys_mini']:hover {
-	background-color: var(--fr-primary-hover) !important;
+	background-color: var(--fr-title-hover) !important;
 }
 [data-background*='sys_close']::after,
 ui-button[bg*='sys_close']::after {

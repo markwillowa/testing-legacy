@@ -24,7 +24,7 @@
 	cursor: pointer;
 }
 #NpcMenu .content div:hover {
-	background-color: #e3eef8;
+	background-color: var(--fr-select);
 }
 #NpcMenu .content div.selected {
 	color: var(--fr-primary-ink);
