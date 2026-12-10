@@ -29,6 +29,12 @@ describe('default shortcut table', () => {
 		expect(ShortCuts.CommandList.component).toBe('CommandList');
 	});
 
+	it('uses the AI Control item on Alt+B', () => {
+		expect(ShortCuts.AIControl.init).toMatchObject({ key: KEYS.B, alt: true, ctrl: false, shift: false });
+		expect(ShortCuts.AIControl.component).toBe('Inventory');
+		expect(ShortCuts.AIControl.cmd).toBe('AI_CONTROL');
+	});
+
 	it('points every Alt shortcut at a component that handles its command', () => {
 		const componentsDir = path.resolve(__dirname, '../../src/UI/Components');
 		const missing = [];
