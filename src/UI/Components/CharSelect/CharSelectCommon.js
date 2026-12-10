@@ -126,6 +126,16 @@ export function createCharSelect(config) {
 			root.querySelector('.canceldelete').addEventListener('click', removedelete);
 			root.querySelector('.finaldelete').addEventListener('click', suppress);
 
+			// Page arrows (shown by themes with a paged layout): scroll the slot list one page
+			const pageBy = direction => () => {
+				const list = root.querySelector('.char_list');
+				if (list) {
+					list.scrollBy({ left: direction * list.clientWidth, behavior: 'smooth' });
+				}
+			};
+			root.querySelector('.page_prev')?.addEventListener('click', pageBy(-1));
+			root.querySelector('.page_next')?.addEventListener('click', pageBy(1));
+
 			// Bind canvas
 			for (let i = 0; i < 15; i++) {
 				const slot = root.querySelector(`#slot${i}`);
@@ -1254,8 +1264,13 @@ export function createCharSelect(config) {
 
 		// State class for themes: the GRF marks the selected slot by swapping its picture
 		root.querySelectorAll('.char_canvas.is-selected').forEach(el => el.classList.remove('is-selected'));
+		const slotBox = root.querySelector(`#slot${_index}`)?.parentElement;
 		if (entity) {
-			root.querySelector(`#slot${_index}`)?.parentElement?.classList.add('is-selected');
+			slotBox?.classList.add('is-selected');
+		}
+		// Keep the slot in view (arrow keys in a paged or scrolled list)
+		if (slotBox && typeof slotBox.scrollIntoView === 'function') {
+			slotBox.scrollIntoView({ block: 'nearest', inline: 'nearest' });
 		}
 		if (!entity) {
 			charinfo.querySelectorAll('div').forEach(div => {
@@ -1345,6 +1360,10 @@ export function createCharSelect(config) {
 				// State classes for themes (the GRF art tells empty and used slots apart by picture)
 				charCanvases[i].classList.toggle('is-empty', !_slots[i]);
 				charCanvases[i].classList.toggle('is-filled', !!_slots[i]);
+				// Job and level, for themes that show them on the slot
+				charCanvases[i].dataset.info = _slots[i]
+					? `${MonsterTable[_slots[i].job] || ''} Lv ${_slots[i].level}`.trim()
+					: '';
 			}
 			if (!_slots[i]) {
 				if (jobIcons[i]) {

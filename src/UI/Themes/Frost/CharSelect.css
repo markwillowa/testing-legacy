@@ -223,3 +223,183 @@
 	text-shadow: none;
 	background: var(--fr-primary-hover) !important;
 }
+
+/* ==========================================================================
+   Cards layout: three large cards per page with page arrows, and the
+   selected character's details in a bar under them.
+   ========================================================================== */
+
+#CharSelectV4 .char_select_container {
+	flex-direction: column;
+	align-items: stretch;
+	padding: calc(var(--fr-title-h) + 12px) 40px 12px 40px;
+}
+
+/* One row of cards, scrolled a page (three cards) at a time */
+#CharSelectV4 .char_list {
+	flex: none;
+	flex-wrap: nowrap;
+	gap: 12px;
+	width: 534px;
+	min-width: 0;
+	max-width: none;
+	height: 236px;
+	max-height: none;
+	overflow-x: auto;
+	overflow-y: hidden;
+	scroll-snap-type: x mandatory;
+	scrollbar-width: none;
+}
+#CharSelectV4 .char_list::-webkit-scrollbar {
+	display: none;
+}
+#CharSelectV4 .char_canvas {
+	flex: none;
+	width: 170px;
+	height: 234px;
+	scroll-snap-align: start;
+	box-sizing: border-box;
+	background: var(--fr-field);
+	border: 1px solid var(--fr-edge);
+	cursor: pointer;
+}
+#CharSelectV4 .char_canvas:hover {
+	border-color: var(--fr-focus);
+}
+#CharSelectV4 .char_canvas.is-selected {
+	background: var(--fr-select);
+	border: 2px solid var(--fr-focus);
+}
+#CharSelectV4 .char_canvas canvas {
+	display: block;
+	margin: 4px auto 0;
+	background: transparent !important;
+	box-shadow: none;
+}
+#CharSelectV4 .char_canvas.is-selected canvas,
+#CharSelectV4 .char_canvas:hover canvas {
+	background: transparent !important;
+	box-shadow: none;
+}
+#CharSelectV4 .char_canvas .name {
+	bottom: 20px;
+	font-size: 13px;
+}
+#CharSelectV4 .char_canvas.is-filled::before {
+	content: attr(data-info);
+	position: absolute;
+	left: 0;
+	right: 0;
+	bottom: 5px;
+	text-align: center;
+	font-size: 11px;
+	color: var(--fr-ink-2);
+}
+#CharSelectV4 .char_canvas.is-empty .name {
+	display: none;
+}
+
+/* Page arrows on both sides of the cards */
+#CharSelectV4 .page_arrow {
+	display: block;
+	position: absolute;
+	top: calc(var(--fr-title-h) + 12px + 93px);
+	width: 26px;
+	height: 48px;
+	padding: 0;
+	font-size: 12px;
+	color: var(--fr-ink);
+	background: var(--fr-btn);
+	border: 1px solid var(--fr-edge);
+	cursor: pointer;
+	z-index: 20;
+}
+#CharSelectV4 .page_arrow:hover {
+	background: var(--fr-btn-hover);
+}
+#CharSelectV4 .page_prev {
+	left: 7px;
+}
+#CharSelectV4 .page_next {
+	right: 7px;
+}
+#CharSelectV4 .page_prev::after {
+	content: '\25C0';
+}
+#CharSelectV4 .page_next::after {
+	content: '\25B6';
+}
+
+/* Details bar under the cards */
+#CharSelectV4 .charinfo {
+	width: 534px;
+	height: 112px;
+	max-height: none;
+	margin: 12px 0 0 0;
+	padding: 30px 10px 0 10px;
+	display: grid;
+	grid-template-columns: repeat(4, 1fr);
+	grid-auto-rows: 15px;
+	column-gap: 10px;
+}
+#CharSelectV4 .charinfo .map,
+#CharSelectV4 .charinfo .job,
+#CharSelectV4 .charinfo .lvl,
+#CharSelectV4 .charinfo .exp,
+#CharSelectV4 .charinfo .hp,
+#CharSelectV4 .charinfo .sp,
+#CharSelectV4 .charinfo .str,
+#CharSelectV4 .charinfo .agi,
+#CharSelectV4 .charinfo .vit,
+#CharSelectV4 .charinfo .int,
+#CharSelectV4 .charinfo .dex,
+#CharSelectV4 .charinfo .luk {
+	position: static;
+	width: auto;
+	height: 15px;
+	overflow: hidden;
+	text-overflow: ellipsis;
+}
+#CharSelectV4 .charinfo .map::before,
+#CharSelectV4 .charinfo .job::before,
+#CharSelectV4 .charinfo .lvl::before,
+#CharSelectV4 .charinfo .exp::before,
+#CharSelectV4 .charinfo .hp::before,
+#CharSelectV4 .charinfo .sp::before,
+#CharSelectV4 .charinfo .str::before,
+#CharSelectV4 .charinfo .agi::before,
+#CharSelectV4 .charinfo .vit::before,
+#CharSelectV4 .charinfo .int::before,
+#CharSelectV4 .charinfo .dex::before,
+#CharSelectV4 .charinfo .luk::before {
+	position: static;
+	display: inline-block;
+	width: 38px;
+}
+#CharSelectV4 .pageinfo {
+	display: none;
+}
+
+/* Buttons in the details bar, bottom right */
+#CharSelectV4 .charinfo .btn.ok {
+	top: auto;
+	bottom: 8px;
+	right: 10px;
+	width: 120px;
+}
+#CharSelectV4 .charinfo .btn.delete,
+#CharSelectV4 .charinfo .btn.canceldelete {
+	top: auto;
+	bottom: 10px;
+	right: 140px;
+	width: 100px;
+}
+#CharSelectV4 .charinfo .btn.finaldelete {
+	top: auto;
+	bottom: 10px;
+	right: 250px;
+	width: 100px;
+}
+#CharSelectV4 .charinfo .map {
+	order: -1;
+}

@@ -259,6 +259,11 @@
 	left: 55px;
 }
 
+/* Page arrows: only themes with a paged layout show them */
+#CharSelectV4 .page_arrow {
+	display: none;
+}
+
 #CharSelectV4 .hidden {
 	display: none;
 }
