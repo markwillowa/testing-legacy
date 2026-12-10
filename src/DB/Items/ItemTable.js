@@ -8408,21 +8408,5 @@ export default {
 	25005: { ClassNum: 0 },
 	25006: { ClassNum: 0 },
 	25007: { ClassNum: 0 },
-	25008: { ClassNum: 0 },
-	// Custom: AI Control (server item 990001). Built in so it shows without patching itemInfo;
-	// an itemInfo entry for 990001 still takes over. Icon: the Magnifier's ("\xb5\xb8\xba\xb8\xb1\xe2", CP949).
-	990001: {
-		unidentifiedDisplayName: 'AI Control',
-		unidentifiedResourceName: '\xb5\xb8\xba\xb8\xb1\xe2',
-		unidentifiedDescriptionName: ['Opens the Auto AI control panel.'],
-		identifiedDisplayName: 'AI Control',
-		identifiedResourceName: '\xb5\xb8\xba\xb8\xb1\xe2',
-		identifiedDescriptionName: [
-			'Opens the Auto AI control panel: start or stop the AI,',
-			'and choose its skills, buff items, potions and rests.',
-			'Shortcut: ^0000FFAlt+B^000000. Cannot be dropped or traded.'
-		],
-		slotCount: 0,
-		ClassNum: 0
-	}
+	25008: { ClassNum: 0 }
 };

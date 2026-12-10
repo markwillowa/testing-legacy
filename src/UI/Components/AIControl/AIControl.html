@@ -1,0 +1,115 @@
+<div id="AIControl">
+	<div class="titlebar">
+		<span class="title">AI Control</span>
+		<span class="where"></span>
+		<span class="status"></span>
+		<button class="close" type="button" title="Close (Alt+B)"></button>
+	</div>
+
+	<div class="tabs">
+		<button class="tab active" type="button" data-tab="items">Potions &amp; buffs</button>
+		<button class="tab" type="button" data-tab="skills">Skills</button>
+	</div>
+
+	<div class="page items">
+		<div class="columns">
+			<section class="box hp">
+				<header>Auto HP <small>(used 1 &rarr; 3)</small></header>
+				<div class="threshold">
+					<label
+						><input type="checkbox" class="pot-on" data-kind="hp" /> Drink below <b class="pct"></b
+					></label>
+					<input type="range" class="pot-pct" data-kind="hp" min="5" max="95" step="5" />
+				</div>
+				<div class="slots" data-list="hp"></div>
+			</section>
+
+			<section class="box sp">
+				<header>Auto SP <small>(used 1 &rarr; 3)</small></header>
+				<div class="threshold">
+					<label
+						><input type="checkbox" class="pot-on" data-kind="sp" /> Drink below <b class="pct"></b
+					></label>
+					<input type="range" class="pot-pct" data-kind="sp" min="5" max="95" step="5" />
+				</div>
+				<div class="slots" data-list="sp"></div>
+			</section>
+
+			<div class="side">
+				<section class="box buff">
+					<header>Auto Buff items</header>
+					<div class="slots" data-list="buff"></div>
+				</section>
+				<section class="box safety">
+					<header>Safety &amp; teleport</header>
+					<div class="row">
+						<span>No monster &rarr; teleport</span>
+						<button type="button" class="step" data-field="idle" data-step="-5">-5</button>
+						<b class="val idle"></b>
+						<button type="button" class="step" data-field="idle" data-step="5">+5</button>
+					</div>
+					<div class="row">
+						<span>Teleport when HP &lt;</span>
+						<button type="button" class="step" data-field="fleehp" data-step="-5">-5</button>
+						<b class="val fleehp"></b>
+						<button type="button" class="step" data-field="fleehp" data-step="5">+5</button>
+					</div>
+					<div class="row">
+						<span>Teleport when SP &lt;</span>
+						<button type="button" class="step" data-field="fleesp" data-step="-5">-5</button>
+						<b class="val fleesp"></b>
+						<button type="button" class="step" data-field="fleesp" data-step="5">+5</button>
+					</div>
+					<div class="row">
+						<span>Rest at save point</span>
+						<select class="return">
+							<option value="0">Never</option>
+							<option value="15">Every 15 min</option>
+							<option value="30">Every 30 min</option>
+							<option value="60">Every 1 hour</option>
+							<option value="120">Every 2 hours</option>
+						</select>
+					</div>
+				</section>
+			</div>
+		</div>
+
+		<section class="box bag">
+			<header>
+				<span class="hint"></span>
+				<span class="pager">
+					<button type="button" class="prev">&lsaquo;</button>
+					<span class="pageinfo"></span>
+					<button type="button" class="next">&rsaquo;</button>
+				</span>
+			</header>
+			<div class="grid"></div>
+		</section>
+	</div>
+
+	<div class="page skills" style="display: none">
+		<div class="columns two">
+			<section class="box">
+				<header>Your skills <small>(click to add)</small></header>
+				<div class="list known"></div>
+			</section>
+			<section class="box">
+				<header>The AI uses <small>(in this order, buffs are kept up)</small></header>
+				<div class="list chosen"></div>
+			</section>
+		</div>
+	</div>
+
+	<footer>
+		<div class="modes">
+			<button type="button" class="mode" data-mode="roam">Roam</button>
+			<button type="button" class="mode" data-mode="hunt">Hunt</button>
+			<button type="button" class="mode" data-mode="gather">Gather</button>
+			<button type="button" class="mode" data-mode="pvp">PvP</button>
+		</div>
+		<label class="keep"><input type="checkbox" class="keep-on" /> Keep playing after logout</label>
+		<span class="spacer"></span>
+		<button type="button" class="choose-map">Choose map&hellip;</button>
+		<button type="button" class="start">START</button>
+	</footer>
+</div>

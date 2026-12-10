@@ -386,12 +386,12 @@ ShortCuts.Achievement = {
 	component: 'Achievement',
 	cmd: 'TOGGLE'
 };
-// Uses the AI Control item, which opens the server's Auto AI panel (an NPC dialog)
+// This server's Auto AI window
 ShortCuts.AIControl = {
 	init: { key: KEYS.B, alt: true, ctrl: false, shift: false },
 	cust: false,
-	component: 'Inventory',
-	cmd: 'AI_CONTROL'
+	component: 'AIControl',
+	cmd: 'TOGGLE'
 };
 
 //Custom

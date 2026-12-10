@@ -1,0 +1,474 @@
+/* AI Control window. Colors come from the Frost tokens when the Frost theme is on
+   (UI/Themes/Frost/base.css), with the same values as fallbacks otherwise. */
+:host {
+	top: 80px;
+	left: 120px;
+	width: 760px;
+}
+
+#AIControl {
+	--ai-panel: var(--fr-panel, #f6f9fe);
+	--ai-title: var(--fr-title, #2a64c5);
+	--ai-title-ink: var(--fr-title-ink, #ffffff);
+	--ai-edge: var(--fr-edge, #9cc3ee);
+	--ai-ink: var(--fr-ink, #3a2418);
+	--ai-ink-2: var(--fr-ink-2, #7a5a48);
+	--ai-field: var(--fr-field, #ffffff);
+	--ai-select: var(--fr-select, #dcebfd);
+	--ai-btn: var(--fr-btn, #e3effd);
+	--ai-btn-hover: var(--fr-btn-hover, #cfe3fb);
+	--ai-primary: var(--fr-primary, #f0b23e);
+	--ai-primary-hover: var(--fr-primary-hover, #dc9a22);
+	--ai-hp: #d9534f;
+	--ai-sp: #2a64c5;
+	--ai-buff: #7b5cc9;
+	--ai-go: #2e9a52;
+	--ai-stop: #c43c3c;
+
+	position: absolute;
+	box-sizing: border-box;
+	width: 760px;
+	font-family: var(--fr-font, 'Trebuchet MS', Tahoma, Verdana, sans-serif);
+	font-size: 12px;
+	color: var(--ai-ink);
+	background: var(--ai-panel);
+	border: 1px solid var(--ai-edge);
+	border-top: 4px solid var(--ai-title);
+	box-shadow: 0 6px 18px rgba(24, 52, 104, 0.3);
+	user-select: none;
+}
+#AIControl * {
+	box-sizing: border-box;
+}
+#AIControl button,
+#AIControl select {
+	font: inherit;
+	color: inherit;
+}
+#AIControl button {
+	cursor: pointer;
+	background: var(--ai-btn);
+	border: 1px solid var(--ai-edge);
+	border-radius: 0;
+}
+#AIControl button:hover {
+	background: var(--ai-btn-hover);
+}
+
+/* ── Title ──────────────────────────────────────────────────── */
+#AIControl .titlebar {
+	display: flex;
+	align-items: center;
+	gap: 10px;
+	height: 28px;
+	padding: 0 6px 0 10px;
+	color: var(--ai-title-ink);
+	background: var(--ai-title);
+	cursor: move;
+}
+#AIControl .titlebar .title {
+	font-weight: bold;
+	font-size: 13px;
+}
+#AIControl .titlebar .where {
+	opacity: 0.85;
+}
+#AIControl .titlebar .status {
+	margin-left: auto;
+	padding: 1px 8px;
+	font-weight: bold;
+	background: rgba(255, 255, 255, 0.2);
+}
+#AIControl .titlebar .status.on {
+	background: var(--ai-go);
+}
+#AIControl .titlebar .close {
+	width: 20px;
+	height: 20px;
+	padding: 0;
+	color: var(--ai-title-ink);
+	background: transparent;
+	border: none;
+}
+#AIControl .titlebar .close::after {
+	content: '\2715';
+}
+#AIControl .titlebar .close:hover {
+	background: rgba(255, 255, 255, 0.2);
+}
+
+/* ── Tabs ───────────────────────────────────────────────────── */
+#AIControl .tabs {
+	display: flex;
+	gap: 6px;
+	padding: 8px 10px 0;
+}
+#AIControl .tab {
+	padding: 5px 14px;
+}
+#AIControl .tab.active {
+	color: var(--ai-title-ink);
+	background: var(--ai-title);
+	border-color: var(--ai-title);
+}
+#AIControl .page {
+	padding: 8px 10px;
+}
+
+/* ── Boxes ──────────────────────────────────────────────────── */
+#AIControl .columns {
+	display: grid;
+	grid-template-columns: 1fr 1fr 1.25fr;
+	gap: 8px;
+	align-items: start;
+}
+#AIControl .columns.two {
+	grid-template-columns: 1fr 1fr;
+}
+#AIControl .side {
+	display: flex;
+	flex-direction: column;
+	gap: 8px;
+}
+#AIControl .box {
+	background: var(--ai-field);
+	border: 1px solid var(--ai-edge);
+}
+#AIControl .box > header {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	gap: 6px;
+	min-height: 26px;
+	padding: 3px 8px;
+	font-weight: bold;
+	background: var(--ai-select);
+	border-bottom: 1px solid var(--ai-edge);
+}
+#AIControl .box.hp > header {
+	color: var(--ai-hp);
+	background: #fbe7e6;
+}
+#AIControl .box.sp > header {
+	color: var(--ai-sp);
+}
+#AIControl .box.buff > header {
+	color: var(--ai-buff);
+	background: #eee8fb;
+}
+#AIControl .box > header small {
+	font-weight: normal;
+	color: var(--ai-ink-2);
+}
+
+/* HP / SP threshold */
+#AIControl .threshold {
+	padding: 6px 8px 2px;
+}
+#AIControl .threshold label {
+	display: flex;
+	align-items: center;
+	gap: 4px;
+	cursor: pointer;
+}
+#AIControl .threshold input[type='range'] {
+	width: 100%;
+	margin: 4px 0 0;
+}
+#AIControl .box.hp input[type='range'] {
+	accent-color: var(--ai-hp);
+}
+#AIControl .box.sp input[type='range'] {
+	accent-color: var(--ai-sp);
+}
+#AIControl .threshold.off b.pct,
+#AIControl .threshold.off input[type='range'] {
+	opacity: 0.4;
+}
+
+/* Slots (potions, buff items) */
+#AIControl .slots {
+	display: flex;
+	flex-direction: column;
+	gap: 6px;
+	padding: 6px 8px 8px;
+}
+#AIControl .slot {
+	position: relative;
+	display: grid;
+	grid-template-columns: 18px 32px 1fr auto;
+	align-items: center;
+	gap: 6px;
+	min-height: 44px;
+	padding: 4px 6px;
+	background: var(--ai-panel);
+	border: 1px solid var(--ai-edge);
+	cursor: pointer;
+}
+#AIControl .slot:hover {
+	border-color: var(--ai-title);
+}
+#AIControl .slot.target {
+	background: #fff6e2;
+	border: 2px solid var(--ai-primary);
+	padding: 3px 5px;
+}
+#AIControl .slot .num {
+	align-self: stretch;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	font-weight: bold;
+	color: #fff;
+	background: var(--ai-title);
+}
+#AIControl .slots[data-list='hp'] .slot .num {
+	background: var(--ai-hp);
+}
+#AIControl .slots[data-list='buff'] .slot .num {
+	background: var(--ai-buff);
+}
+#AIControl .icon {
+	width: 32px;
+	height: 32px;
+	background-color: var(--ai-field);
+	background-position: center;
+	background-repeat: no-repeat;
+	border: 1px solid var(--ai-edge);
+}
+#AIControl .slot .text {
+	min-width: 0;
+	line-height: 15px;
+}
+#AIControl .slot .name {
+	display: block;
+	overflow: hidden;
+	white-space: nowrap;
+	text-overflow: ellipsis;
+	font-weight: bold;
+}
+#AIControl .slot .sub {
+	font-size: 11px;
+	color: var(--ai-ink-2);
+}
+#AIControl .slot .sub .none {
+	color: var(--ai-stop);
+}
+#AIControl .slot.empty .name {
+	font-weight: normal;
+	color: var(--ai-ink-2);
+}
+#AIControl .slot .remove {
+	width: 18px;
+	height: 18px;
+	padding: 0;
+	line-height: 14px;
+	color: var(--ai-stop);
+	background: #fff;
+	border-color: #e7b4b2;
+}
+#AIControl .slot select {
+	display: block;
+	width: 100%;
+	margin-top: 2px;
+	font-size: 11px;
+}
+
+/* Safety */
+#AIControl .safety .row {
+	display: grid;
+	grid-template-columns: 1fr 30px 56px 30px;
+	align-items: center;
+	gap: 4px;
+	padding: 4px 8px;
+	border-bottom: 1px solid var(--ai-select);
+}
+#AIControl .safety .row:last-child {
+	grid-template-columns: 1fr auto;
+	border-bottom: none;
+}
+#AIControl .safety .val {
+	text-align: center;
+	color: var(--ai-hp);
+}
+#AIControl .safety .val.idle {
+	color: var(--ai-go);
+}
+#AIControl .safety .step {
+	padding: 2px 0;
+	font-size: 11px;
+}
+
+/* Bag */
+#AIControl .bag {
+	margin-top: 8px;
+}
+#AIControl .bag > header {
+	justify-content: space-between;
+	font-weight: normal;
+	background: #fdf3df;
+}
+#AIControl .bag .hint b {
+	color: var(--ai-hp);
+}
+#AIControl .bag .pager {
+	display: flex;
+	align-items: center;
+	gap: 6px;
+}
+#AIControl .bag .pager button {
+	width: 24px;
+	height: 20px;
+	padding: 0;
+}
+#AIControl .bag .grid {
+	display: grid;
+	grid-template-columns: repeat(6, 1fr);
+	gap: 6px;
+	min-height: 104px;
+	padding: 8px;
+	align-content: start;
+}
+#AIControl .card {
+	display: grid;
+	grid-template-columns: 32px 1fr;
+	align-items: center;
+	gap: 6px;
+	padding: 4px;
+	background: var(--ai-panel);
+	border: 1px solid var(--ai-edge);
+	cursor: pointer;
+}
+#AIControl .card:hover {
+	background: var(--ai-select);
+	border-color: var(--ai-title);
+}
+#AIControl .card .name {
+	overflow: hidden;
+	white-space: nowrap;
+	text-overflow: ellipsis;
+	font-size: 11px;
+	font-weight: bold;
+}
+#AIControl .card .sub {
+	font-size: 11px;
+	color: var(--ai-go);
+}
+#AIControl .bag .empty-bag {
+	grid-column: 1 / -1;
+	padding: 24px 0;
+	text-align: center;
+	color: var(--ai-ink-2);
+}
+
+/* Skills */
+#AIControl .list {
+	display: flex;
+	flex-direction: column;
+	gap: 4px;
+	height: 330px;
+	padding: 6px;
+	overflow-y: auto;
+	scrollbar-width: thin;
+	scrollbar-color: var(--ai-edge) transparent;
+}
+#AIControl .skill {
+	display: grid;
+	grid-template-columns: 26px 1fr auto;
+	align-items: center;
+	gap: 6px;
+	padding: 3px 6px;
+	background: var(--ai-panel);
+	border: 1px solid var(--ai-edge);
+}
+#AIControl .list.known .skill {
+	cursor: pointer;
+}
+#AIControl .list.known .skill:hover {
+	background: var(--ai-select);
+	border-color: var(--ai-title);
+}
+#AIControl .skill .icon {
+	width: 24px;
+	height: 24px;
+}
+#AIControl .skill .name {
+	overflow: hidden;
+	white-space: nowrap;
+	text-overflow: ellipsis;
+}
+#AIControl .skill .tools {
+	display: flex;
+	align-items: center;
+	gap: 3px;
+}
+#AIControl .skill .tools button {
+	width: 20px;
+	height: 20px;
+	padding: 0;
+	font-size: 11px;
+}
+#AIControl .list .note {
+	padding: 20px 6px;
+	text-align: center;
+	color: var(--ai-ink-2);
+}
+
+/* ── Footer ─────────────────────────────────────────────────── */
+#AIControl footer {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	padding: 8px 10px 10px;
+	border-top: 1px solid var(--ai-edge);
+}
+#AIControl .modes {
+	display: flex;
+}
+#AIControl .mode {
+	padding: 7px 12px;
+	margin-right: -1px;
+}
+#AIControl .mode.active {
+	color: var(--ai-title-ink);
+	background: var(--ai-title);
+	border-color: var(--ai-title);
+}
+#AIControl .keep {
+	display: flex;
+	align-items: center;
+	gap: 4px;
+	cursor: pointer;
+}
+#AIControl .spacer {
+	flex: 1;
+}
+#AIControl .choose-map {
+	padding: 7px 12px;
+}
+#AIControl .start {
+	min-width: 150px;
+	padding: 7px 16px;
+	font-size: 14px;
+	font-weight: bold;
+	letter-spacing: 0.08em;
+	color: #fff;
+	background: var(--ai-go);
+	border-color: #23783f;
+}
+#AIControl .start:hover {
+	background: #23783f;
+}
+#AIControl .start.running {
+	background: var(--ai-stop);
+	border-color: #9e2f2f;
+}
+#AIControl .start.running:hover {
+	background: #9e2f2f;
+}
+#AIControl.running .modes,
+#AIControl.running .keep,
+#AIControl.running .choose-map {
+	opacity: 0.45;
+	pointer-events: none;
+}

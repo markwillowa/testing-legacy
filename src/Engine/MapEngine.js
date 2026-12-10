@@ -50,6 +50,7 @@ import StatusIcons from 'UI/Components/StatusIcons/StatusIcons.js';
 import ChatRoomCreate from 'UI/Components/ChatRoomCreate/ChatRoomCreate.js';
 import Emoticons from 'UI/Components/Emoticons/Emoticons.js';
 import CommandList from 'UI/Components/CommandList/CommandList.js';
+import AIControl from 'UI/Components/AIControl/AIControl.js';
 import FPS from 'UI/Components/FPS/FPS.js';
 import PartyFriends from 'UI/Components/PartyFriends/PartyFriends.js';
 import Guild from 'UI/Components/Guild/Guild.js';
@@ -261,6 +262,8 @@ class MapEngine {
 			Network.hookPacket(PACKET.ZC.ACCEPT_ENTER2, onConnectionAccepted);
 			Network.hookPacket(PACKET.ZC.ACCEPT_ENTER3, onConnectionAccepted);
 			Network.hookPacket(PACKET.ZC.NPCACK_MAPMOVE, onMapChange);
+			// Custom: this server's Auto AI window
+			Network.hookPacket(PACKET.ZC.AI_STATE, pkt => AIControl.onState(pkt));
 			Network.hookPacket(PACKET.ZC.NPCACK_SERVERMOVE, onServerChange);
 			Network.hookPacket(PACKET.ZC.NPCACK_SERVERMOVE2, onServerChange);
 			Network.hookPacket(PACKET.ZC.ACCEPT_QUIT, onExitSuccess);
@@ -339,6 +342,7 @@ class MapEngine {
 			ChatRoomCreate.prepare();
 			Emoticons.prepare();
 			CommandList.prepare();
+			AIControl.prepare();
 			FPS.prepare();
 			PartyFriends.prepare();
 			StatusIcons.prepare();
@@ -722,6 +726,7 @@ function onMapChange(pkt) {
 		ChatRoomCreate.append();
 		Emoticons.append();
 		CommandList.append();
+		AIControl.append();
 		SkillList.append();
 		FPS.append();
 		PartyFriends.append();
@@ -758,6 +763,9 @@ function onMapChange(pkt) {
 
 		// Map loaded
 		Network.sendPacket(new PACKET.CZ.NOTIFY_ACTORINIT());
+
+		// Custom: tell the server this client has the Auto AI window (the AI Control item opens it)
+		AIControl.hello();
 
 		// Rates Info
 		if (Session.ratesInfo) {

@@ -48,9 +48,6 @@ import WriteRodex from 'UI/Components/Rodex/WriteRodex.js';
 import { attachTouchDrag } from 'UI/TouchDrag.js';
 import { transferInventoryItemStack } from './InventoryItemTransfer.js';
 
-/** AI Control item (server db/import/item_db.yml, AegisName AI_Control); Alt+B uses it. */
-const AI_CONTROL_ITEM_ID = 990001;
-
 function _sanitizeHtml(str) {
 	const whitelist = ['font', 'i', 'b'];
 	const div = document.createElement('div');
@@ -449,11 +446,6 @@ export function createInventory(config) {
 	 * @param {object} key
 	 */
 	Component.onShortCut = function onShurtCut(key) {
-		if (key.cmd === 'AI_CONTROL') {
-			Component.useAIControl();
-			return;
-		}
-
 		switch (key.cmd) {
 			case 'TOGGLE':
 				if (this._host.style.display === 'none') {
@@ -478,19 +470,6 @@ export function createInventory(config) {
 				changeUI.style.display = 'none';
 			}
 		}
-	};
-
-	/**
-	 * Alt+B: use the AI Control item. The server answers with its Auto AI panel (an NPC dialog).
-	 * The inventory window does not need to be open.
-	 */
-	Component.useAIControl = function useAIControl() {
-		const item = Component.getItemById(AI_CONTROL_ITEM_ID);
-		if (!item) {
-			ChatBox.addText('You do not have the AI Control item. Relog to get a new one.', ChatBox.TYPE.ERROR, ChatBox.FILTER.PUBLIC_LOG);
-			return;
-		}
-		Component.useItem(item);
 	};
 
 	/**

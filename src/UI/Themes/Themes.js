@@ -115,6 +115,8 @@ const THEMES = {
 				SkillListV2: FrostSkillList,
 				ShortCut: FrostShortCut
 			}),
+			// Styles itself from the Frost tokens; listed so the tokens reach its shadow root
+			AIControl: '/* Frost tokens for the AI Control window */',
 			Intro: FrostIntro,
 			WinLoginV2: FrostWinLogin,
 			CharSelectV4: FrostCharSelect,

@@ -1384,6 +1384,8 @@ export function createSkillList({
 	Component.onUpgradeBlocked = function onUpgradeBlocked() {};
 	Component.isUpgradePending = skillId => _pendingUpgrades.has(skillId);
 	Component.getSkillById = getSkillById;
+	/** @return {Array} a copy of the learned skill list (SKID, level, type...) */
+	Component.getSkills = () => _list.slice();
 
 	return UIManager.addComponent(Component);
 }

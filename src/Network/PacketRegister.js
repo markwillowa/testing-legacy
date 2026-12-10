@@ -974,5 +974,7 @@ export default {
 	0xae2: PACKET.ZC.UI_OPEN,
 	0x9cd: PACKET.ZC.MSG_COLOR,
 
-	0xb1a: PACKET.ZC.USESKILL_ACK3 // USE SKILL 3
+	0xb1a: PACKET.ZC.USESKILL_ACK3, // USE SKILL 3
+
+	0x0cf1: PACKET.ZC.AI_STATE // custom: Auto AI window settings
 };

@@ -139,9 +139,33 @@ class MapRenderer {
 		exist: true,
 		far: 30,
 		near: 180,
+		// Distances from the map's fog table, before the zoom shift (see applyFogZoom)
+		baseFar: 30,
+		baseNear: 180,
 		factor: 1.0,
 		color: new Float32Array([1, 1, 1])
 	};
+
+	/**
+	 * Zoom the fog table was made for: the default camera zoom (also the double-click reset).
+	 */
+	static FOG_BASE_ZOOM = 125;
+
+	/**
+	 * The fog fades by distance from the camera, and the map's near / far distances are made for
+	 * the default zoom. Zooming out moves the camera back by (zoom - 125) / 2 units (see Camera
+	 * modelView), so past a point the whole ground sat beyond the far distance and the screen
+	 * turned solid fog. Push near / far back by the same distance, so the fog looks the same at
+	 * any zoom; zooming in keeps the table values.
+	 *
+	 * @param {object} fog - MapRenderer.fog
+	 * @param {number} zoom - Camera.zoom
+	 */
+	static applyFogZoom(fog, zoom) {
+		const shift = Math.max(0, ((Number(zoom) || 0) - MapRenderer.FOG_BASE_ZOOM) / 2);
+		fog.near = fog.baseNear + shift;
+		fog.far = fog.baseFar + shift;
+	}
 
 	/**
 	 * Load a map
@@ -315,6 +339,7 @@ class MapRenderer {
 
 		const fog = MapRenderer.fog;
 		fog.use = MapPreferences.fog;
+		MapRenderer.applyFogZoom(fog, Camera.zoom);
 		const light = MapRenderer.light;
 
 		let x, y;
@@ -613,8 +638,8 @@ function onMapComplete(success, error) {
 	// Apply fog to map
 	this.fog.exist = !!(mapInfo && mapInfo.fog);
 	if (this.fog.exist) {
-		this.fog.near = mapInfo.fog.near * 240;
-		this.fog.far = mapInfo.fog.far * 240;
+		this.fog.near = this.fog.baseNear = mapInfo.fog.near * 240;
+		this.fog.far = this.fog.baseFar = mapInfo.fog.far * 240;
 		this.fog.factor = mapInfo.fog.factor;
 		this.fog.color.set(mapInfo.fog.color);
 	}

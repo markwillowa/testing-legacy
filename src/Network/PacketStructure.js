@@ -15986,4 +15986,26 @@ PACKET.CZ.SELECTCART.prototype.build = function () {
 /**
  * Export
  */
+// 0x0cf0 (custom, this server's Auto AI window): one text command, see UI/Components/AIControl
+PACKET.CZ.AI_CONTROL = function PACKET_CZ_AI_CONTROL() {
+	this.text = '';
+};
+PACKET.CZ.AI_CONTROL.prototype.build = function () {
+	const pkt_len = 2 + 2 + this.text.length + 1;
+	const pkt_buf = new BinaryWriter(pkt_len);
+
+	pkt_buf.writeShort(0x0cf0);
+	pkt_buf.writeShort(pkt_len);
+	pkt_buf.writeString(this.text);
+
+	return pkt_buf;
+};
+
+// 0x0cf1 (custom, this server's Auto AI window): the AI settings as "key=value" lines
+PACKET.ZC.AI_STATE = function PACKET_ZC_AI_STATE(fp, end) {
+	this.open = fp.readUChar();
+	this.text = fp.readString(end - fp.tell());
+};
+PACKET.ZC.AI_STATE.size = -1;
+
 export default PACKET;
