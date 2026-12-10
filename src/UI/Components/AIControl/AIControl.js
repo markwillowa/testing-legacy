@@ -114,7 +114,7 @@ const OPTS = {
 };
 
 const MODE_NOTES = {
-	roam: 'Walks around like a player: sits, chats, looks at NPCs. Set it up on the Roam tab.',
+	roam: 'Walks around like a player: sits, chats, looks at NPCs. Never hunts: only fights back when attacked (Roam tab).',
 	hunt: 'Hunts the monsters picked on the Hunt tab (or all), uses your skills and loots.',
 	pvp: 'Goes into the PvP arena picked on the PvP tab and fights players there.'
 };
@@ -141,6 +141,7 @@ const _state = {
 	logoutStop: 0,
 	map: '',
 	huntmap: '',
+	listmap: '', // whose monsters maplist holds (the hunt map); older servers: the current map
 	errand: '',
 	where: '',
 	pvpmap: '',
@@ -215,6 +216,7 @@ AIControl.parseState = function parseState(text) {
 					_state.logoutStop = num(value);
 					break;
 				case 'map':
+				case 'listmap':
 				case 'huntmap':
 				case 'errand':
 				case 'where':
@@ -732,8 +734,9 @@ function drawMobGrid(root) {
 	box.querySelector('.pageinfo').textContent = `${_mobPage + 1} / ${pages}`;
 	box.querySelector('.prev').disabled = _mobPage === 0;
 	box.querySelector('.next').disabled = _mobPage >= pages - 1;
-	box.querySelector('.maptitle').textContent = _state.map
-		? `Monsters on ${_state.map} (${list.length})`
+	const listMap = _state.listmap || _state.map;
+	box.querySelector('.maptitle').textContent = listMap
+		? `Monsters on ${listMap} (${list.length})`
 		: 'Monsters on this map';
 
 	list.slice(_mobPage * MOB_PAGE, (_mobPage + 1) * MOB_PAGE).forEach(mob => {
@@ -1291,6 +1294,10 @@ function onClick(event) {
 	if (mode) {
 		_preferences.mode = mode.dataset.mode;
 		_preferences.save();
+		// Running: switch the AI to this mode now (roam only fights back, hunt hunts...)
+		if (_state.mode !== 'none' && _state.mode !== _preferences.mode) {
+			send(`mode ${_preferences.mode}`);
+		}
 		drawFooter(root);
 		return;
 	}

@@ -168,6 +168,18 @@ describe('AI Control window', () => {
 		click('.start');
 		expect(sent).toEqual(['stop']);
 	});
+
+	it('switches a running AI to the mode picked, and only then', () => {
+		click('.mode[data-mode="hunt"]');
+		expect(sent).toEqual([]); // Stopped: just the choice for the next start
+
+		AIControl.onState({ open: 0, text: STATE.replace('mode=none', 'mode=hunt') });
+		click('.mode[data-mode="roam"]');
+		expect(sent).toEqual(['mode roam']);
+		sent.length = 0;
+		click('.mode[data-mode="hunt"]');
+		expect(sent).toEqual([]); // Already hunting
+	});
 });
 
 describe('AI Control tabs', () => {
@@ -218,6 +230,11 @@ describe('AI Control tabs', () => {
 		expect(root().querySelector('.mob[data-id="1159"] .tag.boss')).not.toBeNull();
 		click('.box.mobs .prev');
 		expect(ids().length).toBe(8);
+	});
+
+	it('names the map whose monsters it lists (the hunt map, not the town you stand in)', () => {
+		AIControl.onState({ open: 1, text: STATE.replace('maplist=', 'listmap=pay_dun00\nmaplist=') });
+		expect(root().querySelector('.box.mobs .maptitle').textContent).toBe('Monsters on pay_dun00 (9)');
 	});
 
 	it('cycles a monster through hunt, avoid and normal', () => {
