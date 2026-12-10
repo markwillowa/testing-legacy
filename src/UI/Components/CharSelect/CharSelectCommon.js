@@ -126,10 +126,19 @@ export function createCharSelect(config) {
 			root.querySelector('.canceldelete').addEventListener('click', removedelete);
 			root.querySelector('.finaldelete').addEventListener('click', suppress);
 
-			// Page arrows (shown by themes with a paged layout): scroll the slot list one page
+			// Page arrows (shown by themes with a paged layout): scroll the slot list one page,
+			// wrapping around: next on the last page goes to the first, previous on the first to the last
 			const pageBy = direction => () => {
 				const list = root.querySelector('.char_list');
-				if (list) {
+				if (!list) {
+					return;
+				}
+				const last = list.scrollWidth - list.clientWidth;
+				if (direction > 0 && list.scrollLeft >= last - 2) {
+					list.scrollTo({ left: 0, behavior: 'smooth' });
+				} else if (direction < 0 && list.scrollLeft <= 2) {
+					list.scrollTo({ left: last, behavior: 'smooth' });
+				} else {
 					list.scrollBy({ left: direction * list.clientWidth, behavior: 'smooth' });
 				}
 			};
