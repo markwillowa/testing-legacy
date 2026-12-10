@@ -1,6 +1,9 @@
-/* Frost: character select (CharSelectV4).
-   Slots, stats panel and buttons are redrawn; the character sprites and the GRF job icons stay.
-   Slot state comes from the is-empty / is-filled / is-selected classes set by CharSelectCommon. */
+/* Frost: character select (CharSelectV4), full-screen showcase layout.
+   Over the screen background, no window: stats on the left, the selected character drawn
+   large in the middle with arrows, the roster on the right, START at the bottom right.
+   Code hooks in CharSelectCommon: is-empty / is-filled / is-selected on the slots,
+   data-info (job, level) on each slot, data-name / data-joblevel and --hp-perc /
+   --sp-perc on .charinfo, the .showcase canvas and the .page_prev / .page_next arrows. */
 
 #CharSelectV4 {
 	font-family: var(--fr-font);
@@ -8,158 +11,191 @@
 	color: var(--fr-ink);
 }
 
+/* The whole screen is the layout: no window frame around it */
 #CharSelectV4 .char_select_container {
-	background: var(--fr-panel);
-	border: 1px solid var(--fr-edge);
+	position: fixed;
+	inset: 0;
+	padding: 0;
+	background: none;
+	border: none;
 	border-radius: 0;
-	padding: calc(var(--fr-title-h) + 8px) 8px 8px 8px;
 }
 
-/* Title bar */
-#CharSelectV4 .char_select_container::before {
-	content: 'Select character';
-	position: absolute;
-	top: 0;
-	left: 0;
-	right: 0;
-	height: var(--fr-title-h);
-	padding: 0 8px;
-	line-height: var(--fr-title-h);
-	color: var(--fr-title-ink);
-	background: var(--fr-title);
-	border-bottom: 1px solid var(--fr-edge);
-}
-
-/* Close button in the title bar */
-#CharSelectV4 .btn.cancel {
-	top: 3px;
-	right: 4px;
-	width: 16px;
-	height: 16px;
-	line-height: 14px;
-	text-align: center;
-	font-size: 11px;
-	color: var(--fr-title-ink);
-	background: transparent !important;
-	border: 1px solid transparent;
+/* Panels share one look: cloud-white glass with a blue edge */
+#CharSelectV4 .charinfo,
+#CharSelectV4 .char_list {
 	box-sizing: border-box;
+	background: rgba(246, 249, 254, 0.92) !important;
+	border: 1px solid var(--fr-edge);
+	box-shadow: 0 4px 14px rgba(24, 52, 104, 0.25);
+}
+
+/* ── Exit (top left) ─────────────────────────────────────────── */
+#CharSelectV4 .btn.cancel {
+	position: fixed;
+	top: 16px;
+	left: 16px;
+	right: auto;
+	width: auto;
+	height: 30px;
+	padding: 0 14px;
+	box-sizing: border-box;
+	font-family: var(--fr-font);
+	font-size: 13px;
+	line-height: 28px;
+	color: var(--fr-ink);
+	background: rgba(246, 249, 254, 0.92) !important;
+	border: 1px solid var(--fr-edge);
 	cursor: pointer;
-	z-index: 20;
+	z-index: 30;
 }
 #CharSelectV4 .btn.cancel:hover {
-	background: var(--fr-title-hover) !important;
-	border-color: var(--fr-title-ink);
+	background: var(--fr-btn-hover) !important;
 }
 #CharSelectV4 .btn.cancel::after {
-	content: '\2715';
+	content: '\2715   Exit';
+	white-space: pre;
 }
 
-/* Slots */
-#CharSelectV4 .char_list {
-	/* Four slots per row, so the stats panel sits right next to them */
-	max-width: 640px;
-	gap: 4px;
-	scrollbar-width: thin;
-	scrollbar-color: var(--fr-edge) var(--fr-panel);
-}
-#CharSelectV4 .char_canvas canvas {
-	background: var(--fr-field) !important;
-	box-shadow: inset 0 0 0 1px var(--fr-edge);
-	cursor: pointer;
-}
-#CharSelectV4 .char_canvas:hover canvas {
-	box-shadow: inset 0 0 0 1px var(--fr-focus);
-}
-#CharSelectV4 .char_canvas.is-selected canvas {
-	background: var(--fr-select) !important;
-	box-shadow: inset 0 0 0 2px var(--fr-focus);
-}
-#CharSelectV4 .char_canvas .name {
-	color: var(--fr-ink);
-}
-#CharSelectV4 .char_canvas.is-empty::after {
-	content: '+ New character';
-	position: absolute;
-	top: 50%;
-	left: 0;
-	right: 0;
-	transform: translateY(-50%);
-	text-align: center;
-	color: var(--fr-ink-2);
-	pointer-events: none;
-}
-
-/* Stats panel: the labels were part of the GRF art, so they are written here */
+/* ── Stats (left) ────────────────────────────────────────────── */
 #CharSelectV4 .charinfo {
-	background: var(--fr-field) !important;
-	border: 1px solid var(--fr-edge);
-	box-sizing: border-box;
-	color: var(--fr-ink);
+	position: fixed;
+	left: 24px;
+	top: 62px;
+	width: 280px;
+	height: auto;
+	max-height: none;
+	margin: 0;
+	padding: 52px 16px 16px;
+	display: grid;
+	grid-template-columns: repeat(3, 1fr);
+	gap: 6px;
+	z-index: 10;
 }
+/* Name header */
 #CharSelectV4 .charinfo::before {
-	content: 'Character info';
+	content: attr(data-name);
 	position: absolute;
 	top: 0;
 	left: 0;
 	right: 0;
-	height: 22px;
-	padding: 0 8px;
-	line-height: 22px;
+	height: 40px;
+	line-height: 40px;
+	text-align: center;
+	font-size: 20px;
 	font-weight: bold;
-	color: var(--fr-ink);
-	background: var(--fr-btn);
-	border-bottom: 1px solid var(--fr-edge);
+	letter-spacing: 0.02em;
+	color: var(--fr-title-ink);
+	background: var(--fr-title);
+	text-shadow: 0 1px 2px rgba(0, 0, 0, 0.35);
 }
-#CharSelectV4 .charinfo .map,
+#CharSelectV4 .charinfo[data-name=''] {
+	display: none;
+}
+#CharSelectV4 .charinfo div {
+	position: static;
+	top: auto;
+	left: auto;
+	width: auto;
+	height: auto;
+	overflow: hidden;
+	white-space: nowrap;
+	text-overflow: ellipsis;
+}
+/* Job, level, map and the gauges use the full width */
 #CharSelectV4 .charinfo .job,
 #CharSelectV4 .charinfo .lvl,
-#CharSelectV4 .charinfo .exp,
+#CharSelectV4 .charinfo .map,
 #CharSelectV4 .charinfo .hp,
 #CharSelectV4 .charinfo .sp,
-#CharSelectV4 .charinfo .str,
-#CharSelectV4 .charinfo .agi,
-#CharSelectV4 .charinfo .vit,
-#CharSelectV4 .charinfo .int,
-#CharSelectV4 .charinfo .dex,
-#CharSelectV4 .charinfo .luk {
-	width: 110px;
-	white-space: nowrap;
-	overflow: visible;
+#CharSelectV4 .charinfo .exp {
+	grid-column: 1 / -1;
+	font-size: 13px;
 }
-#CharSelectV4 .charinfo .map::before,
-#CharSelectV4 .charinfo .job::before,
+#CharSelectV4 .charinfo .job {
+	order: -3;
+	font-weight: bold;
+}
+#CharSelectV4 .charinfo .lvl {
+	order: -2;
+}
+#CharSelectV4 .charinfo .lvl::after {
+	content: '   Job Lv ' attr(data-joblevel);
+	white-space: pre;
+}
+#CharSelectV4 .charinfo .map {
+	order: -1;
+	color: var(--fr-ink-2);
+}
 #CharSelectV4 .charinfo .lvl::before,
-#CharSelectV4 .charinfo .exp::before,
+#CharSelectV4 .charinfo .map::before,
 #CharSelectV4 .charinfo .hp::before,
 #CharSelectV4 .charinfo .sp::before,
+#CharSelectV4 .charinfo .exp::before,
 #CharSelectV4 .charinfo .str::before,
 #CharSelectV4 .charinfo .agi::before,
 #CharSelectV4 .charinfo .vit::before,
 #CharSelectV4 .charinfo .int::before,
 #CharSelectV4 .charinfo .dex::before,
 #CharSelectV4 .charinfo .luk::before {
-	position: absolute;
-	left: -48px;
-	width: 44px;
+	display: inline-block;
+	margin-right: 6px;
 	color: var(--fr-ink-2);
+}
+#CharSelectV4 .charinfo .lvl::before {
+	content: 'Base Lv';
 }
 #CharSelectV4 .charinfo .map::before {
 	content: 'Map';
 }
-#CharSelectV4 .charinfo .job::before {
-	content: 'Job';
-}
-#CharSelectV4 .charinfo .lvl::before {
-	content: 'Level';
-}
-#CharSelectV4 .charinfo .exp::before {
-	content: 'Exp';
-}
 #CharSelectV4 .charinfo .hp::before {
 	content: 'HP';
+	width: 30px;
 }
 #CharSelectV4 .charinfo .sp::before {
 	content: 'SP';
+	width: 30px;
+}
+#CharSelectV4 .charinfo .exp::before {
+	content: 'Base EXP';
+}
+/* HP / SP gauges: gold fill on a white track, under the numbers */
+#CharSelectV4 .charinfo .hp,
+#CharSelectV4 .charinfo .sp {
+	position: relative;
+	top: auto;
+	left: auto;
+	padding-bottom: 14px;
+}
+#CharSelectV4 .charinfo .hp::after,
+#CharSelectV4 .charinfo .sp::after {
+	content: '';
+	position: absolute;
+	left: 0;
+	right: 0;
+	bottom: 2px;
+	height: 9px;
+	box-sizing: border-box;
+	border: 1px solid var(--fr-edge);
+	background:
+		linear-gradient(var(--fr-primary), var(--fr-primary)) 0 0 / var(--hp-perc, 0%) 100% no-repeat,
+		var(--fr-field);
+}
+#CharSelectV4 .charinfo .sp::after {
+	background:
+		linear-gradient(var(--fr-primary), var(--fr-primary)) 0 0 / var(--sp-perc, 0%) 100% no-repeat,
+		var(--fr-field);
+}
+/* The six stats as chips, three per row */
+#CharSelectV4 .charinfo .str,
+#CharSelectV4 .charinfo .agi,
+#CharSelectV4 .charinfo .vit,
+#CharSelectV4 .charinfo .int,
+#CharSelectV4 .charinfo .dex,
+#CharSelectV4 .charinfo .luk {
+	padding: 3px 6px;
+	background: var(--fr-field);
+	border: 1px solid var(--fr-edge);
 }
 #CharSelectV4 .charinfo .str::before {
 	content: 'Str';
@@ -180,148 +216,49 @@
 	content: 'Luk';
 }
 #CharSelectV4 .pageinfo {
-	color: var(--fr-ink-2);
-}
-#CharSelectV4 .pageinfo .current {
-	color: var(--fr-focus);
-}
-
-/* Buttons */
-#CharSelectV4 .btn.delete,
-#CharSelectV4 .btn.canceldelete,
-#CharSelectV4 .btn.finaldelete,
-#CharSelectV4 .btn.ok {
-	box-sizing: border-box;
-	font-family: var(--fr-font);
-	font-size: 12px;
-	color: var(--fr-ink);
-	background: var(--fr-btn) !important;
-	border: 1px solid var(--fr-edge);
-	cursor: pointer;
-}
-#CharSelectV4 .btn.delete:hover,
-#CharSelectV4 .btn.canceldelete:hover,
-#CharSelectV4 .btn.finaldelete:hover {
-	background: var(--fr-btn-hover) !important;
-}
-#CharSelectV4 .btn.delete,
-#CharSelectV4 .btn.canceldelete,
-#CharSelectV4 .btn.finaldelete {
-	line-height: 22px;
-}
-#CharSelectV4 .btn.ok {
-	width: 131px;
-	height: 28px;
-	right: 27px;
-	padding-top: 0;
-	line-height: 26px;
-	color: var(--fr-primary-ink);
-	background: var(--fr-primary) !important;
-	border-color: var(--fr-primary);
-}
-#CharSelectV4 .btn.ok:hover {
-	text-shadow: none;
-	background: var(--fr-primary-hover) !important;
-}
-
-/* ==========================================================================
-   Cards layout: three large cards per page with page arrows, and the
-   selected character's details in a bar under them.
-   ========================================================================== */
-
-#CharSelectV4 .char_select_container {
-	flex-direction: column;
-	align-items: stretch;
-	padding: calc(var(--fr-title-h) + 12px) 40px 12px 40px;
-}
-
-/* One row of cards, scrolled a page (three cards) at a time */
-#CharSelectV4 .char_list {
-	flex: none;
-	flex-wrap: nowrap;
-	gap: 12px;
-	width: 582px;
-	min-width: 0;
-	max-width: none;
-	height: 236px;
-	max-height: none;
-	overflow-x: auto;
-	overflow-y: hidden;
-	scroll-snap-type: x mandatory;
-	scrollbar-width: none;
-}
-#CharSelectV4 .char_list::-webkit-scrollbar {
 	display: none;
 }
-#CharSelectV4 .char_canvas {
-	flex: none;
-	width: 186px;
-	height: 234px;
-	scroll-snap-align: start;
-	box-sizing: border-box;
-	background: var(--fr-field);
-	border: 1px solid var(--fr-edge);
-	cursor: pointer;
-}
-#CharSelectV4 .char_canvas:hover {
-	border-color: var(--fr-focus);
-}
-#CharSelectV4 .char_canvas.is-selected {
-	background: var(--fr-select);
-	border: 2px solid var(--fr-focus);
-}
-#CharSelectV4 .char_canvas canvas {
+
+/* ── Selected character (center) ─────────────────────────────── */
+#CharSelectV4 .showcase {
 	display: block;
-	margin: 4px auto 0;
-	background: transparent !important;
-	box-shadow: none;
+	position: fixed;
+	left: 50%;
+	top: 50%;
+	height: min(64vh, 560px);
+	width: auto;
+	aspect-ratio: 314 / 390;
+	transform: translate(-50%, -54%);
+	image-rendering: pixelated;
+	pointer-events: none;
+	z-index: 5;
 }
-#CharSelectV4 .char_canvas.is-selected canvas,
-#CharSelectV4 .char_canvas:hover canvas {
-	background: transparent !important;
-	box-shadow: none;
-}
-#CharSelectV4 .char_canvas .name {
-	bottom: 20px;
-	font-size: 13px;
-}
-#CharSelectV4 .char_canvas.is-filled::before {
-	content: attr(data-info);
-	position: absolute;
-	left: 0;
-	right: 0;
-	bottom: 5px;
-	text-align: center;
-	font-size: 11px;
-	color: var(--fr-ink-2);
-}
-#CharSelectV4 .char_canvas.is-empty .name {
-	display: none;
-}
-
-/* Page arrows on both sides of the cards */
 #CharSelectV4 .page_arrow {
 	display: block;
-	position: absolute;
-	top: calc(var(--fr-title-h) + 12px + 93px);
-	width: 26px;
-	height: 48px;
+	position: fixed;
+	top: 50%;
+	width: 48px;
+	height: 84px;
+	margin-top: -60px;
 	padding: 0;
-	font-size: 12px;
-	color: var(--fr-ink);
-	background: var(--fr-btn);
+	font-size: 22px;
+	color: var(--fr-title);
+	background: rgba(246, 249, 254, 0.85);
 	border: 1px solid var(--fr-edge);
+	box-shadow: 0 4px 14px rgba(24, 52, 104, 0.25);
 	cursor: pointer;
-	z-index: 20;
+	z-index: 10;
 }
 #CharSelectV4 .page_arrow:hover {
-	background: var(--fr-btn-hover);
+	color: var(--fr-title-ink);
+	background: var(--fr-title);
 }
+/* 300px from the center, but never over the side panels (stats end at 304px, roster at 324px) */
 #CharSelectV4 .page_prev {
-	left: 7px;
+	left: max(320px, calc(50% - 300px));
 }
 #CharSelectV4 .page_next {
-	right: 7px;
+	right: max(340px, calc(50% - 300px));
 }
 #CharSelectV4 .page_prev::after {
 	content: '\25C0';
@@ -330,91 +267,158 @@
 	content: '\25B6';
 }
 
-/* Details bar under the cards */
-#CharSelectV4 .charinfo {
-	width: 582px;
-	height: 112px;
+/* ── Roster (right) ──────────────────────────────────────────── */
+#CharSelectV4 .char_list {
+	position: fixed;
+	top: 16px;
+	right: 24px;
+	bottom: 96px;
+	width: 300px;
+	min-width: 0;
+	max-width: none;
+	height: auto;
 	max-height: none;
-	margin: 12px 0 0 0;
-	padding: 30px 10px 0 10px;
+	padding: 10px;
 	display: grid;
-	grid-template-columns: repeat(4, 1fr);
-	grid-auto-rows: 15px;
-	column-gap: 10px;
+	grid-template-columns: 1fr 1fr;
+	grid-auto-rows: 170px;
+	gap: 10px;
+	align-content: start;
+	overflow-x: hidden;
+	overflow-y: auto;
+	scrollbar-width: thin;
+	scrollbar-color: var(--fr-edge) transparent;
+	z-index: 10;
 }
-#CharSelectV4 .charinfo .map,
-#CharSelectV4 .charinfo .job,
-#CharSelectV4 .charinfo .lvl,
-#CharSelectV4 .charinfo .exp,
-#CharSelectV4 .charinfo .hp,
-#CharSelectV4 .charinfo .sp,
-#CharSelectV4 .charinfo .str,
-#CharSelectV4 .charinfo .agi,
-#CharSelectV4 .charinfo .vit,
-#CharSelectV4 .charinfo .int,
-#CharSelectV4 .charinfo .dex,
-#CharSelectV4 .charinfo .luk {
-	position: static;
+#CharSelectV4 .char_canvas {
+	position: relative;
 	width: auto;
-	height: 15px;
+	height: auto;
+	box-sizing: border-box;
+	background: var(--fr-field);
+	border: 1px solid var(--fr-edge);
 	overflow: hidden;
-	text-overflow: ellipsis;
+	cursor: pointer;
 }
-#CharSelectV4 .charinfo .map::before,
-#CharSelectV4 .charinfo .job::before,
-#CharSelectV4 .charinfo .lvl::before,
-#CharSelectV4 .charinfo .exp::before,
-#CharSelectV4 .charinfo .hp::before,
-#CharSelectV4 .charinfo .sp::before,
-#CharSelectV4 .charinfo .str::before,
-#CharSelectV4 .charinfo .agi::before,
-#CharSelectV4 .charinfo .vit::before,
-#CharSelectV4 .charinfo .int::before,
-#CharSelectV4 .charinfo .dex::before,
-#CharSelectV4 .charinfo .luk::before {
-	position: static;
-	display: inline-block;
-	width: 38px;
+#CharSelectV4 .char_canvas:hover {
+	border-color: var(--fr-focus);
 }
-#CharSelectV4 .pageinfo {
-	display: none;
+#CharSelectV4 .char_canvas.is-selected {
+	background: #fff6e2;
+	border: 3px solid var(--fr-primary);
 }
-
-/* Buttons in the details bar, bottom right, on one line with 10px between them.
-   Wide enough for the longest label ("Delete Reservation"); a longer translation is cut
-   with an ellipsis instead of spilling out of the button. */
-#CharSelectV4 .charinfo .btn.ok,
-#CharSelectV4 .charinfo .btn.delete,
-#CharSelectV4 .charinfo .btn.canceldelete,
-#CharSelectV4 .charinfo .btn.finaldelete {
-	top: auto;
-	bottom: 8px;
-	height: 26px;
-	padding: 0 8px;
-	line-height: 24px;
+#CharSelectV4 .char_canvas canvas {
+	display: block;
+	width: 100%;
+	height: auto;
+	margin: 0;
+	background: transparent !important;
+	box-shadow: none !important;
+}
+#CharSelectV4 .char_canvas .name {
+	bottom: 18px;
+	font-size: 12px;
+	font-weight: bold;
+	color: var(--fr-ink);
 	white-space: nowrap;
 	overflow: hidden;
 	text-overflow: ellipsis;
 }
-#CharSelectV4 .charinfo .btn.ok {
-	right: 10px;
-	width: 120px;
+#CharSelectV4 .char_canvas.is-filled::before {
+	content: attr(data-info);
+	position: absolute;
+	left: 0;
+	right: 0;
+	bottom: 4px;
+	text-align: center;
+	font-size: 10px;
+	color: var(--fr-ink-2);
+	white-space: nowrap;
 }
-#CharSelectV4 .charinfo .btn.delete,
-#CharSelectV4 .charinfo .btn.canceldelete {
-	right: 140px;
-	width: 150px;
+#CharSelectV4 .char_canvas.is-empty .name {
+	display: none;
 }
-#CharSelectV4 .charinfo .btn.finaldelete {
-	right: 300px;
-	width: 110px;
+#CharSelectV4 .char_canvas.is-empty::after {
+	content: '+ New';
+	position: absolute;
+	top: 50%;
+	left: 0;
+	right: 0;
+	transform: translateY(-50%);
+	text-align: center;
+	font-size: 13px;
+	color: var(--fr-ink-2);
+	pointer-events: none;
 }
-#CharSelectV4 .charinfo .map {
-	order: -1;
+#CharSelectV4 .char_canvas .job_icon {
+	top: 6px;
+	right: 6px;
 }
 
-/* A little bigger than the stock size; scaled around the center, so it stays centered */
-#CharSelectV4 .char_select_container {
-	transform: scale(1.15);
-	transform-origin: center center;
+/* ── START and delete (bottom right) ─────────────────────────── */
+#CharSelectV4 .btn.ok,
+#CharSelectV4 .btn.delete,
+#CharSelectV4 .btn.canceldelete,
+#CharSelectV4 .btn.finaldelete {
+	position: fixed;
+	box-sizing: border-box;
+	padding: 0 10px;
+	font-family: var(--fr-font);
+	white-space: nowrap;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	cursor: pointer;
+	z-index: 20;
+}
+#CharSelectV4 .btn.ok {
+	top: auto;
+	right: 24px;
+	bottom: 24px;
+	width: 300px;
+	height: 56px;
+	padding-top: 0;
+	font-size: 24px;
+	font-weight: bold;
+	letter-spacing: 0.12em;
+	line-height: 54px;
+	text-transform: uppercase;
+	color: var(--fr-primary-ink);
+	background: var(--fr-primary) !important;
+	border: 1px solid var(--fr-primary-hover);
+	box-shadow: 0 4px 14px rgba(24, 52, 104, 0.3);
+}
+#CharSelectV4 .btn.ok:hover {
+	text-shadow: none;
+	background: var(--fr-primary-hover) !important;
+}
+#CharSelectV4 .btn.delete,
+#CharSelectV4 .btn.canceldelete,
+#CharSelectV4 .btn.finaldelete {
+	top: auto;
+	bottom: 34px;
+	height: 36px;
+	font-size: 13px;
+	line-height: 34px;
+	color: var(--fr-ink);
+	background: rgba(246, 249, 254, 0.92) !important;
+	border: 1px solid var(--fr-edge);
+}
+#CharSelectV4 .btn.delete:hover,
+#CharSelectV4 .btn.canceldelete:hover,
+#CharSelectV4 .btn.finaldelete:hover {
+	background: var(--fr-btn-hover) !important;
+}
+#CharSelectV4 .btn.delete,
+#CharSelectV4 .btn.canceldelete {
+	right: 336px;
+	width: 170px;
+}
+#CharSelectV4 .btn.finaldelete {
+	right: 516px;
+	width: 120px;
+}
+
+/* Delete countdown on a slot */
+#CharSelectV4 .timedelete {
+	color: #c43c3c;
 }

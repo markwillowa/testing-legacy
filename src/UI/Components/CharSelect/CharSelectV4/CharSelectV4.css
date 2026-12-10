@@ -259,8 +259,9 @@
 	left: 55px;
 }
 
-/* Page arrows: only themes with a paged layout show them */
-#CharSelectV4 .page_arrow {
+/* Showcase canvas and arrows: only themes with a showcase layout show them */
+#CharSelectV4 .page_arrow,
+#CharSelectV4 .showcase {
 	display: none;
 }
 

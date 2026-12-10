@@ -108,6 +108,8 @@ export function createCharSelect(config) {
 	let shouldRunBackgroundChange = false;
 	let countdownInterval;
 	let _bgInterval = null;
+	// Large copy of the selected character, for themes with a showcase layout
+	let _showcase = null;
 
 	const render = gridLayout ? renderGrid : renderPaginated;
 	const moveCursorTo = gridLayout ? moveCursorToGrid : moveCursorToPaginated;
@@ -126,24 +128,25 @@ export function createCharSelect(config) {
 			root.querySelector('.canceldelete').addEventListener('click', removedelete);
 			root.querySelector('.finaldelete').addEventListener('click', suppress);
 
-			// Page arrows (shown by themes with a paged layout): scroll the slot list one page,
-			// wrapping around: next on the last page goes to the first, previous on the first to the last
-			const pageBy = direction => () => {
-				const list = root.querySelector('.char_list');
-				if (!list) {
+			// Arrows (shown by themes with a showcase layout): select the previous / next character,
+			// wrapping around at both ends; empty slots are skipped
+			const stepCharacter = direction => () => {
+				const filled = [];
+				for (let i = 0; i < _maxSlots; i++) {
+					if (_slots[i]) {
+						filled.push(i);
+					}
+				}
+				if (!filled.length) {
 					return;
 				}
-				const last = list.scrollWidth - list.clientWidth;
-				if (direction > 0 && list.scrollLeft >= last - 2) {
-					list.scrollTo({ left: 0, behavior: 'smooth' });
-				} else if (direction < 0 && list.scrollLeft <= 2) {
-					list.scrollTo({ left: last, behavior: 'smooth' });
-				} else {
-					list.scrollBy({ left: direction * list.clientWidth, behavior: 'smooth' });
-				}
+				const pos = filled.indexOf(_index);
+				const next = pos === -1 ? 0 : (pos + direction + filled.length) % filled.length;
+				moveCursorTo(filled[next]);
 			};
-			root.querySelector('.page_prev')?.addEventListener('click', pageBy(-1));
-			root.querySelector('.page_next')?.addEventListener('click', pageBy(1));
+			root.querySelector('.page_prev')?.addEventListener('click', stepCharacter(-1));
+			root.querySelector('.page_next')?.addEventListener('click', stepCharacter(1));
+			_showcase = root.querySelector('.showcase');
 
 			// Bind canvas
 			for (let i = 0; i < 15; i++) {
@@ -153,7 +156,8 @@ export function createCharSelect(config) {
 				}
 			}
 
-			root.querySelectorAll('canvas').forEach(canvas => {
+			// Slot canvases only: the showcase is copied from the selected slot in renderGrid
+			root.querySelectorAll('canvas:not(.showcase)').forEach(canvas => {
 				canvas.addEventListener('dblclick', () => {
 					if (_slots[_index]) {
 						connect();
@@ -1285,6 +1289,8 @@ export function createCharSelect(config) {
 			charinfo.querySelectorAll('div').forEach(div => {
 				div.textContent = '';
 			});
+			charinfo.dataset.name = '';
+			charinfo.querySelector('.lvl').dataset.joblevel = '';
 			root.querySelector('.delete').style.display = 'none';
 			root.querySelector('.canceldelete').style.display = 'none';
 			root.querySelector('.finaldelete').style.display = 'none';
@@ -1331,6 +1337,14 @@ export function createCharSelect(config) {
 		charinfo.querySelector('.int').textContent = info.Int;
 		charinfo.querySelector('.dex').textContent = info.Dex;
 		charinfo.querySelector('.luk').textContent = info.Luk;
+
+		// For themes that show the name, job level and HP / SP gauges in the info panel
+		const percent = (value, max) => (max > 0 ? Math.max(0, Math.min(100, Math.round((value * 100) / max))) : 0);
+		charinfo.dataset.name = info.name || '';
+		// On the level line itself: CSS attr() only reads the element's own attributes
+		charinfo.querySelector('.lvl').dataset.joblevel = info.joblevel ?? '';
+		charinfo.style.setProperty('--hp-perc', `${percent(info.hp, info.maxhp)}%`);
+		charinfo.style.setProperty('--sp-perc', `${percent(info.sp, info.maxsp)}%`);
 	}
 
 	function changeBackgroundEverySecond() {
@@ -1441,6 +1455,17 @@ export function createCharSelect(config) {
 					_entitySlots[idx + i].action = 2;
 				}
 				_entitySlots[idx + i].renderEntity();
+			}
+		}
+
+		// Showcase (theme layouts only): the selected slot's character, drawn large
+		if (_showcase && _showcase.offsetParent !== null) {
+			const showCtx = _showcase.getContext('2d');
+			showCtx.clearRect(0, 0, _showcase.width, _showcase.height);
+			const source = _ctx[_index - idx];
+			if (source && _slots[_index]) {
+				showCtx.imageSmoothingEnabled = false;
+				showCtx.drawImage(source.canvas, 0, 0, _showcase.width, _showcase.height);
 			}
 		}
 	}
