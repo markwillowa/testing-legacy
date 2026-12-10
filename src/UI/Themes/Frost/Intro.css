@@ -1,0 +1,211 @@
+/* Frost: roBrowser launcher (drop GRF / data files, settings, about).
+   The stock look is driven by the design tokens at the top of Intro.css, so most of it follows
+   from overriding those; the background is the theme picture (var(--theme-background)). */
+
+#intro {
+	--gold: var(--fr-primary);
+	--gold-bright: #6d93b8;
+	--gold-dark: var(--fr-primary-hover);
+	--bg-void: var(--fr-ink);
+	--bg-deep: var(--fr-panel);
+	--bg-panel: var(--fr-panel);
+	--bg-card: var(--fr-field);
+	--border-dim: rgba(74, 111, 147, 0.3);
+	--border-glow: rgba(74, 111, 147, 0.7);
+	--text-light: var(--fr-ink);
+	--text-muted: var(--fr-ink-2);
+	--radius: 0;
+	--radius-sm: 0;
+}
+
+#intro .intro {
+	font-family: var(--fr-font);
+	font-size-adjust: none;
+	background-color: var(--theme-background-color, var(--fr-title));
+	background-image: var(--theme-background, none);
+	background-size: cover;
+	background-position: center;
+}
+
+/* The stock animated background (bundled picture with particles) */
+#intro canvas {
+	display: none;
+}
+
+/* No "UNOFFICIAL" corner banner (the About screen still says the project is not affiliated) */
+#intro .ribbon {
+	display: none;
+}
+
+/* About and settings: square Frost buttons */
+#intro .btn_about,
+#intro .btn_settings {
+	color: var(--fr-ink);
+	background: var(--fr-btn);
+	border: 1px solid var(--fr-edge);
+	border-radius: 0;
+	transition: none;
+}
+#intro .btn_about:hover,
+#intro .btn_settings:hover {
+	color: var(--fr-ink);
+	background: var(--fr-btn-hover);
+	border-color: var(--fr-focus);
+	transform: none;
+}
+#intro .btn_about {
+	font-size: 18px;
+}
+#intro .btn_settings {
+	font-size: 22px;
+}
+
+/* Drop zone as a Frost window */
+#intro .drop-zone {
+	padding: calc(var(--fr-title-h) + 18px) 24px 22px;
+	background: var(--fr-panel);
+	border: 1px solid var(--fr-edge);
+	border-radius: 0;
+	backdrop-filter: none;
+}
+#intro .drop-zone::before {
+	content: 'Game files';
+	position: absolute;
+	top: 0;
+	left: 0;
+	right: 0;
+	height: var(--fr-title-h);
+	padding: 0 8px;
+	line-height: var(--fr-title-h);
+	text-align: left;
+	font-size: 12px;
+	color: var(--fr-title-ink);
+	background: var(--fr-title);
+}
+#intro .drop-zone::after {
+	content: '';
+	position: absolute;
+	top: calc(var(--fr-title-h) + 8px);
+	left: 8px;
+	right: 8px;
+	bottom: 8px;
+	border: 1px dashed var(--fr-edge);
+	pointer-events: none;
+}
+#intro .drop-zone:hover,
+#intro .drop-zone.dragover {
+	background: #e3eef8;
+	border-color: var(--fr-focus);
+	box-shadow: none;
+}
+#intro .drop-zone:hover::after,
+#intro .drop-zone.dragover::after {
+	border-color: var(--fr-focus);
+}
+#intro .drop-zone-icon {
+	display: none;
+}
+#intro .drop-zone-text {
+	font-size: 12px;
+	color: var(--fr-ink-2);
+}
+#intro .drop-zone-text strong {
+	color: var(--fr-ink);
+}
+#intro .msg {
+	color: var(--fr-ink);
+	text-shadow: none;
+}
+
+/* Start */
+#intro .btn_play {
+	padding: 0 40px;
+	height: 32px;
+	font-family: var(--fr-font);
+	font-size: 13px;
+	font-weight: normal;
+	letter-spacing: 0.08em;
+	color: var(--fr-primary-ink);
+	background: var(--fr-primary);
+	border: 1px solid var(--fr-primary);
+	border-radius: 0;
+	box-shadow: none;
+	transition: none;
+}
+#intro .btn_play:hover,
+#intro .btn_play:active {
+	background: var(--fr-primary-hover);
+	box-shadow: none;
+	transform: translateX(-50%);
+}
+
+/* Overlays */
+#intro .overlay {
+	background: rgba(230, 238, 246, 0.97);
+	color: var(--fr-ink);
+}
+#intro .loading-spinner {
+	border-color: var(--fr-btn-down);
+	border-top-color: var(--fr-primary);
+}
+#intro .loading-content,
+#intro .loading-text {
+	color: var(--fr-primary);
+}
+#intro .loading-content p,
+#intro .loading-text,
+#intro .gold-title,
+#intro .about-subtitle,
+#intro .settings-title,
+#intro .section-header span,
+#intro .settings .btn_save {
+	font-family: var(--fr-font);
+}
+#intro .gold-title,
+#intro .settings-title {
+	background: none;
+	-webkit-text-fill-color: var(--fr-ink);
+	color: var(--fr-ink);
+}
+
+/* Settings controls */
+#intro .settings-content input[type='text'],
+#intro .servers input,
+#intro .clientinfo,
+#intro .screensize {
+	color: var(--fr-ink);
+	background: var(--fr-field);
+	border: 1px solid var(--fr-edge);
+	border-radius: 0;
+}
+#intro .serverlist tbody tr:hover {
+	background: #e3eef8;
+}
+#intro .clean,
+#intro .settings .btn_add {
+	color: var(--fr-ink);
+	background: var(--fr-btn);
+	border: 1px solid var(--fr-edge);
+	border-radius: 0;
+}
+#intro .clean:hover,
+#intro .settings .btn_add:hover {
+	background: var(--fr-btn-hover);
+}
+#intro .settings .btn_save {
+	color: var(--fr-primary-ink);
+	background: var(--fr-primary);
+	border: 1px solid var(--fr-primary);
+	border-radius: 0;
+	box-shadow: none;
+	letter-spacing: 0.08em;
+}
+#intro .settings .btn_save:hover,
+#intro .settings .btn_save:active {
+	background: var(--fr-primary-hover);
+	box-shadow: none;
+	transform: none;
+}
+#intro .btn_delete {
+	border-radius: 0;
+}

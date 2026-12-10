@@ -18,13 +18,10 @@
 	border: 1px solid var(--fr-edge);
 }
 
+/* <ui-image> paints the GRF login picture onto this box's background: keep it off */
 #WinLogin .win_login {
 	position: relative;
-}
-
-/* The stock background picture from the GRF */
-#WinLogin ui-image {
-	display: none;
+	background-image: none !important;
 }
 
 /* Title bar */

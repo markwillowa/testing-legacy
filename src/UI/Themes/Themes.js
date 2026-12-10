@@ -24,6 +24,7 @@ import FrostWinLogin from './Frost/WinLogin.css?raw';
 import FrostCharSelect from './Frost/CharSelect.css?raw';
 import FrostCharCreate from './Frost/CharCreate.css?raw';
 import FrostWinPopup from './Frost/WinPopup.css?raw';
+import FrostIntro from './Frost/Intro.css?raw';
 
 /**
  * Registered themes: fonts to load in the page, a base sheet shared by every themed window, and
@@ -43,7 +44,25 @@ const THEMES = {
 	frost: {
 		fonts: null,
 		base: FrostBase,
+		// Login, launcher and loading screens: a picture stored in the client, not read from the GRF.
+		// Relative to the page; ROConfig.themeBackground replaces it. The color shows while it
+		// loads, or if the file is missing.
+		background: 'themes/frost/background.jpg',
+		backgroundColor: '#4a6f93',
+		// Loading box drawn under the background while maps and game files load
+		loadingBox: {
+			font: '12px "Trebuchet MS", Tahoma, Verdana, sans-serif',
+			title: 'Loading',
+			panel: '#f2f7fb',
+			edge: '#8eaac4',
+			titleBar: '#4a6f93',
+			titleInk: '#ffffff',
+			track: '#ffffff',
+			fill: '#4a6f93',
+			ink: '#1d3349'
+		},
 		components: {
+			Intro: FrostIntro,
 			WinLoginV2: FrostWinLogin,
 			CharSelectV4: FrostCharSelect,
 			CharCreatev4: FrostCharCreate,
@@ -94,7 +113,49 @@ export function getThemeCSS(componentName) {
 		return '';
 	}
 	ensureFonts(theme);
-	return theme.base + '\n' + sheet;
+	// Sheets reach the screen background through var(--theme-background)
+	const background = getThemeBackground();
+	const vars = background
+		? `:host { --theme-background: url("${background}"); --theme-background-color: ${theme.backgroundColor || 'black'}; }\n`
+		: '';
+	return vars + theme.base + '\n' + sheet;
+}
+
+/**
+ * Screen background of the active theme, as an absolute image URL.
+ * ROConfig.themeBackground (a path relative to the page, or a full URL) replaces the theme's own.
+ *
+ * @return {string|null} image URL, or null to use the GRF pictures
+ */
+export function getThemeBackground() {
+	const theme = getActiveTheme();
+	if (!theme || !theme.background) {
+		return null;
+	}
+	const path = Configs.get('themeBackground', '') || theme.background;
+	try {
+		return new URL(path, document.baseURI).href;
+	} catch {
+		return path;
+	}
+}
+
+/**
+ * @return {string|null} color shown under the theme's screen background
+ */
+export function getThemeBackgroundColor() {
+	const theme = getActiveTheme();
+	return (theme && theme.background && theme.backgroundColor) || null;
+}
+
+/**
+ * Loading box colors of the active theme.
+ *
+ * @return {object|null} colors and font, or null for the stock progress bar
+ */
+export function getThemeLoadingBox() {
+	const theme = getActiveTheme();
+	return (theme && theme.loadingBox) || null;
 }
 
 /**
@@ -105,4 +166,10 @@ export function getActiveThemeName() {
 	return theme ? String(Configs.get('theme')).toLowerCase() : '';
 }
 
-export default { getThemeCSS, getActiveThemeName };
+export default {
+	getThemeCSS,
+	getActiveThemeName,
+	getThemeBackground,
+	getThemeBackgroundColor,
+	getThemeLoadingBox
+};

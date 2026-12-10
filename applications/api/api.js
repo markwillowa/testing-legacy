@@ -370,7 +370,14 @@
 				this.config.height = this.config.height || '100%';
 
 				var frame = document.createElement('iframe');
-				frame.src = this.baseUrl + '?' + Math.random() + location.hash; // fix bug on firefox
+				// The theme rides along so api.html can style its pre-loader before the config message arrives
+				frame.src =
+					this.baseUrl +
+					'?' +
+					Math.random() +
+					(this.config.theme ? '&theme=' + encodeURIComponent(this.config.theme) : '') +
+					(this.config.themeBackground ? '&themebg=' + encodeURIComponent(this.config.themeBackground) : '') +
+					location.hash; // fix bug on firefox
 				frame.width = this.config.width;
 				frame.height = this.config.height;
 				frame.style.border = 'none';

@@ -20,10 +20,14 @@ window.ROConfigBase = {
 	application: 'ONLINE',
 	development: true,
 	// UI theme: 'classic' draws every window from the GRF interface files.
-	// 'frost' (icy white, steel blue) restyles login, character select and create, and message boxes;
-	// 'sugarplum' (pastel candy) the intro, server list and character creation.
-	// Windows a theme does not list keep the GRF look.
+	// 'frost' (icy white, steel blue) restyles the launcher, login, character select and create,
+	// message boxes and the loading screens; 'sugarplum' (pastel candy) the intro, server list and
+	// character creation. Windows a theme does not list keep the GRF look.
 	theme: 'frost',
+	// Screen background for the theme (launcher, login, character screens, loading). To change it,
+	// replace applications/pwa/themes/frost/background.jpg with your own picture (jpg or png) under
+	// the same name, or point this at another file. Absolute, because the game runs in an iframe.
+	themeBackground: window.location.origin + ROBasePath + 'applications/pwa/themes/frost/background.jpg',
 	// Game files (GRF) come from the testing-client server that serves this page (same origin).
 	remoteClient: window.location.origin + ROBasePath,
 	servers: [

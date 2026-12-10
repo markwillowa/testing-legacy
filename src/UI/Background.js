@@ -15,6 +15,7 @@ import DB from 'DB/DBManager.js';
 import Client from 'Core/Client.js';
 import Configs from 'Core/Configs.js';
 import PACKETVER from 'Network/PacketVerManager.js';
+import { getThemeBackground, getThemeBackgroundColor, getThemeLoadingBox } from 'UI/Themes/Themes.js';
 import { animateElement } from 'Utils/HtmlHelper.js';
 
 /**
@@ -142,7 +143,19 @@ class Background {
 		_container.style.backgroundImage = 'none';
 		render();
 
-		if (Array.isArray(filename)) {
+		// A theme with its own screen background replaces every GRF background (login, loading)
+		const themed = getThemeBackground();
+		if (themed) {
+			Object.assign(_container.style, {
+				backgroundImage: `url("${themed}")`,
+				backgroundColor: getThemeBackgroundColor() || 'black',
+				backgroundSize: 'cover',
+				backgroundPosition: 'center'
+			});
+			if (exist && callback) {
+				callback();
+			}
+		} else if (Array.isArray(filename)) {
 			let loadedCount = 0;
 			const total = filename.length;
 			const divs = [];
@@ -308,6 +321,12 @@ class Background {
 	static setPercent(percent) {
 		Background._progress = Math.min(Math.floor(percent), 100);
 
+		const box = getThemeLoadingBox();
+		if (box) {
+			drawThemedLoadingBox(box, percent);
+			return;
+		}
+
 		const width = 240;
 		const height = 15;
 		const x = Math.floor((_canvas.width - width) * 0.5);
@@ -329,6 +348,56 @@ class Background {
 		_ctx.fillStyle = 'rgb(255,255,0)';
 		_ctx.fillText(percent + '%', Math.floor((_canvas.width - _ctx.measureText(percent + '%').width) * 0.5), y + 11);
 	}
+}
+
+/**
+ * Loading box in the theme's colors: a small window with a title bar, a bar and the percent
+ *
+ * @param {object} box colors and font from the theme
+ * @param {number} percent
+ */
+function drawThemedLoadingBox(box, percent) {
+	const width = 300;
+	const height = 58;
+	const titleHeight = 18;
+	const x = Math.floor((_canvas.width - width) * 0.5);
+	const y = Math.floor(_canvas.height * 0.75);
+	const value = Math.max(0, Math.min(100, Math.floor(percent)));
+
+	_ctx.save();
+	_ctx.font = box.font;
+	_ctx.textBaseline = 'middle';
+
+	// Window and border
+	_ctx.fillStyle = box.edge;
+	_ctx.fillRect(x, y, width, height);
+	_ctx.fillStyle = box.panel;
+	_ctx.fillRect(x + 1, y + 1, width - 2, height - 2);
+
+	// Title bar
+	_ctx.fillStyle = box.titleBar;
+	_ctx.fillRect(x + 1, y + 1, width - 2, titleHeight);
+	_ctx.fillStyle = box.titleInk;
+	_ctx.fillText(box.title, x + 8, y + 1 + titleHeight / 2);
+
+	// Bar: border, track, fill
+	const barX = x + 10;
+	const barY = y + titleHeight + 12;
+	const barW = width - 20 - 44;
+	const barH = 12;
+	_ctx.fillStyle = box.edge;
+	_ctx.fillRect(barX, barY, barW, barH);
+	_ctx.fillStyle = box.track;
+	_ctx.fillRect(barX + 1, barY + 1, barW - 2, barH - 2);
+	_ctx.fillStyle = box.fill;
+	_ctx.fillRect(barX + 1, barY + 1, Math.floor(((barW - 2) * value) / 100), barH - 2);
+
+	// Percent, right of the bar
+	const label = `${value}%`;
+	_ctx.fillStyle = box.ink;
+	_ctx.fillText(label, x + width - 10 - _ctx.measureText(label).width, barY + barH / 2);
+
+	_ctx.restore();
 }
 
 /**

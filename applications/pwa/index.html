@@ -103,10 +103,61 @@
 				opacity: 0;
 				transition: opacity 0.3s ease;
 			}
+			/* Frost theme (theme: 'frost' in Config.js): the theme picture with a Frost loading box */
+			html[data-theme='frost'] #ro-preloader {
+				background: #4a6f93 var(--theme-background, none) center / cover no-repeat;
+			}
+			html[data-theme='frost'] #ro-preloader .pre-box {
+				display: flex;
+				flex-direction: column;
+				align-items: center;
+				width: 220px;
+				padding: 0 0 14px;
+				background: #f2f7fb;
+				border: 1px solid #8eaac4;
+			}
+			html[data-theme='frost'] #ro-preloader .pre-box::before {
+				content: 'Loading';
+				align-self: stretch;
+				height: 22px;
+				margin-bottom: 14px;
+				padding: 0 8px;
+				line-height: 22px;
+				font: 12px 'Trebuchet MS', Tahoma, Verdana, sans-serif;
+				color: #ffffff;
+				background: #4a6f93;
+			}
+			html[data-theme='frost'] #ro-preloader .pre-spinner {
+				width: 28px;
+				height: 28px;
+				margin: 0 0 8px;
+				border: 3px solid #b3cce3;
+				border-top-color: #4a6f93;
+			}
+			html[data-theme='frost'] #ro-preloader .pre-text {
+				margin: 0;
+				font: 12px 'Trebuchet MS', Tahoma, Verdana, sans-serif;
+				letter-spacing: 1px;
+				text-transform: none;
+				color: #1d3349;
+			}
 		</style>
 
 		<script type="text/javascript" src="../api/api.js"></script>
 		<script type="text/javascript" src="Config.js"></script>
+		<script type="text/javascript">
+			// Tag the page with the configured theme so the pre-loader can follow it before any JS module loads
+			(function () {
+				var config = window.ROConfigBase || {};
+				var theme = String(config.theme || '').toLowerCase();
+				var root = document.documentElement;
+				root.setAttribute('data-theme', theme);
+				if (theme === 'frost') {
+					var picture = config.themeBackground || 'themes/frost/background.jpg';
+					root.style.setProperty('--theme-background', 'url("' + new URL(picture, document.baseURI).href + '")');
+				}
+			})();
+		</script>
 		<script type="text/javascript">
 			// Load optional Config.local.js for overrides (fails silently if not present)
 			(function () {
@@ -195,13 +246,15 @@
 	<body>
 		<!-- Pre-loader: aparece ANTES de qualquer JS carregar -->
 		<div id="ro-preloader">
-			<div class="pre-spinner"></div>
-			<p class="pre-text">
-				<span style="--i: 0">L</span><span style="--i: 1">o</span><span style="--i: 2">a</span
-				><span style="--i: 3">d</span><span style="--i: 4">i</span><span style="--i: 5">n</span
-				><span style="--i: 6">g</span><span style="--i: 7">.</span><span style="--i: 8">.</span
-				><span style="--i: 9">.</span>
-			</p>
+			<div class="pre-box">
+				<div class="pre-spinner"></div>
+				<p class="pre-text">
+					<span style="--i: 0">L</span><span style="--i: 1">o</span><span style="--i: 2">a</span
+					><span style="--i: 3">d</span><span style="--i: 4">i</span><span style="--i: 5">n</span
+					><span style="--i: 6">g</span><span style="--i: 7">.</span><span style="--i: 8">.</span
+					><span style="--i: 9">.</span>
+				</p>
+			</div>
 		</div>
 
 		<div id="robrowser">Initializing roBrowser...</div>
