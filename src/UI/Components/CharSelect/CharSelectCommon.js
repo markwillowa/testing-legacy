@@ -110,6 +110,8 @@ export function createCharSelect(config) {
 	let _bgInterval = null;
 	// Large copy of the selected character, for themes with a showcase layout
 	let _showcase = null;
+	// Its visible area in the slot canvas: which slot, when it was measured
+	const _showcaseBox = { index: -1, time: 0, box: null };
 
 	const render = gridLayout ? renderGrid : renderPaginated;
 	const moveCursorTo = gridLayout ? moveCursorToGrid : moveCursorToPaginated;
@@ -574,6 +576,12 @@ export function createCharSelect(config) {
 			_entitySlots[character.CharNum].effectState =
 				_entitySlots[character.CharNum]._effectState & ~StatusConst.EffectState.INVISIBLE;
 			_entitySlots[character.CharNum].hideShadow = true;
+			// Stand still on the first frame: no idle animation moving the character around
+			_entitySlots[character.CharNum].setAction({
+				action: _entitySlots[character.CharNum].ACTION.IDLE,
+				frame: 0,
+				play: false
+			});
 
 			Component.updateCharSlot(character.CharNum);
 			return;
@@ -1458,17 +1466,77 @@ export function createCharSelect(config) {
 			}
 		}
 
-		// Showcase (theme layouts only): the selected slot's character, drawn large
+		// Showcase (theme layouts only): the selected slot's character, drawn large and centered.
+		// Only the character's visible pixels are copied, centered in the showcase at one fixed
+		// scale, so every character sits in the middle whatever its size or headgear.
 		if (_showcase && _showcase.offsetParent !== null) {
 			const showCtx = _showcase.getContext('2d');
 			showCtx.clearRect(0, 0, _showcase.width, _showcase.height);
 			const source = _ctx[_index - idx];
 			if (source && _slots[_index]) {
-				showCtx.imageSmoothingEnabled = false;
-				showCtx.drawImage(source.canvas, 0, 0, _showcase.width, _showcase.height);
+				// The character stands still, so measure it again only on a new selection or a few
+				// times a second (its sprites and headgear finish loading after it appears)
+				const now = Date.now();
+				if (_showcaseBox.index !== _index || now - _showcaseBox.time > 300) {
+					_showcaseBox.index = _index;
+					_showcaseBox.time = now;
+					_showcaseBox.box = contentBox(source);
+				}
+				const box = _showcaseBox.box;
+				if (box) {
+					const scale = _showcase.width / source.canvas.width;
+					const w = box.w * scale;
+					const h = box.h * scale;
+					showCtx.imageSmoothingEnabled = false;
+					showCtx.drawImage(
+						source.canvas,
+						box.x,
+						box.y,
+						box.w,
+						box.h,
+						Math.round((_showcase.width - w) / 2),
+						Math.round((_showcase.height - h) / 2),
+						Math.round(w),
+						Math.round(h)
+					);
+				}
 			}
 		}
 	}
+
+	/**
+	 * Bounding box of the non-transparent pixels of a slot canvas
+	 *
+	 * @param {CanvasRenderingContext2D} ctx
+	 * @return {{x: number, y: number, w: number, h: number}|null} null when the canvas is empty
+	 */
+	function contentBox(ctx) {
+		const { width, height } = ctx.canvas;
+		let data;
+		try {
+			data = ctx.getImageData(0, 0, width, height).data;
+		} catch {
+			return { x: 0, y: 0, w: width, h: height };
+		}
+		let minX = width;
+		let minY = height;
+		let maxX = -1;
+		let maxY = -1;
+		for (let y = 0; y < height; y++) {
+			const row = y * width * 4;
+			for (let x = 0; x < width; x++) {
+				if (data[row + x * 4 + 3] > 8) {
+					if (x < minX) minX = x;
+					if (x > maxX) maxX = x;
+					if (y < minY) minY = y;
+					if (y > maxY) maxY = y;
+				}
+			}
+		}
+		return maxX < 0 ? null : { x: minX, y: minY, w: maxX - minX + 1, h: maxY - minY + 1 };
+	}
+
+	Component.contentBox = contentBox;
 
 	/**
 	 * Create component and export it

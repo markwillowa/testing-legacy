@@ -238,7 +238,7 @@
 	height: min(64vh, 560px);
 	width: auto;
 	aspect-ratio: 314 / 390;
-	transform: translate(-50%, -54%);
+	transform: translate(-50%, -50%);
 	image-rendering: pixelated;
 	pointer-events: none;
 	z-index: 5;
