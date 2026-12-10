@@ -77827,6 +77827,7 @@ function init$15(packetver) {
 		packets_len = Lengths.init(packetver);
 		packets_len[2431] = packets_len[2431] || -1;
 		packets_len[2432] = packets_len[2432] || 7;
+		packets_len[3313] = packets_len[3313] || -1;
 		console.log("%c[Network] Packet Length initialized ", "color:#007000", packetver);
 	} else console.error(`[Network] Failed to load packet lengths for year ${selectedYear} (path: ${modulePath})`);
 }
@@ -78344,6 +78345,7 @@ var init_Themes = __esmMin((() => {
 					SkillListV2: SkillList_default$3,
 					ShortCut: ShortCut_default$3
 				}),
+				AIControl: "/* Frost tokens for the AI Control window */",
 				Intro: Intro_default$3,
 				WinLoginV2: WinLogin_default$3,
 				CharSelectV4: CharSelect_default$3,
@@ -113623,6 +113625,25 @@ var init_PacketStructure = __esmMin((() => {
 		pkt_buf.writeUChar(this.type);
 		return pkt_buf;
 	};
+	/**
+	* Export
+	*/
+	PACKET.CZ.AI_CONTROL = function PACKET_CZ_AI_CONTROL() {
+		this.text = "";
+	};
+	PACKET.CZ.AI_CONTROL.prototype.build = function() {
+		const pkt_len = 4 + this.text.length + 1;
+		const pkt_buf = new BinaryWriter(pkt_len);
+		pkt_buf.writeShort(3312);
+		pkt_buf.writeShort(pkt_len);
+		pkt_buf.writeString(this.text);
+		return pkt_buf;
+	};
+	PACKET.ZC.AI_STATE = function PACKET_ZC_AI_STATE(fp, end) {
+		this.open = fp.readUChar();
+		this.text = fp.readString(end - fp.tell());
+	};
+	PACKET.ZC.AI_STATE.size = -1;
 }));
 // src/Network/PacketVersions.js
 var PacketVersions_default;
@@ -147800,7 +147821,8 @@ var init_PacketRegister = __esmMin((() => {
 		2975: PACKET.ZC.RESPONSE_ENCHANT,
 		2786: PACKET.ZC.UI_OPEN,
 		2509: PACKET.ZC.MSG_COLOR,
-		2842: PACKET.ZC.USESKILL_ACK3
+		2842: PACKET.ZC.USESKILL_ACK3,
+		3313: PACKET.ZC.AI_STATE
 	};
 }));
 // src/Network/PacketCrypt.js
@@ -150333,14 +150355,14 @@ function sendPacket(Packet) {
 	}
 	if (Configs.get("logPackets", true)) console.log("%c[Network] Send:", "color:#007070", Packet);
 	if (_socket && _socket.isZone) PacketCrypt_default.process(pkt.view);
-	send(pkt.buffer);
+	send$1(pkt.buffer);
 }
 /**
 * Send buffer to the server
 *
 * @param {ArrayBuffer} buffer
 */
-function send(buffer) {
+function send$1(buffer) {
 	if (_socket) _socket.send(buffer);
 }
 /**
@@ -150672,7 +150694,7 @@ var init_NetworkManager = __esmMin((() => {
 		for (i = 0; i < count; ++i) registerPacket(keys[i], PacketRegister_default[keys[i]]);
 		return {
 			sendPacket,
-			send,
+			send: send$1,
 			setPing,
 			connect,
 			hookPacket,
@@ -153639,8 +153661,8 @@ var init_ShortCutControls = __esmMin((() => {
 			shift: false
 		},
 		cust: false,
-		component: "Inventory",
-		cmd: "AI_CONTROL"
+		component: "AIControl",
+		cmd: "TOGGLE"
 	};
 	ShortCuts$2.Macro1 = {
 		init: {
@@ -154212,10 +154234,10 @@ function resize$5(height) {
 	if (list) list.style.height = height * 32 - 31 + "px";
 	const inner = root.querySelector("#ChatBoxSettings");
 	if (inner) ChatBoxSettings._host.style.height = inner.offsetHeight + "px";
-	_preferences$43.height = height;
-	_preferences$43.save();
+	_preferences$44.height = height;
+	_preferences$44.save();
 }
-var ChatBoxSettings, _preferences$43, ChatBoxSettings_default;
+var ChatBoxSettings, _preferences$44, ChatBoxSettings_default;
 var init_ChatBoxSettings = __esmMin((() => {
 	init_DBManager();
 	init_Preferences$1();
@@ -154237,7 +154259,7 @@ var init_ChatBoxSettings = __esmMin((() => {
 	ChatBoxSettings.isOpen = false;
 	ChatBoxSettings.tabOption = [];
 	ChatBoxSettings.activeTab = 0;
-	_preferences$43 = Preferences.get("ChatBoxSettings", {
+	_preferences$44 = Preferences.get("ChatBoxSettings", {
 		x: 480,
 		y: 200,
 		width: 7,
@@ -154270,10 +154292,10 @@ var init_ChatBoxSettings = __esmMin((() => {
 	* Once in HTML
 	*/
 	ChatBoxSettings.onAppend = function onAppend() {
-		resize$5(_preferences$43.height);
+		resize$5(_preferences$44.height);
 		const rect = this._host.getBoundingClientRect();
-		this._host.style.top = Math.min(Math.max(0, _preferences$43.y), Renderer.height - rect.height) + "px";
-		this._host.style.left = Math.min(Math.max(0, _preferences$43.x), Renderer.width - rect.width) + "px";
+		this._host.style.top = Math.min(Math.max(0, _preferences$44.y), Renderer.height - rect.height) + "px";
+		this._host.style.left = Math.min(Math.max(0, _preferences$44.x), Renderer.width - rect.width) + "px";
 		this._host.style.display = "none";
 	};
 	/**
@@ -154308,9 +154330,9 @@ var init_ChatBoxSettings = __esmMin((() => {
 		updateAllOn();
 	};
 	ChatBoxSettings.onRemove = function onRemove() {
-		_preferences$43.y = parseInt(this._host.style.top, 10) || 0;
-		_preferences$43.x = parseInt(this._host.style.left, 10) || 0;
-		_preferences$43.save();
+		_preferences$44.y = parseInt(this._host.style.top, 10) || 0;
+		_preferences$44.x = parseInt(this._host.style.left, 10) || 0;
+		_preferences$44.save();
 	};
 	ChatBoxSettings.mouseMode = GUIComponent.MouseMode.STOP;
 	ChatBoxSettings_default = UIManager.addComponent(ChatBoxSettings);
@@ -154518,8 +154540,8 @@ function onChangeTargetMessage(type) {
 }
 function setChatFontScale(scale) {
 	return function setChatFontScaleClosure() {
-		_preferences$42.fontScale = clampChatFontScale(scale);
-		_preferences$42.save();
+		_preferences$43.fontScale = clampChatFontScale(scale);
+		_preferences$43.save();
 		ChatBox.applyFontScale();
 	};
 }
@@ -154583,7 +154605,7 @@ function makeResizableDiv() {
 		window.addEventListener("mouseup", stopResize);
 	});
 }
-var MAX_MSG, MAX_LENGTH, MAGIC_NUMBER, _historyMessage, _historyNickName, _heightIndex, _messageBuffer, _rafScheduled, _preferences$42, ChatBox, ITEM_LINK, ChatBox_default;
+var MAX_MSG, MAX_LENGTH, MAGIC_NUMBER, _historyMessage, _historyNickName, _heightIndex, _messageBuffer, _rafScheduled, _preferences$43, ChatBox, ITEM_LINK, ChatBox_default;
 var init_ChatBox = __esmMin((() => {
 	init_DBManager();
 	init_Renderer();
@@ -154613,7 +154635,7 @@ var init_ChatBox = __esmMin((() => {
 	_heightIndex = 2;
 	_messageBuffer = [];
 	_rafScheduled = false;
-	_preferences$42 = Preferences.get("ChatBox", {
+	_preferences$43 = Preferences.get("ChatBox", {
 		x: 0,
 		y: 1e400,
 		height: 2,
@@ -154698,15 +154720,15 @@ var init_ChatBox = __esmMin((() => {
 	ChatBox.init = function init() {
 		const root = _root$19();
 		if (!ContextMenu_default.__loaded) ContextMenu_default.prepare();
-		_heightIndex = _preferences$42.height - 1;
+		_heightIndex = _preferences$43.height - 1;
 		ChatBox.updateHeight();
 		ChatBox.applyFontScale();
-		this._host.style.top = `${Math.min(Math.max(0, _preferences$42.y - (this._host.offsetHeight || 0)), Renderer.height - (this._host.offsetHeight || 0))}px`;
-		this._host.style.left = `${Math.min(Math.max(0, _preferences$42.x), Renderer.width - (this._host.offsetWidth || 0))}px`;
-		this.magnet.TOP = _preferences$42.magnet_top;
-		this.magnet.BOTTOM = _preferences$42.magnet_bottom;
-		this.magnet.LEFT = _preferences$42.magnet_left;
-		this.magnet.RIGHT = _preferences$42.magnet_right;
+		this._host.style.top = `${Math.min(Math.max(0, _preferences$43.y - (this._host.offsetHeight || 0)), Renderer.height - (this._host.offsetHeight || 0))}px`;
+		this._host.style.left = `${Math.min(Math.max(0, _preferences$43.x), Renderer.width - (this._host.offsetWidth || 0))}px`;
+		this.magnet.TOP = _preferences$43.magnet_top;
+		this.magnet.BOTTOM = _preferences$43.magnet_bottom;
+		this.magnet.LEFT = _preferences$43.magnet_left;
+		this.magnet.RIGHT = _preferences$43.magnet_right;
 		this.draggable(".input");
 		this.draggable(".battlemode");
 		root.querySelectorAll(".input, .chat-function, .battlemode, .event_add_cursor").forEach((el) => {
@@ -155018,13 +155040,13 @@ var init_ChatBox = __esmMin((() => {
 			ChatBox.toggleChatBattleOption();
 		});
 		ChatBoxSettings_default.append();
-		if (_preferences$42.tabs.length > 0 && _preferences$42.tabs.length == _preferences$42.tabOption.length) {
-			for (let i = 0; i < _preferences$42.tabs.length; i++) if (_preferences$42.tabs[i]) {
-				const tabName = _preferences$42.tabs[i].name;
-				const tabSettings = _preferences$42.tabOption[i];
+		if (_preferences$43.tabs.length > 0 && _preferences$43.tabs.length == _preferences$43.tabOption.length) {
+			for (let i = 0; i < _preferences$43.tabs.length; i++) if (_preferences$43.tabs[i]) {
+				const tabName = _preferences$43.tabs[i].name;
+				const tabSettings = _preferences$43.tabOption[i];
 				ChatBox.addNewTab(tabName, tabSettings);
 			}
-			if (_preferences$42.activeTab !== void 0 && ChatBox.tabs[_preferences$42.activeTab]) ChatBox.switchTab(_preferences$42.activeTab);
+			if (_preferences$43.activeTab !== void 0 && ChatBox.tabs[_preferences$43.activeTab]) ChatBox.switchTab(_preferences$43.activeTab);
 		} else {
 			const firstTab = ChatBox.addNewTab(DB.getMessage(1291), [
 				ChatBox.FILTER.PUBLIC_LOG,
@@ -155179,17 +155201,17 @@ var init_ChatBox = __esmMin((() => {
 	* Stop custom scroll
 	*/
 	ChatBox.onRemove = function OnRemove() {
-		_preferences$42.y = (parseInt(this._host.style.top, 10) || 0) + (this._host.offsetHeight || 0);
-		_preferences$42.x = parseInt(this._host.style.left, 10) || 0;
-		_preferences$42.height = _heightIndex;
-		_preferences$42.magnet_top = this.magnet.TOP;
-		_preferences$42.magnet_bottom = this.magnet.BOTTOM;
-		_preferences$42.magnet_left = this.magnet.LEFT;
-		_preferences$42.magnet_right = this.magnet.RIGHT;
-		_preferences$42.tabs = this.tabs;
-		_preferences$42.tabOption = ChatBoxSettings_default.tabOption;
-		_preferences$42.activeTab = this.activeTab;
-		_preferences$42.save();
+		_preferences$43.y = (parseInt(this._host.style.top, 10) || 0) + (this._host.offsetHeight || 0);
+		_preferences$43.x = parseInt(this._host.style.left, 10) || 0;
+		_preferences$43.height = _heightIndex;
+		_preferences$43.magnet_top = this.magnet.TOP;
+		_preferences$43.magnet_bottom = this.magnet.BOTTOM;
+		_preferences$43.magnet_left = this.magnet.LEFT;
+		_preferences$43.magnet_right = this.magnet.RIGHT;
+		_preferences$43.tabs = this.tabs;
+		_preferences$43.tabOption = ChatBoxSettings_default.tabOption;
+		_preferences$43.activeTab = this.activeTab;
+		_preferences$43.save();
 	};
 	/**
 	* @param {number} key id to check
@@ -155523,14 +155545,14 @@ var init_ChatBox = __esmMin((() => {
 	};
 	ChatBox.applyFontScale = function applyFontScale() {
 		const root = _root$19();
-		const scale = clampChatFontScale(_preferences$42.fontScale || 1);
+		const scale = clampChatFontScale(_preferences$43.fontScale || 1);
 		const baseFont = 12;
 		const baseLineHeight = 14;
 		const baseInputLineHeight = 18;
 		const fontSize = Math.max(10, Math.round(baseFont * scale));
 		const lineHeight = Math.max(12, Math.round(baseLineHeight * scale));
 		const inputLineHeight = Math.max(14, Math.round(baseInputLineHeight * scale));
-		_preferences$42.fontScale = scale;
+		_preferences$43.fontScale = scale;
 		root.querySelectorAll(".content").forEach((el) => {
 			el.style.fontSize = `${fontSize}px`;
 			el.style.lineHeight = `${lineHeight}px`;
@@ -155630,7 +155652,7 @@ function onClose$8(e) {
 	} catch (_error) {}
 	_BOOK_INFORMATION["book_open"] = false;
 	_BOOK_INFORMATION.save();
-	if (_preferences$41.show) MakeReadBook.onRemove();
+	if (_preferences$42.show) MakeReadBook.onRemove();
 }
 function page() {
 	const root = MakeReadBook.getRoot();
@@ -155650,7 +155672,7 @@ function adjustButtons$1() {
 	const prevBtn = root.querySelector(".previous_btn");
 	if (prevBtn) prevBtn.disabled = _BOOK_INFORMATION["pagesize"] <= 1 || _BOOK_INFORMATION["page"] == 0;
 }
-var sleepNow, MakeReadBook, _BOOK_INFORMATION, _preferences$41, MakeReadBook_default;
+var sleepNow, MakeReadBook, _BOOK_INFORMATION, _preferences$42, MakeReadBook_default;
 var init_MakeReadBook = __esmMin((() => {
 	init_DBManager();
 	init_Preferences$1();
@@ -155682,7 +155704,7 @@ var init_MakeReadBook = __esmMin((() => {
 	* Store MakeReadBook items
 	*/
 	MakeReadBook.list = [];
-	_preferences$41 = Preferences.get("MakeReadBook", {
+	_preferences$42 = Preferences.get("MakeReadBook", {
 		x: 0,
 		y: 172,
 		width: 7,
@@ -155823,7 +155845,7 @@ var init_MakeReadBook = __esmMin((() => {
 		});
 	};
 	MakeReadBook.highlighter = async function highlighter() {
-		if (_preferences$41.show) onClose$8();
+		if (_preferences$42.show) onClose$8();
 		let index = _BOOK_INFORMATION["bookmark_activated"] ? _BOOK_INFORMATION["bookmark_activated_page"] : 0;
 		let newText = "";
 		for (; index < _BOOK_INFORMATION["contents"].length; index++) newText = newText + "\n" + _BOOK_INFORMATION["contents"][index];
@@ -155834,12 +155856,12 @@ var init_MakeReadBook = __esmMin((() => {
 	*/
 	MakeReadBook.onAppend = function OnAppend() {
 		this._host.style.display = "";
-		this._host.style.top = `${Math.min(Math.max(0, _preferences$41.y), Renderer.height - 455)}px`;
-		this._host.style.left = `${Math.min(Math.max(0, _preferences$41.x), Renderer.width - 555)}px`;
+		this._host.style.top = `${Math.min(Math.max(0, _preferences$42.y), Renderer.height - 455)}px`;
+		this._host.style.left = `${Math.min(Math.max(0, _preferences$42.x), Renderer.width - 555)}px`;
 		_BOOK_INFORMATION["book_open"] = true;
 		_BOOK_INFORMATION.save();
-		_preferences$41.show = true;
-		_preferences$41.save();
+		_preferences$42.show = true;
+		_preferences$42.save();
 		const root = MakeReadBook.getRoot();
 		this.draggable(root.querySelector(".titlebar"));
 	};
@@ -155848,19 +155870,19 @@ var init_MakeReadBook = __esmMin((() => {
 	*/
 	MakeReadBook.onRemove = function OnRemove() {
 		try {
-			if (_preferences$41.show) this._host.style.display = "none";
-			_preferences$41.show = this._host.style.display !== "none";
-			_preferences$41.reduce = false;
-			_preferences$41.y = parseInt(this._host.style.top, 10) || 0;
-			_preferences$41.x = parseInt(this._host.style.left, 10) || 0;
-			_preferences$41.magnet_top = this.magnet.TOP;
-			_preferences$41.magnet_bottom = this.magnet.BOTTOM;
-			_preferences$41.magnet_left = this.magnet.LEFT;
-			_preferences$41.magnet_right = this.magnet.RIGHT;
-			_preferences$41.save();
+			if (_preferences$42.show) this._host.style.display = "none";
+			_preferences$42.show = this._host.style.display !== "none";
+			_preferences$42.reduce = false;
+			_preferences$42.y = parseInt(this._host.style.top, 10) || 0;
+			_preferences$42.x = parseInt(this._host.style.left, 10) || 0;
+			_preferences$42.magnet_top = this.magnet.TOP;
+			_preferences$42.magnet_bottom = this.magnet.BOTTOM;
+			_preferences$42.magnet_left = this.magnet.LEFT;
+			_preferences$42.magnet_right = this.magnet.RIGHT;
+			_preferences$42.save();
 		} catch (_error) {
-			_preferences$41.show = false;
-			_preferences$41.save();
+			_preferences$42.show = false;
+			_preferences$42.save();
 		}
 	};
 	/**
@@ -169406,7 +169428,7 @@ function message(id) {
 * @param {number} itemId
 * @return {string}
 */
-function itemName(itemId) {
+function itemName$1(itemId) {
 	const info = DB.getItemInfo(itemId);
 	if (!info || info === DB.getItemInfo(-1)) return "";
 	return info.identifiedDisplayName || "";
@@ -169553,7 +169575,7 @@ var init_PrivateAirship = __esmMin((() => {
 		let row = 0;
 		for (let i = 0; i < items.length; i++) {
 			const itemId = items[i];
-			const name = itemName(itemId);
+			const name = itemName$1(itemId);
 			if (!name) continue;
 			row++;
 			const button = document.createElement("div");
@@ -173389,7 +173411,7 @@ function onClose$7() {
 	hideTooltip();
 	WorldMap._host.style.display = "none";
 }
-var WorldMap, _preferences$40, _partyMembersByMap, _hoveredSection, _activeWorldMapData, _navigationRoute, _routeListenerAttached, _worldRouteIconURI, C_TITLEBARHEIGHT, C_BASEWIDTH, C_BASEHEIGHT, C_ASPECTX, C_ASPECTY, WorldMap_default;
+var WorldMap, _preferences$41, _partyMembersByMap, _hoveredSection, _activeWorldMapData, _navigationRoute, _routeListenerAttached, _worldRouteIconURI, C_TITLEBARHEIGHT, C_BASEWIDTH, C_BASEHEIGHT, C_ASPECTX, C_ASPECTY, WorldMap_default;
 var init_WorldMap = __esmMin((() => {
 	init_DBManager();
 	init_Client();
@@ -173412,7 +173434,7 @@ var init_WorldMap = __esmMin((() => {
 	WorldMap = new GUIComponent("WorldMap", WorldMap_default$1);
 	WorldMap.responsiveMode = "fixed";
 	WorldMap.render = () => WorldMap_default$2;
-	_preferences$40 = Preferences.get("WorldMap", {
+	_preferences$41 = Preferences.get("WorldMap", {
 		x: 0,
 		y: 0,
 		width: window.innerWidth,
@@ -173460,7 +173482,7 @@ var init_WorldMap = __esmMin((() => {
 			document.addEventListener("roBrowserNavigationRouteChanged", onNavigationRouteChanged);
 			_routeListenerAttached = true;
 		}
-		if (!_preferences$40.show) this._host.style.display = "none";
+		if (!_preferences$41.show) this._host.style.display = "none";
 		this.settings = {
 			episode: 98,
 			add: [],
@@ -173490,12 +173512,12 @@ var init_WorldMap = __esmMin((() => {
 		_navigationRoute = null;
 		clearWorldMapServiceState();
 		hideTooltip();
-		_preferences$40.show = this._host.style.display !== "none";
-		_preferences$40.y = 0;
-		_preferences$40.x = 0;
-		_preferences$40.width = 0;
-		_preferences$40.height = 0;
-		_preferences$40.save();
+		_preferences$41.show = this._host.style.display !== "none";
+		_preferences$41.y = 0;
+		_preferences$41.x = 0;
+		_preferences$41.width = 0;
+		_preferences$41.height = 0;
+		_preferences$41.save();
 	};
 	/**
 	* Show/Hide UI
@@ -174073,7 +174095,7 @@ function initResizable(instance) {
 		window.addEventListener("mouseup", stopResize);
 	});
 }
-var WhisperBox, _preferences$39;
+var WhisperBox, _preferences$40;
 var init_WhisperBox = __esmMin((() => {
 	init_DBManager();
 	init_UIManager();
@@ -174110,7 +174132,7 @@ var init_WhisperBox = __esmMin((() => {
 		open1to1Friend: true,
 		alarm1to1: true
 	}, 1);
-	_preferences$39 = WhisperBox.preferences;
+	_preferences$40 = WhisperBox.preferences;
 	WhisperBox.mouseMode = GUIComponent.MouseMode.STOP;
 	WhisperBox.captureKeyEvents = true;
 	/**
@@ -174143,7 +174165,7 @@ var init_WhisperBox = __esmMin((() => {
 			this.instances[nickname].focus();
 			return this.instances[nickname];
 		}
-		if (_preferences$39.alarm1to1 && bHasMessage) SoundManager.play("¹öÆ°¼Ò¸®.wav");
+		if (_preferences$40.alarm1to1 && bHasMessage) SoundManager.play("¹öÆ°¼Ò¸®.wav");
 		const instance = this.clone(nickname);
 		instance.nickname = nickname;
 		instance.name = `WhisperBox:${nickname}`;
@@ -174241,8 +174263,8 @@ var init_WhisperBox = __esmMin((() => {
 		initResizable(instance);
 		const offset = this._spawnCounter % 10 * 20;
 		this._spawnCounter++;
-		instance._host.style.top = `${Math.min(Math.max(0, _preferences$39.y + offset), Renderer.height - 156)}px`;
-		instance._host.style.left = `${Math.min(Math.max(0, _preferences$39.x + offset), Renderer.width - 280)}px`;
+		instance._host.style.top = `${Math.min(Math.max(0, _preferences$40.y + offset), Renderer.height - 156)}px`;
+		instance._host.style.left = `${Math.min(Math.max(0, _preferences$40.x + offset), Renderer.width - 280)}px`;
 		this.instances[nickname] = instance;
 		return instance;
 	};
@@ -204434,9 +204456,9 @@ function onClickClose$2(e) {
 	e.stopImmediatePropagation();
 	Rodex.openType = 0;
 	Rodex.closeRodexBox();
-	_preferences$38.y = parseInt(Rodex._host.style.top, 10);
-	_preferences$38.x = parseInt(Rodex._host.style.left, 10);
-	_preferences$38.save();
+	_preferences$39.y = parseInt(Rodex._host.style.top, 10);
+	_preferences$39.x = parseInt(Rodex._host.style.left, 10);
+	_preferences$39.save();
 	Rodex._host.style.display = "none";
 }
 function onClickRefresh(e) {
@@ -204532,7 +204554,7 @@ function onClickReplyMail(e) {
 	const sender = e.currentTarget.getAttribute("sender");
 	Rodex.requestOpenWriteRodex(sender);
 }
-var Rodex, _preferences$38, Rodex_default;
+var Rodex, _preferences$39, Rodex_default;
 var init_Rodex$1 = __esmMin((() => {
 	init_DBManager();
 	init_Client();
@@ -204576,7 +204598,7 @@ var init_Rodex$1 = __esmMin((() => {
 		6: "basic_interface/rodexsystem/renewal/icon_zeny_n_item.bmp",
 		12: "basic_interface/rodexsystem/renewal/icon_zeny_n_item.bmp"
 	};
-	_preferences$38 = Preferences.get("Rodex", {
+	_preferences$39 = Preferences.get("Rodex", {
 		x: 350,
 		y: 350,
 		show: false
@@ -204608,8 +204630,8 @@ var init_Rodex$1 = __esmMin((() => {
 	*/
 	Rodex.onAppend = function OnAppend() {
 		const root = _root$17();
-		this._host.style.top = `${Math.min(Math.max(0, _preferences$38.y), Renderer.height - this._host.offsetHeight)}px`;
-		this._host.style.left = `${Math.min(Math.max(0, _preferences$38.x), Renderer.width - this._host.offsetWidth)}px`;
+		this._host.style.top = `${Math.min(Math.max(0, _preferences$39.y), Renderer.height - this._host.offsetHeight)}px`;
+		this._host.style.left = `${Math.min(Math.max(0, _preferences$39.x), Renderer.width - this._host.offsetWidth)}px`;
 		root.querySelector(".search").value = "";
 		Rodex.openType = 0;
 		root.querySelectorAll(".nav-item.active").forEach((el) => el.classList.remove("active"));
@@ -204622,10 +204644,10 @@ var init_Rodex$1 = __esmMin((() => {
 	*/
 	Rodex.onRemove = function OnRemove() {
 		this.list.length = 0;
-		_preferences$38.show = this._host.style.display !== "none";
-		_preferences$38.y = parseInt(this._host.style.top, 10);
-		_preferences$38.x = parseInt(this._host.style.left, 10);
-		_preferences$38.save();
+		_preferences$39.show = this._host.style.display !== "none";
+		_preferences$39.y = parseInt(this._host.style.top, 10);
+		_preferences$39.x = parseInt(this._host.style.left, 10);
+		_preferences$39.save();
 		Rodex.openType = 0;
 	};
 	/**
@@ -205269,18 +205291,18 @@ function onDrop$11(event) {
 			Mail.parseMailWinopen(1);
 			if (data.from == "Inventory") InventoryController.removeItem(item.index, parseInt(count, 10));
 			Mail.parseMailSetattach(item.index, parseInt(count, 10));
-			_preferences$37.item_add_email = item;
-			_preferences$37.item_add_email.count = parseInt(count, 10);
-			_preferences$37.save();
+			_preferences$38.item_add_email = item;
+			_preferences$38.item_add_email.count = parseInt(count, 10);
+			_preferences$38.save();
 		};
 		return;
 	}
 	if (data.from == "Inventory") InventoryController.removeItem(item.index, 1);
 	Mail.parseMailWinopen(1);
 	Mail.parseMailSetattach(item.index, 1);
-	_preferences$37.item_add_email = item;
-	_preferences$37.item_add_email.count = 1;
-	_preferences$37.save();
+	_preferences$38.item_add_email = item;
+	_preferences$38.item_add_email.count = 1;
+	_preferences$38.save();
 }
 /**
 * Show item name when mouse is over
@@ -205392,7 +205414,7 @@ function onDropText$1(event) {
 function sleep(time) {
 	return new Promise((resolve) => setTimeout(resolve, time));
 }
-var Mail, _preferences$37, Mail_default;
+var Mail, _preferences$38, Mail_default;
 var init_Mail$1 = __esmMin((() => {
 	init_DBManager();
 	init_ItemType();
@@ -205423,7 +205445,7 @@ var init_Mail$1 = __esmMin((() => {
 	* know which page is current
 	*/
 	Mail.page = 0;
-	_preferences$37 = Preferences.get("Mail", {
+	_preferences$38 = Preferences.get("Mail", {
 		x: 0,
 		y: 172,
 		width: 7,
@@ -205501,8 +205523,8 @@ var init_Mail$1 = __esmMin((() => {
 		onWindowMailbox();
 		const hostHeight = this._host.offsetHeight || 0;
 		const hostWidth = this._host.offsetWidth || 0;
-		this._host.style.top = `${Math.min(Math.max(0, _preferences$37.y), Renderer.height - hostHeight)}px`;
-		this._host.style.left = `${Math.min(Math.max(0, _preferences$37.x), Renderer.width - hostWidth)}px`;
+		this._host.style.top = `${Math.min(Math.max(0, _preferences$38.y), Renderer.height - hostHeight)}px`;
+		this._host.style.left = `${Math.min(Math.max(0, _preferences$38.x), Renderer.width - hostWidth)}px`;
 		this.draggable(".titlebar");
 	};
 	/**
@@ -205510,7 +205532,7 @@ var init_Mail$1 = __esmMin((() => {
 	*/
 	Mail.addItemSub = function AddItemSub(Index) {
 		const root = _root$15();
-		const item = _preferences$37.item_add_email;
+		const item = _preferences$38.item_add_email;
 		if (item.index !== Index) return false;
 		if (item.WearState && item.type !== ItemType_default.AMMO && item.type !== ItemType_default.CARD) return false;
 		const it = DB.getItemInfo(item.ITID);
@@ -205545,15 +205567,15 @@ var init_Mail$1 = __esmMin((() => {
 	*/
 	Mail.onRemove = function OnRemove() {
 		this.list.length = 0;
-		_preferences$37.show = this._host.style.display !== "none";
-		_preferences$37.reduce = false;
-		_preferences$37.y = parseInt(this._host.style.top, 10) || 0;
-		_preferences$37.x = parseInt(this._host.style.left, 10) || 0;
-		_preferences$37.magnet_top = this.magnet.TOP;
-		_preferences$37.magnet_bottom = this.magnet.BOTTOM;
-		_preferences$37.magnet_left = this.magnet.LEFT;
-		_preferences$37.magnet_right = this.magnet.RIGHT;
-		_preferences$37.save();
+		_preferences$38.show = this._host.style.display !== "none";
+		_preferences$38.reduce = false;
+		_preferences$38.y = parseInt(this._host.style.top, 10) || 0;
+		_preferences$38.x = parseInt(this._host.style.left, 10) || 0;
+		_preferences$38.magnet_top = this.magnet.TOP;
+		_preferences$38.magnet_bottom = this.magnet.BOTTOM;
+		_preferences$38.magnet_left = this.magnet.LEFT;
+		_preferences$38.magnet_right = this.magnet.RIGHT;
+		_preferences$38.save();
 	};
 	/**
 	* Extend Mail window size
@@ -205603,7 +205625,7 @@ var init_Mail$1 = __esmMin((() => {
 	* Search in a list for an item by its index
 	*/
 	Mail.getItemByIndex = function getItemByIndex(index) {
-		const list = _preferences$37.item_add_email;
+		const list = _preferences$38.item_add_email;
 		if (list.index == index) return list;
 		return null;
 	};
@@ -211635,7 +211657,7 @@ function reqCloseBank() {
 	pkt.AID = SessionStorage_default.AID;
 	Network.sendPacket(pkt);
 }
-var Bank, maxInt, _preferences$36, Bank_default;
+var Bank, maxInt, _preferences$37, Bank_default;
 var init_Bank$1 = __esmMin((() => {
 	init_DBManager();
 	init_NetworkManager();
@@ -211658,7 +211680,7 @@ var init_Bank$1 = __esmMin((() => {
 	*/
 	Bank.render = () => Bank_default$2;
 	maxInt = 0x7fffffff;
-	_preferences$36 = Preferences.get("Bank", {
+	_preferences$37 = Preferences.get("Bank", {
 		x: 230,
 		y: 295
 	}, 2);
@@ -211723,8 +211745,8 @@ var init_Bank$1 = __esmMin((() => {
 	*/
 	Bank.onAppend = function onAppend() {
 		const root = this.getRoot();
-		this._host.style.top = Math.min(Math.max(0, _preferences$36.y), Renderer.height - this._host.offsetHeight) + "px";
-		this._host.style.left = Math.min(Math.max(0, _preferences$36.x), Renderer.width - this._host.offsetWidth) + "px";
+		this._host.style.top = Math.min(Math.max(0, _preferences$37.y), Renderer.height - this._host.offsetHeight) + "px";
+		this._host.style.left = Math.min(Math.max(0, _preferences$37.x), Renderer.width - this._host.offsetWidth) + "px";
 		const input = root.querySelector(".depo");
 		input.value = "";
 		input.focus();
@@ -211775,9 +211797,9 @@ var init_Bank$1 = __esmMin((() => {
 	* Remove Bank from window
 	*/
 	Bank.onRemove = function onRemove() {
-		_preferences$36.y = parseInt(this._host.style.top, 10);
-		_preferences$36.x = parseInt(this._host.style.left, 10);
-		_preferences$36.save();
+		_preferences$37.y = parseInt(this._host.style.top, 10);
+		_preferences$37.x = parseInt(this._host.style.left, 10);
+		_preferences$37.save();
 		const error = this.getRoot().querySelector(".errorupdate");
 		if (error) error.textContent = "";
 	};
@@ -211855,7 +211877,7 @@ function onToggleBGM() {
 	if (Audio_default.BGM.play) BGM.play(BGM.filename);
 	else BGM.stop();
 }
-var SoundOption, _preferences$35, SoundOption_default;
+var SoundOption, _preferences$36, SoundOption_default;
 var init_SoundOption = __esmMin((() => {
 	init_Preferences$1();
 	init_Audio();
@@ -211868,7 +211890,7 @@ var init_SoundOption = __esmMin((() => {
 	init_SoundOption$1();
 	SoundOption = new GUIComponent("SoundOption", SoundOption_default$1);
 	SoundOption.render = () => SoundOption_default$2;
-	_preferences$35 = Preferences.get("SoundOption", {
+	_preferences$36 = Preferences.get("SoundOption", {
 		x: 300,
 		y: 300
 	}, 1);
@@ -211893,8 +211915,8 @@ var init_SoundOption = __esmMin((() => {
 		this.draggable(".titlebar");
 	};
 	SoundOption.onAppend = function onAppend() {
-		this._host.style.top = _preferences$35.y + "px";
-		this._host.style.left = _preferences$35.x + "px";
+		this._host.style.top = _preferences$36.y + "px";
+		this._host.style.left = _preferences$36.x + "px";
 		const root = this.getRoot();
 		const soundSlider = root.querySelector(".sound");
 		if (soundSlider) soundSlider.value = Audio_default.Sound.volume * 100;
@@ -211906,9 +211928,9 @@ var init_SoundOption = __esmMin((() => {
 		if (bgmState) bgmState.checked = Audio_default.BGM.play;
 	};
 	SoundOption.onRemove = function onRemove() {
-		_preferences$35.x = parseInt(this._host.style.left, 10);
-		_preferences$35.y = parseInt(this._host.style.top, 10);
-		_preferences$35.save();
+		_preferences$36.x = parseInt(this._host.style.left, 10);
+		_preferences$36.y = parseInt(this._host.style.top, 10);
+		_preferences$36.save();
 	};
 	SoundOption_default = UIManager.addComponent(SoundOption);
 }));
@@ -212053,7 +212075,7 @@ var init_FPS$1 = __esmMin((() => {
 	FPS_default$1 = ":host {\r\n	top: 100px;\r\n	left: 100px;\r\n	width: 80px;\r\n	height: 20px;\r\n}\r\n\r\n#FPS {\r\n	position: absolute;\r\n	background: white;\r\n	border-radius: 2px;\r\n	font-size: 11px;\r\n	font-weight: bold;\r\n}\r\n#FPS .titlebar {\r\n	width: 100%;\r\n	height: 17px;\r\n	background-color: white;\r\n	background-repeat: repeat-x;\r\n	border-radius: 3px 3px 0px 0px;\r\n}\r\n#FPS .titlebar .left {\r\n	margin-left: 3px;\r\n	float: left;\r\n}\r\n";
 }));
 // src/UI/Components/FPS/FPS.js
-var FPS, _maxFPSRegistered, _minFPSRegistered, _tickFn, _preferences$34, FPS_default;
+var FPS, _maxFPSRegistered, _minFPSRegistered, _tickFn, _preferences$35, FPS_default;
 var init_FPS = __esmMin((() => {
 	init_Preferences$1();
 	init_Renderer();
@@ -212068,7 +212090,7 @@ var init_FPS = __esmMin((() => {
 	_maxFPSRegistered = 0;
 	_minFPSRegistered = 1e400;
 	_tickFn = null;
-	_preferences$34 = Preferences.get("FPS", {
+	_preferences$35 = Preferences.get("FPS", {
 		show: false,
 		x: 100,
 		y: 100
@@ -212092,9 +212114,9 @@ var init_FPS = __esmMin((() => {
 	* When appended to DOM
 	*/
 	FPS.onAppend = function onAppend() {
-		this._host.style.top = _preferences$34.y + "px";
-		this._host.style.left = _preferences$34.x + "px";
-		this._host.style.display = _preferences$34.show ? "" : "none";
+		this._host.style.top = _preferences$35.y + "px";
+		this._host.style.left = _preferences$35.x + "px";
+		this._host.style.display = _preferences$35.show ? "" : "none";
 		const root = this.getRoot();
 		const fpsEl = root.querySelector("#fpsCounter");
 		const fpsRoot = root.querySelector("#FPS");
@@ -212159,21 +212181,21 @@ var init_FPS = __esmMin((() => {
 			Renderer.stop(_tickFn);
 			_tickFn = null;
 		}
-		_preferences$34.x = parseInt(this._host.style.left, 10);
-		_preferences$34.y = parseInt(this._host.style.top, 10);
-		_preferences$34.show = this._host.style.display !== "none";
-		_preferences$34.save();
+		_preferences$35.x = parseInt(this._host.style.left, 10);
+		_preferences$35.y = parseInt(this._host.style.top, 10);
+		_preferences$35.show = this._host.style.display !== "none";
+		_preferences$35.save();
 	};
 	/**
 	* Show/Hide UI
 	*/
 	FPS.toggle = function toggle(isVisible) {
-		_preferences$34.x = parseInt(this._host.style.left, 10);
-		_preferences$34.y = parseInt(this._host.style.top, 10);
+		_preferences$35.x = parseInt(this._host.style.left, 10);
+		_preferences$35.y = parseInt(this._host.style.top, 10);
 		if (typeof isVisible === "boolean") this._host.style.display = isVisible ? "" : "none";
 		else this._host.style.display = this._host.style.display === "none" ? "" : "none";
-		_preferences$34.show = this._host.style.display !== "none";
-		_preferences$34.save();
+		_preferences$35.show = this._host.style.display !== "none";
+		_preferences$35.save();
 		if (this._host.style.display !== "none") this.focus();
 	};
 	FPS_default = UIManager.addComponent(FPS);
@@ -212447,7 +212469,7 @@ function onResetToDefaults() {
 	for (let i = 0; i < sprFiles.length; i++) MemoryManager.remove(gl, sprFiles[i]);
 	GraphicsOption.onAppend();
 }
-var GraphicsOption, _preferences$33, GraphicsOption_default;
+var GraphicsOption, _preferences$34, GraphicsOption_default;
 var init_GraphicsOption = __esmMin((() => {
 	init_FPS();
 	init_Configs();
@@ -212461,7 +212483,7 @@ var init_GraphicsOption = __esmMin((() => {
 	init_GraphicsOption$1();
 	init_MemoryManager();
 	GraphicsOption = new GUIComponent("GraphicsOption", GraphicsOption_default$1);
-	_preferences$33 = Preferences.get("GraphicsOption", {
+	_preferences$34 = Preferences.get("GraphicsOption", {
 		x: 300,
 		y: 300
 	}, 1.1);
@@ -212530,8 +212552,8 @@ var init_GraphicsOption = __esmMin((() => {
 	* When append the element to html
 	*/
 	GraphicsOption.onAppend = function onAppend() {
-		this._host.style.top = `${_preferences$33.y}px`;
-		this._host.style.left = `${_preferences$33.x}px`;
+		this._host.style.top = `${_preferences$34.y}px`;
+		this._host.style.left = `${_preferences$34.x}px`;
 		const root = this.getRoot();
 		root.querySelector(".details").value = GraphicsSettings.quality;
 		root.querySelector(".screensize").value = GraphicsSettings.screensize;
@@ -212565,9 +212587,9 @@ var init_GraphicsOption = __esmMin((() => {
 	* Once remove, save preferences
 	*/
 	GraphicsOption.onRemove = function onRemove() {
-		_preferences$33.x = parseInt(this._host.style.left, 10);
-		_preferences$33.y = parseInt(this._host.style.top, 10);
-		_preferences$33.save();
+		_preferences$34.x = parseInt(this._host.style.left, 10);
+		_preferences$34.y = parseInt(this._host.style.top, 10);
+		_preferences$34.save();
 	};
 	GraphicsOption.needFocus = true;
 	GraphicsOption.mouseMode = GUIComponent.MouseMode.STOP;
@@ -212751,7 +212773,7 @@ function onUpdateDisableVirtualMouse() {
 	Controls_default.joyDisableVirtualMouse = !!this.checked;
 	Controls_default.save();
 }
-var ShortCutOption, ShortCuts$1, ShortCutsTemp, _preferences$32, ShortCutOption_default;
+var ShortCutOption, ShortCuts$1, ShortCutsTemp, _preferences$33, ShortCutOption_default;
 var init_ShortCutOption = __esmMin((() => {
 	init_KeyEventHandler();
 	init_Preferences$1();
@@ -212767,7 +212789,7 @@ var init_ShortCutOption = __esmMin((() => {
 	ShortCuts$1 = ShortCutControls_default.ShortCuts;
 	ShortCutsTemp = {};
 	ShortCutOption.isCapturing = false;
-	_preferences$32 = Preferences.get("ShortCutOption", {
+	_preferences$33 = Preferences.get("ShortCutOption", {
 		x: 300,
 		y: 300
 	}, 1);
@@ -212853,17 +212875,17 @@ var init_ShortCutOption = __esmMin((() => {
 	* Apply preferences once append to body
 	*/
 	ShortCutOption.onAppend = function() {
-		this._host.style.left = _preferences$32.x + "px";
-		this._host.style.top = _preferences$32.y + "px";
+		this._host.style.left = _preferences$33.x + "px";
+		this._host.style.top = _preferences$33.y + "px";
 		this._host.style.zIndex = 100;
 	};
 	/**
 	* Remove from window (and so clean up)
 	*/
 	ShortCutOption.onRemove = function() {
-		_preferences$32.x = parseInt(this._host.style.left, 10);
-		_preferences$32.y = parseInt(this._host.style.top, 10);
-		_preferences$32.save();
+		_preferences$33.x = parseInt(this._host.style.left, 10);
+		_preferences$33.y = parseInt(this._host.style.top, 10);
+		_preferences$33.save();
 	};
 	/**
 	* Process key
@@ -213137,7 +213159,7 @@ function onClickAttendance(e) {
 	const _pkt = new PACKET.CZ.REQ_CHECK_ATTENDANCE();
 	Network.sendPacket(_pkt);
 }
-var CheckAttendance, _checkAttendanceData, _CheckAttendanceInfo, _preferences$31, CheckAttendance_default;
+var CheckAttendance, _checkAttendanceData, _CheckAttendanceInfo, _preferences$32, CheckAttendance_default;
 var init_CheckAttendance = __esmMin((() => {
 	init_DBManager();
 	init_Preferences$1();
@@ -213152,7 +213174,7 @@ var init_CheckAttendance = __esmMin((() => {
 	init_Elements();
 	CheckAttendance = new GUIComponent("CheckAttendance", CheckAttendance_default$1);
 	CheckAttendance.render = () => CheckAttendance_default$2;
-	_preferences$31 = Preferences.get("CheckAttendance", {
+	_preferences$32 = Preferences.get("CheckAttendance", {
 		x: 200,
 		y: 200
 	}, 1);
@@ -213177,10 +213199,10 @@ var init_CheckAttendance = __esmMin((() => {
 	*/
 	CheckAttendance.onAppend = function onAppend() {
 		Object.assign(this._host.style, {
-			top: `${Math.min(Math.max(0, _preferences$31.y), Renderer.height - this._host.getBoundingClientRect().height)}px`,
-			left: `${Math.min(Math.max(0, _preferences$31.x), Renderer.width - this._host.getBoundingClientRect().width)}px`
+			top: `${Math.min(Math.max(0, _preferences$32.y), Renderer.height - this._host.getBoundingClientRect().height)}px`,
+			left: `${Math.min(Math.max(0, _preferences$32.x), Renderer.width - this._host.getBoundingClientRect().width)}px`
 		});
-		if (!_preferences$31.show) this._host.style.display = "none";
+		if (!_preferences$32.show) this._host.style.display = "none";
 		if (_checkAttendanceData >= 0 && _CheckAttendanceInfo.Config) {
 			CheckAttendance.updateUI();
 			this.focus();
@@ -214376,6 +214398,8 @@ function createSkillList({ name, htmlText, cssText, hasTabs = false, showDescOnM
 	Component.onUpgradeBlocked = function onUpgradeBlocked() {};
 	Component.isUpgradePending = (skillId) => _pendingUpgrades.has(skillId);
 	Component.getSkillById = getSkillById;
+	/** @return {Array} a copy of the learned skill list (SKID, level, type...) */
+	Component.getSkills = () => _list.slice();
 	return UIManager.addComponent(Component);
 }
 var SKILL_UPGRADE_BLOCKED_TEXT, UPGRADE_TIMEOUT_MS;
@@ -215360,14 +215384,14 @@ function isInCooldown(quest) {
 	if (quest.end_time > epoch_seconds) return true;
 	return false;
 }
-var _preferences$30, QuestWindow, QuestWindow_default;
+var _preferences$31, QuestWindow, QuestWindow_default;
 var init_QuestWindow = __esmMin((() => {
 	init_Preferences$1();
 	init_UIManager();
 	init_GUIComponent();
 	init_QuestWindow$2();
 	init_QuestWindow$1();
-	_preferences$30 = Preferences.get("Quest", {
+	_preferences$31 = Preferences.get("Quest", {
 		x: 200,
 		y: 200,
 		show: false,
@@ -215387,7 +215411,7 @@ var init_QuestWindow = __esmMin((() => {
 	* Once append to the DOM, start to position the UI
 	*/
 	QuestWindow.onAppend = function onAppend() {
-		if (!_preferences$30.showwindow) this.ui.hide();
+		if (!_preferences$31.showwindow) this.ui.hide();
 	};
 	/**
 	* Clean up UI
@@ -215542,7 +215566,7 @@ var init_Achievement$2 = __esmMin((() => {
 	Achievement_default$1 = ":host {\r\n	width: 750px;\r\n	height: 468px;\r\n	top: 100px;\r\n	left: 100px;\r\n	position: absolute;\r\n	color: #666;\r\n	font-family: inherit;\r\n	font-size: 11px;\r\n}\r\n\r\n/* Background layers */\r\n.bg-summary {\r\n	position: absolute;\r\n	top: 0;\r\n	left: 0;\r\n	width: 649px;\r\n	height: 405px;\r\n	pointer-events: none;\r\n	background-size: 100% 100%;\r\n}\r\n\r\n.bg-list {\r\n	position: absolute;\r\n	top: 0;\r\n	left: 0;\r\n	width: 649px;\r\n	height: 405px;\r\n	background-size: 100% 100%;\r\n	pointer-events: none;\r\n	display: none;\r\n}\r\n\r\n/* Titlebar */\r\n.titlebar {\r\n	position: absolute;\r\n	top: 0;\r\n	left: 0;\r\n	width: 100%;\r\n	height: 18px;\r\n}\r\n\r\n.titlebar .title {\r\n	position: absolute;\r\n	top: 3px;\r\n	left: 20px;\r\n	color: #000;\r\n	font-weight: bold;\r\n}\r\n\r\n.titlebar {\r\n	width: 750px;\r\n	height: 17px;\r\n}\r\n.titlebar .corner {\r\n	position: absolute;\r\n	width: 12px;\r\n	height: 17px;\r\n}\r\n.titlebar .corner.left {\r\n	top: 0px;\r\n	left: 0px;\r\n}\r\n.titlebar .corner.right {\r\n	top: 0px;\r\n	right: 0px;\r\n}\r\n.titlebar .center {\r\n	position: absolute;\r\n	top: 0px;\r\n	left: 12px;\r\n	width: 726px;\r\n	height: 17px;\r\n}\r\n.titlebar .title {\r\n	position: absolute;\r\n	top: 2px;\r\n	left: 16px;\r\n	font-size: 13px;\r\n}\r\n.titlebar .btn-left {\r\n	position: absolute;\r\n	top: 3px;\r\n	left: 4px;\r\n	width: 11px;\r\n	height: 11px;\r\n	border: none;\r\n	background: none;\r\n}\r\n.titlebar .btn-right {\r\n	position: absolute;\r\n	top: 3px;\r\n	right: 2px;\r\n	width: 11px;\r\n	height: 11px;\r\n	border: none;\r\n	background: none;\r\n}\r\n\r\n/* Header Area */\r\n.header {\r\n	position: absolute;\r\n	top: 17px;\r\n	left: 0;\r\n	width: 750px;\r\n	height: 46px;\r\n}\r\n\r\n.header .rank-badge {\r\n	position: absolute;\r\n	top: 5px;\r\n	left: 5px;\r\n	width: 35px;\r\n	height: 35px;\r\n	text-align: center;\r\n	line-height: 40px;\r\n	font-weight: bold;\r\n	color: #7b4f2c;\r\n}\r\n\r\n.header .overall-points {\r\n	position: absolute;\r\n	top: 10px;\r\n	left: 325px;\r\n	width: 100px;\r\n	text-align: center;\r\n	font-weight: bold;\r\n	color: #000;\r\n}\r\n\r\n.header .rank-progress {\r\n	position: absolute;\r\n	top: 15px;\r\n	left: 45px;\r\n	width: 80px;\r\n}\r\n\r\n.header .rank-progress .progress-text {\r\n	text-align: right;\r\n	font-size: 10px;\r\n	margin-bottom: 1px;\r\n	color: #000;\r\n}\r\n\r\n.header .rank-progress .bar-bg {\r\n	width: 100%;\r\n	height: 7px;\r\n	background: #fff;\r\n	border: 1px solid #97b2dd;\r\n}\r\n\r\n.header .rank-progress .bar-fill {\r\n	height: 100%;\r\n	background: #5b85d9;\r\n}\r\n\r\n.header .cat-progress .cat-image {\r\n	position: absolute;\r\n	top: -13px;\r\n	left: -40px;\r\n	width: 39px;\r\n	height: 40px;\r\n}\r\n\r\n.js-cat-name {\r\n	color: #3030a4;\r\n}\r\n\r\n.header .cat-progress {\r\n	position: absolute;\r\n	top: 15px;\r\n	right: 15px;\r\n	width: 140px;\r\n}\r\n\r\n.header .cat-progress .cat-text {\r\n	display: flex;\r\n	justify-content: space-between;\r\n	font-weight: bold;\r\n	font-size: 9px;\r\n	color: #000;\r\n	margin-bottom: 2px;\r\n}\r\n\r\n.header .cat-progress .bar-bg {\r\n	width: 100%;\r\n	height: 7px;\r\n	background: #fff;\r\n	border: 1px solid #97b2dd;\r\n}\r\n\r\n.header .cat-progress .bar-fill {\r\n	height: 100%;\r\n	background: #5b85d9;\r\n}\r\n\r\n.header .filter-group {\r\n	position: absolute;\r\n	top: 10px;\r\n	left: 160px;\r\n}\r\n\r\n.header .filter-group > div {\r\n	margin-bottom: 3px;\r\n	cursor: pointer;\r\n}\r\n\r\n.header .filter-group ui-image {\r\n	vertical-align: middle;\r\n	margin-right: 5px;\r\n}\r\n\r\n.header .filter-group .radio-container {\r\n	display: flex;\r\n	align-items: center;\r\n	gap: 2px;\r\n}\r\n\r\n.header .filter-group .radio-container .radio {\r\n	width: 12px;\r\n	height: 12px;\r\n}\r\n\r\n.header .filter-group .radio-container ui-image {\r\n	width: 12px;\r\n	height: 12px;\r\n}\r\n\r\n/* Tabs Sidebar */\r\n.sidebar {\r\n	position: absolute;\r\n	top: 60px;\r\n	left: 0;\r\n	width: 100px;\r\n	height: 405px;\r\n}\r\n\r\n.sidebar .major-tab {\r\n	position: relative;\r\n	height: 34px;\r\n	line-height: 40px;\r\n	text-align: left;\r\n	padding-left: 15px;\r\n	color: #6268b0;\r\n	border-bottom: 1px solid #aaa;\r\n}\r\n\r\n.sidebar .major-tab.active {\r\n	color: #3030a4;\r\n	font-weight: bold;\r\n}\r\n\r\n/* Background for specific tabs using the tab bg */\r\n.sidebar .tab-bg {\r\n	position: absolute;\r\n	top: 0;\r\n	left: 0;\r\n	width: 100px;\r\n	height: 40px;\r\n	z-index: -1;\r\n}\r\n\r\n.sidebar .minor-tabs {\r\n	background: #f9f9f9;\r\n	padding-bottom: 5px;\r\n	max-height: 75px; /* approx 3 tabs (25px each) */\r\n	overflow-y: auto;\r\n}\r\n\r\n.sidebar .minor-tab {\r\n	padding: 5px 0 5px 25px;\r\n	cursor: pointer;\r\n	color: #6d74be;\r\n	border-bottom: 1px dashed #bebebe;\r\n	font-size: 9px;\r\n}\r\n\r\n.sidebar .minor-tab:hover,\r\n.sidebar .minor-tab.active {\r\n	color: #3030a4;\r\n	background: #eef3fb;\r\n}\r\n\r\n/* Main Area - Overview Pane */\r\n.pane-overview {\r\n	position: absolute;\r\n	top: 60px;\r\n	left: 100px;\r\n	width: 648px;\r\n	height: 405px;\r\n	background-color: #fff;\r\n}\r\n\r\n.pane-overview .category-total {\r\n	position: absolute;\r\n	top: 37px;\r\n	left: 45px;\r\n	width: 555px;\r\n}\r\n\r\n.pane-overview .category-total .category-total-text .name {\r\n	margin-left: 35px;\r\n	margin-top: -10px;\r\n	margin-bottom: 12px;\r\n}\r\n\r\n.pane-overview .category-general {\r\n	position: absolute;\r\n	top: 110px;\r\n	left: 44px;\r\n	width: 252px;\r\n}\r\n\r\n.pane-overview .category-adventure {\r\n	position: absolute;\r\n	top: 110px;\r\n	left: 349px;\r\n	width: 252px;\r\n}\r\n\r\n.pane-overview .category-battle {\r\n	position: absolute;\r\n	top: 160px;\r\n	left: 44px;\r\n	width: 252px;\r\n}\r\n\r\n.pane-overview .category-quest {\r\n	position: absolute;\r\n	top: 160px;\r\n	left: 349px;\r\n	width: 252px;\r\n}\r\n\r\n.pane-overview .category-memorial {\r\n	position: absolute;\r\n	top: 210px;\r\n	left: 44px;\r\n	width: 252px;\r\n}\r\n\r\n.pane-overview .category-feat {\r\n	position: absolute;\r\n	top: 210px;\r\n	left: 349px;\r\n	width: 252px;\r\n}\r\n\r\n.pane-overview .category-gauge .name {\r\n	font-weight: bold;\r\n	margin-bottom: 2px;\r\n	float: left;\r\n}\r\n\r\n.name {\r\n	margin-left: 35px;\r\n}\r\n\r\n.pane-overview .category-gauge .progress-text {\r\n	float: right;\r\n	color: #912c2c;\r\n	font-size: 10px;\r\n}\r\n\r\n.pane-overview .category-gauge .bar-bg {\r\n	clear: both;\r\n	width: 100%;\r\n	height: 9px;\r\n	background: #fff;\r\n	border: 1px solid #97b2dd;\r\n}\r\n\r\n.pane-overview .category-gauge .bar-fill {\r\n	height: 100%;\r\n	background: #8aaaff;\r\n}\r\n\r\n/* Recent completed achievements in Overview */\r\n.pane-overview .recent-achievements {\r\n	position: absolute;\r\n	top: 295px;\r\n	left: 10px;\r\n	width: 625px;\r\n}\r\n\r\n.pane-overview .recent-title {\r\n	color: #2e519c;\r\n	margin-bottom: 5px;\r\n}\r\n\r\n.pane-overview .recent-items {\r\n	display: flex;\r\n	flex-direction: row;\r\n	gap: 5px;\r\n}\r\n\r\n/* Main Area - List/Detail Pane */\r\n.pane-listd {\r\n	position: absolute;\r\n	top: 60px;\r\n	left: 100px;\r\n	width: 648px;\r\n	height: 403px;\r\n	display: none;\r\n	background-color: #fff;\r\n}\r\n\r\n.ach-list-container {\r\n	position: absolute;\r\n	top: 0;\r\n	left: 0;\r\n	width: 319px;\r\n	height: 403px;\r\n	overflow-y: scroll;\r\n	overflow-x: hidden;\r\n}\r\n\r\n.ach-list {\r\n	width: 309px;\r\n}\r\n\r\n.ach-item {\r\n	height: 81px;\r\n	position: relative;\r\n	cursor: pointer;\r\n	width: 309px;\r\n}\r\n\r\n.ach-item-overview {\r\n	border: 1px solid #dae0ef;\r\n}\r\n\r\n.ach-item.selected {\r\n	background: rgba(200, 220, 255, 0.4);\r\n}\r\n\r\n.ach-item .icon {\r\n	position: absolute;\r\n	top: 4px;\r\n	left: 10px;\r\n	width: 38px;\r\n	height: 32px;\r\n}\r\n\r\n.ach-item .title {\r\n	position: absolute;\r\n	top: 15px;\r\n	left: 60px;\r\n	color: #2e519c;\r\n	width: 150px;\r\n	white-space: nowrap;\r\n	overflow: hidden;\r\n	text-overflow: ellipsis;\r\n}\r\n\r\n.ach-item .desc {\r\n	position: absolute;\r\n	top: 55px;\r\n	left: 10px;\r\n	color: #002d8d;\r\n	font-size: 9px;\r\n	width: 140px;\r\n	white-space: nowrap;\r\n	overflow: hidden;\r\n	text-overflow: ellipsis;\r\n}\r\n\r\n.ach-item .reward-icon {\r\n	position: absolute;\r\n	top: 10px;\r\n	right: 40px;\r\n	width: 20px;\r\n	height: 30px;\r\n	text-align: center;\r\n}\r\n\r\n.ach-item .reward-pts {\r\n	position: absolute;\r\n	top: 7px;\r\n	right: 15px;\r\n	width: 30px;\r\n	height: 23px;\r\n	font-weight: bold;\r\n	color: #555;\r\n	font-size: 10px;\r\n	text-align: center;\r\n	line-height: 23px;\r\n}\r\n\r\n.ach-item .date-completed {\r\n	position: absolute;\r\n	top: 50px;\r\n	right: 10px;\r\n	color: #8b3737;\r\n	font-size: 7px;\r\n	width: 30px;\r\n	height: 23px;\r\n	text-align: center;\r\n	line-height: 23px;\r\n}\r\n\r\n/* Overlay */\r\n.overlay {\r\n	position: absolute;\r\n	display: none;\r\n	white-space: nowrap;\r\n	z-index: 900;\r\n	height: 13px;\r\n	padding: 5px;\r\n	background: rgba(0, 0, 0, 0.7);\r\n	color: white;\r\n	text-shadow: 1px 1px black;\r\n}\r\n\r\n/* Detail view (right side) */\r\n.detail-view {\r\n	position: absolute;\r\n	top: 0;\r\n	right: 0px;\r\n	width: 328px;\r\n	height: 405px;\r\n	overflow-y: auto;\r\n	background-size: 100% 100%;\r\n	padding-left: 12px;\r\n	font-size: 10px;\r\n}\r\n\r\n.detail-view .d-title {\r\n	font-weight: bold;\r\n	color: #2e519c;\r\n	height: 35px;\r\n	line-height: 35px;\r\n	align-items: center;\r\n	display: flex;\r\n}\r\n\r\n.detail-view .d-stamp {\r\n	position: absolute;\r\n	top: 5px;\r\n	right: 10px;\r\n	width: 64px;\r\n	height: 54px;\r\n}\r\n\r\n.detail-view .d-desc {\r\n	color: #6699ff;\r\n	height: 57px;\r\n	width: 200px;\r\n}\r\n\r\n.detail-view .d-goals {\r\n	padding-left: 10px;\r\n	padding-top: 10px;\r\n	height: 190px;\r\n	color: #2e519c;\r\n}\r\n\r\n.detail-view .d-goal-item {\r\n	margin-bottom: 4px;\r\n}\r\n\r\n.detail-view .d-goal-item::before {\r\n	content: '◆';\r\n	color: #2e519c;\r\n	margin-right: 5px;\r\n}\r\n\r\n/* Reward Area */\r\n.d-reward {\r\n	display: flex;\r\n	flex-direction: row;\r\n	gap: 5px;\r\n	width: 100%;\r\n	height: 80px;\r\n	margin-left: -10px;\r\n	justify-content: center;\r\n	align-items: center;\r\n}\r\n\r\n.d-rewards-slot {\r\n	width: 62px;\r\n	height: 62px;\r\n	position: relative;\r\n}\r\n\r\n.d-reward-item {\r\n	position: absolute;\r\n	top: 19px;\r\n	left: 19px;\r\n	width: 24px;\r\n	height: 24px;\r\n	background-repeat: no-repeat;\r\n	pointer-events: none;\r\n}\r\n\r\n.detail-view .d-claim-btn {\r\n	position: absolute;\r\n	bottom: 10px;\r\n	left: 90px;\r\n	width: 148px;\r\n	height: 20px;\r\n	text-align: center;\r\n}\r\n\r\n/* Scrollbar area */\r\n.scrollbar {\r\n	position: absolute;\r\n	top: 0;\r\n	right: 2px;\r\n	width: 15px;\r\n	height: 320px;\r\n}\r\n";
 }));
 // src/UI/Components/Achievement/Achievement.js
-var _preferences$29, MAJOR_CATEGORIES, AchievementComponent, Achievement, Achievement_default;
+var _preferences$30, MAJOR_CATEGORIES, AchievementComponent, Achievement, Achievement_default;
 var init_Achievement$1 = __esmMin((() => {
 	init_GUIComponent();
 	init_UIManager();
@@ -215556,7 +215580,7 @@ var init_Achievement$1 = __esmMin((() => {
 	init_ItemInfo();
 	init_Achievement$3();
 	init_Achievement$2();
-	_preferences$29 = Preferences.get("Achievement", {
+	_preferences$30 = Preferences.get("Achievement", {
 		x: 100,
 		y: 100
 	}, 1);
@@ -215699,15 +215723,15 @@ var init_Achievement$1 = __esmMin((() => {
 			this._host.style.display = "none";
 		}
 		onAppend() {
-			this._host.style.left = `${_preferences$29.x}px`;
-			this._host.style.top = `${_preferences$29.y}px`;
+			this._host.style.left = `${_preferences$30.x}px`;
+			this._host.style.top = `${_preferences$30.y}px`;
 			this._fixPositionOverflow();
 			this.updateHeaderAndView();
 		}
 		onRemove() {
-			_preferences$29.x = parseInt(this._host.style.left, 10);
-			_preferences$29.y = parseInt(this._host.style.top, 10);
-			_preferences$29.save();
+			_preferences$30.x = parseInt(this._host.style.left, 10);
+			_preferences$30.y = parseInt(this._host.style.top, 10);
+			_preferences$30.save();
 		}
 		toggle() {
 			if (this.__active && this._host.style.display !== "none") this._host.style.display = "none";
@@ -216464,7 +216488,7 @@ function clearHighlights() {
 		el.dataset.highlight = "false";
 	});
 }
-var Reputation, _preferences$28, bg, bg_highlight, indicator_empty, indicator_blue, indicator_red, Reputation_default;
+var Reputation, _preferences$29, bg, bg_highlight, indicator_empty, indicator_blue, indicator_red, Reputation_default;
 var init_Reputation = __esmMin((() => {
 	init_DBManager();
 	init_NetworkManager();
@@ -216477,7 +216501,7 @@ var init_Reputation = __esmMin((() => {
 	init_Reputation$2();
 	init_Reputation$1();
 	Reputation = new GUIComponent("Reputation", Reputation_default$1);
-	_preferences$28 = Preferences.get("Reputation", {
+	_preferences$29 = Preferences.get("Reputation", {
 		x: 400,
 		y: 200,
 		show: true
@@ -216560,8 +216584,8 @@ var init_Reputation = __esmMin((() => {
 	* binding group selector events and rendering the default view.
 	*/
 	Reputation.onAppend = function onAppend() {
-		this._host.style.top = `${Math.min(Math.max(0, _preferences$28.y), window.innerHeight - (this._host.offsetHeight || 0))}px`;
-		this._host.style.left = `${Math.min(Math.max(0, _preferences$28.x), window.innerWidth - (this._host.offsetWidth || 0))}px`;
+		this._host.style.top = `${Math.min(Math.max(0, _preferences$29.y), window.innerHeight - (this._host.offsetHeight || 0))}px`;
+		this._host.style.left = `${Math.min(Math.max(0, _preferences$29.x), window.innerWidth - (this._host.offsetWidth || 0))}px`;
 		buildGroupSelector();
 		bindGroupSelector();
 		bindSearch();
@@ -216572,10 +216596,10 @@ var init_Reputation = __esmMin((() => {
 	* Once remove from body, save user preferences
 	*/
 	Reputation.onRemove = function onRemove() {
-		_preferences$28.show = this._host.style.display !== "none";
-		_preferences$28.y = parseInt(this._host.style.top, 10);
-		_preferences$28.x = parseInt(this._host.style.left, 10);
-		_preferences$28.save();
+		_preferences$29.show = this._host.style.display !== "none";
+		_preferences$29.y = parseInt(this._host.style.top, 10);
+		_preferences$29.x = parseInt(this._host.style.left, 10);
+		_preferences$29.save();
 	};
 	/**
 	* Request to toggle open/close reputation
@@ -221718,10 +221742,6 @@ function createInventory(config) {
 	* @param {object} key
 	*/
 	Component.onShortCut = function onShurtCut(key) {
-		if (key.cmd === "AI_CONTROL") {
-			Component.useAIControl();
-			return;
-		}
 		switch (key.cmd) {
 			case "TOGGLE": if (this._host.style.display === "none") {
 				this._host.style.display = "";
@@ -221740,18 +221760,6 @@ function createInventory(config) {
 			const changeUI = basicInfoUI.getRoot().querySelector("#item .btn_overlay");
 			if (changeUI) changeUI.style.display = "none";
 		}
-	};
-	/**
-	* Alt+B: use the AI Control item. The server answers with its Auto AI panel (an NPC dialog).
-	* The inventory window does not need to be open.
-	*/
-	Component.useAIControl = function useAIControl() {
-		const item = Component.getItemById(AI_CONTROL_ITEM_ID);
-		if (!item) {
-			ChatBox_default.addText("You do not have the AI Control item. Relog to get a new one.", ChatBox_default.TYPE.ERROR, ChatBox_default.FILTER.PUBLIC_LOG);
-			return;
-		}
-		Component.useItem(item);
 	};
 	/**
 	* Show/Hide UI
@@ -222606,7 +222614,6 @@ function createInventory(config) {
 	Component.reqMoveItemToCart = function reqMoveItemToCart() {};
 	return UIManager.addComponent(Component);
 }
-var AI_CONTROL_ITEM_ID;
 var init_InventoryCommon = __esmMin((() => {
 	init_DBManager();
 	init_ItemType();
@@ -222637,7 +222644,6 @@ var init_InventoryCommon = __esmMin((() => {
 	init_Mail$1();
 	init_WriteRodex();
 	init_InventoryItemTransfer();
-	AI_CONTROL_ITEM_ID = 990001;
 }));
 // src/UI/Components/Inventory/InventoryV0/InventoryV0.js
 var InventoryV0_default;
@@ -223788,7 +223794,7 @@ function onItemUsed$1(event) {
 	event.stopImmediatePropagation();
 	event.preventDefault();
 }
-var CartItems, _realSize$1, _preferences$27, CartItems_default;
+var CartItems, _realSize$1, _preferences$28, CartItems_default;
 var init_CartItems = __esmMin((() => {
 	init_DBManager();
 	init_ItemType();
@@ -223816,7 +223822,7 @@ var init_CartItems = __esmMin((() => {
 	*/
 	CartItems.list = [];
 	_realSize$1 = 0;
-	_preferences$27 = Preferences.get("CartItems", {
+	_preferences$28 = Preferences.get("CartItems", {
 		x: 200,
 		y: 200,
 		width: 7,
@@ -223878,12 +223884,12 @@ var init_CartItems = __esmMin((() => {
 	*/
 	CartItems.onAppend = function OnAppend() {
 		if (SessionStorage_default.Entity.hasCart === false) this._host.style.display = "none";
-		if (!_preferences$27.show) this._host.style.display = "none";
-		this.resize(_preferences$27.width, _preferences$27.height);
+		if (!_preferences$28.show) this._host.style.display = "none";
+		this.resize(_preferences$28.width, _preferences$28.height);
 		const hostRect = this._host.getBoundingClientRect();
-		this._host.style.top = `${Math.min(Math.max(0, _preferences$27.y), Renderer.height - hostRect.height)}px`;
-		this._host.style.left = `${Math.min(Math.max(0, _preferences$27.x), Renderer.width - hostRect.width)}px`;
-		_realSize$1 = _preferences$27.reduce ? 0 : hostRect.height;
+		this._host.style.top = `${Math.min(Math.max(0, _preferences$28.y), Renderer.height - hostRect.height)}px`;
+		this._host.style.left = `${Math.min(Math.max(0, _preferences$28.x), Renderer.width - hostRect.width)}px`;
+		_realSize$1 = _preferences$28.reduce ? 0 : hostRect.height;
 		const miniBtn = this.getRoot().querySelector(".titlebar .mini");
 		if (miniBtn) miniBtn.dispatchEvent(new Event("mousedown"));
 	};
@@ -223895,14 +223901,14 @@ var init_CartItems = __esmMin((() => {
 		if (content) content.innerHTML = "";
 		this.list.length = 0;
 		document.querySelectorAll(".ItemInfo").forEach((el) => el.remove());
-		_preferences$27.show = this._host.style.display !== "none";
-		_preferences$27.reduce = !!_realSize$1;
-		_preferences$27.y = parseInt(this._host.style.top, 10);
-		_preferences$27.x = parseInt(this._host.style.left, 10);
+		_preferences$28.show = this._host.style.display !== "none";
+		_preferences$28.reduce = !!_realSize$1;
+		_preferences$28.y = parseInt(this._host.style.top, 10);
+		_preferences$28.x = parseInt(this._host.style.left, 10);
 		const hostRect = this._host.getBoundingClientRect();
-		_preferences$27.width = Math.floor((hostRect.width - 25) / 32);
-		_preferences$27.height = Math.floor((hostRect.height - 20) / 32);
-		_preferences$27.save();
+		_preferences$28.width = Math.floor((hostRect.width - 25) / 32);
+		_preferences$28.height = Math.floor((hostRect.height - 20) / 32);
+		_preferences$28.save();
 	};
 	/**
 	* Process shortcut
@@ -225823,7 +225829,7 @@ function parseChatSetup() {
 	this.requestRoom();
 	this.hide();
 }
-var ChatRoomCreate, _preferences$26, ChatRoomCreate_default;
+var ChatRoomCreate, _preferences$27, ChatRoomCreate_default;
 var init_ChatRoomCreate = __esmMin((() => {
 	init_DBManager();
 	init_KeyEventHandler();
@@ -225859,7 +225865,7 @@ var init_ChatRoomCreate = __esmMin((() => {
 	* @var {string} password
 	*/
 	ChatRoomCreate.password = "";
-	_preferences$26 = Preferences.get("ChatRoomCreate", {
+	_preferences$27 = Preferences.get("ChatRoomCreate", {
 		x: 480,
 		y: 200,
 		show: false
@@ -225893,18 +225899,18 @@ var init_ChatRoomCreate = __esmMin((() => {
 	* Once append to body
 	*/
 	ChatRoomCreate.onAppend = function onAppend() {
-		if (!_preferences$26.show) this._host.style.display = "none";
-		this._host.style.top = Math.min(Math.max(0, _preferences$26.y), Renderer.height - this._host.offsetHeight) + "px";
-		this._host.style.left = Math.min(Math.max(0, _preferences$26.x), Renderer.width - this._host.offsetWidth) + "px";
+		if (!_preferences$27.show) this._host.style.display = "none";
+		this._host.style.top = Math.min(Math.max(0, _preferences$27.y), Renderer.height - this._host.offsetHeight) + "px";
+		this._host.style.left = Math.min(Math.max(0, _preferences$27.x), Renderer.width - this._host.offsetWidth) + "px";
 	};
 	/**
 	* Once removed from DOM, save preferences
 	*/
 	ChatRoomCreate.onRemove = function onRemove() {
-		_preferences$26.show = this._host.style.display !== "none";
-		_preferences$26.y = parseInt(this._host.style.top, 10);
-		_preferences$26.x = parseInt(this._host.style.left, 10);
-		_preferences$26.save();
+		_preferences$27.show = this._host.style.display !== "none";
+		_preferences$27.y = parseInt(this._host.style.top, 10);
+		_preferences$27.x = parseInt(this._host.style.left, 10);
+		_preferences$27.save();
 		ChatRoomCreate.editMode = false;
 	};
 	/**
@@ -225914,7 +225920,7 @@ var init_ChatRoomCreate = __esmMin((() => {
 		this._host.style.display = "";
 		this.getRoot().querySelector(".title").focus();
 		this._fixPositionOverflow();
-		_preferences$26.show = true;
+		_preferences$27.show = true;
 	};
 	/**
 	* Hide the setup ui
@@ -225923,7 +225929,7 @@ var init_ChatRoomCreate = __esmMin((() => {
 		this._host.style.display = "none";
 		this.getRoot().querySelector(".setup").reset();
 		ChatRoomCreate.editMode = false;
-		_preferences$26.show = false;
+		_preferences$27.show = false;
 	};
 	/**
 	* Pre-fill form with values (used by ChatRoom.openRoomSettings)
@@ -226129,7 +226135,7 @@ function resize$2(width, height) {
 		if (inner) ChatRoom._host.style.height = inner.offsetHeight + "px";
 	}
 }
-var ChatRoom, _gridWidth, _gridHeight, _preferences$25, ChatRoom_default;
+var ChatRoom, _gridWidth, _gridHeight, _preferences$26, ChatRoom_default;
 var init_ChatRoom$1 = __esmMin((() => {
 	init_Preferences$1();
 	init_Renderer();
@@ -226186,7 +226192,7 @@ var init_ChatRoom$1 = __esmMin((() => {
 	ChatRoom.isOpen = false;
 	_gridWidth = 7;
 	_gridHeight = 3;
-	_preferences$25 = Preferences.get("ChatRoom", {
+	_preferences$26 = Preferences.get("ChatRoom", {
 		x: 480,
 		y: 200,
 		width: 7,
@@ -226215,11 +226221,11 @@ var init_ChatRoom$1 = __esmMin((() => {
 	ChatRoom.onAppend = function onAppend() {
 		const root = this.getRoot();
 		this.isOpen = true;
-		_gridWidth = _preferences$25.width;
-		_gridHeight = _preferences$25.height;
+		_gridWidth = _preferences$26.width;
+		_gridHeight = _preferences$26.height;
 		resize$2(_gridWidth, _gridHeight);
-		this._host.style.top = Math.min(Math.max(0, _preferences$25.y), Renderer.height - this._host.getBoundingClientRect().height) + "px";
-		this._host.style.left = Math.min(Math.max(0, _preferences$25.x), Renderer.width - this._host.getBoundingClientRect().width) + "px";
+		this._host.style.top = Math.min(Math.max(0, _preferences$26.y), Renderer.height - this._host.getBoundingClientRect().height) + "px";
+		this._host.style.left = Math.min(Math.max(0, _preferences$26.x), Renderer.width - this._host.getBoundingClientRect().width) + "px";
 		root.querySelector(".sendmsg").focus();
 		this.updateChat();
 	};
@@ -226236,11 +226242,11 @@ var init_ChatRoom$1 = __esmMin((() => {
 		this.isOpen = false;
 		const messages = this.getRoot().querySelector(".messages");
 		if (messages) messages.innerHTML = "";
-		_preferences$25.y = parseInt(this._host.style.top, 10);
-		_preferences$25.x = parseInt(this._host.style.left, 10);
-		_preferences$25.width = _gridWidth;
-		_preferences$25.height = _gridHeight;
-		_preferences$25.save();
+		_preferences$26.y = parseInt(this._host.style.top, 10);
+		_preferences$26.x = parseInt(this._host.style.left, 10);
+		_preferences$26.width = _gridWidth;
+		_preferences$26.height = _gridHeight;
+		_preferences$26.save();
 		this.exitRoom();
 	};
 	/**
@@ -226880,8 +226886,8 @@ function onResize$3(event) {
 		h = Math.min(Math.max(h, 1), _rowCount);
 		if (h === lastHeight) return;
 		host.style.height = `${h * 34}px`;
-		_preferences$24.size = h;
-		_preferences$24.save();
+		_preferences$25.size = h;
+		_preferences$25.save();
 		lastHeight = h;
 	}
 	const _Interval = setInterval(resizing, 30);
@@ -227061,8 +227067,8 @@ function clickElement(index) {
 */
 function onClose$5() {
 	ShortCut._host.style.height = "0px";
-	_preferences$24.size = 0;
-	_preferences$24.save();
+	_preferences$25.size = 0;
+	_preferences$25.save();
 }
 /**
 * Hook Inventory, get informations when there is a change
@@ -227237,7 +227243,7 @@ function haveHotkeysChanged(currentData) {
 	if (!_lastServerHotkeys) return true;
 	return JSON.stringify(currentData) !== JSON.stringify(_lastServerHotkeys);
 }
-var ShortCut, _list$4, _rowCount, _lastServerHotkeys, _activeAnimations, _preferences$24, ShortCut_default;
+var ShortCut, _list$4, _rowCount, _lastServerHotkeys, _activeAnimations, _preferences$25, ShortCut_default;
 var init_ShortCut = __esmMin((() => {
 	init_DBManager();
 	init_ItemType();
@@ -227269,7 +227275,7 @@ var init_ShortCut = __esmMin((() => {
 	_rowCount = 0;
 	_lastServerHotkeys = null;
 	_activeAnimations = /* @__PURE__ */ new Map();
-	_preferences$24 = Preferences.get("ShortCut", {
+	_preferences$25 = Preferences.get("ShortCut", {
 		x: 480,
 		y: 0,
 		size: 1,
@@ -227335,14 +227341,14 @@ var init_ShortCut = __esmMin((() => {
 	* Append to body
 	*/
 	ShortCut.onAppend = function onAppend() {
-		this._host.style.height = `${34 * _preferences$24.size}px`;
+		this._host.style.height = `${34 * _preferences$25.size}px`;
 		const rect = this._host.getBoundingClientRect();
-		this._host.style.top = `${Math.min(Math.max(0, _preferences$24.y), Renderer.height - rect.height)}px`;
-		this._host.style.left = `${Math.min(Math.max(0, _preferences$24.x), Renderer.width - rect.width)}px`;
-		this.magnet.TOP = _preferences$24.magnet_top;
-		this.magnet.BOTTOM = _preferences$24.magnet_bottom;
-		this.magnet.LEFT = _preferences$24.magnet_left;
-		this.magnet.RIGHT = _preferences$24.magnet_right;
+		this._host.style.top = `${Math.min(Math.max(0, _preferences$25.y), Renderer.height - rect.height)}px`;
+		this._host.style.left = `${Math.min(Math.max(0, _preferences$25.x), Renderer.width - rect.width)}px`;
+		this.magnet.TOP = _preferences$25.magnet_top;
+		this.magnet.BOTTOM = _preferences$25.magnet_bottom;
+		this.magnet.LEFT = _preferences$25.magnet_left;
+		this.magnet.RIGHT = _preferences$25.magnet_right;
 		Controller$4.onUpdateSkill = onUpdateSkill;
 		updateEmptySlotTooltips();
 	};
@@ -227354,14 +227360,14 @@ var init_ShortCut = __esmMin((() => {
 		if (tooltip) tooltip.classList.remove("show");
 		for (const [index, animationId] of _activeAnimations.entries()) cancelAnimationFrame(animationId);
 		_activeAnimations.clear();
-		_preferences$24.y = parseInt(this._host.style.top, 10);
-		_preferences$24.x = parseInt(this._host.style.left, 10);
-		_preferences$24.size = Math.floor(parseInt(this._host.style.height, 10) / 34);
-		_preferences$24.magnet_top = this.magnet.TOP;
-		_preferences$24.magnet_bottom = this.magnet.BOTTOM;
-		_preferences$24.magnet_left = this.magnet.LEFT;
-		_preferences$24.magnet_right = this.magnet.RIGHT;
-		_preferences$24.save();
+		_preferences$25.y = parseInt(this._host.style.top, 10);
+		_preferences$25.x = parseInt(this._host.style.left, 10);
+		_preferences$25.size = Math.floor(parseInt(this._host.style.height, 10) / 34);
+		_preferences$25.magnet_top = this.magnet.TOP;
+		_preferences$25.magnet_bottom = this.magnet.BOTTOM;
+		_preferences$25.magnet_left = this.magnet.LEFT;
+		_preferences$25.magnet_right = this.magnet.RIGHT;
+		_preferences$25.save();
 	};
 	/**
 	* Request to clean the list
@@ -227386,9 +227392,9 @@ var init_ShortCut = __esmMin((() => {
 				clickElement(parseInt(key.cmd.match(/\d+$/).toString(), 10));
 				break;
 			case "EXTEND":
-				_preferences$24.size = (_preferences$24.size + 1) % (_rowCount + 1);
-				_preferences$24.save();
-				this._host.style.height = `${_preferences$24.size * 34}px`;
+				_preferences$25.size = (_preferences$25.size + 1) % (_rowCount + 1);
+				_preferences$25.save();
+				this._host.style.height = `${_preferences$25.size * 34}px`;
 		}
 	};
 	ShortCut.useSkill = function useSkill(id, level) {
@@ -249710,7 +249716,7 @@ var init_HomunInformations$1 = __esmMin((() => {
 * Checks if homun should be fed or not
 */
 function autoFeedCheck() {
-	if (_preferences$23.autoFeed != 1) return;
+	if (_preferences$24.autoFeed != 1) return;
 	const player = SessionStorage_default.Entity;
 	if (!player) return;
 	if (player.life.hp <= 0) return;
@@ -249725,11 +249731,11 @@ function autoFeedCheck() {
 * Toggle AutoFeed
 */
 function homunToggleAutoFeed() {
-	HomunInformations.setFeedConfig(_preferences$23.autoFeed == 1 ? 0 : 1);
+	HomunInformations.setFeedConfig(_preferences$24.autoFeed == 1 ? 0 : 1);
 	if (PacketVerManager_default.value < 20170920) return;
-	HomunInformations.onConfigUpdate(3, _preferences$23.autoFeed ? 1 : 0);
+	HomunInformations.onConfigUpdate(3, _preferences$24.autoFeed ? 1 : 0);
 }
-var autoFeedInterval, autoFeedIntervalMs, autoFeedPercent, HomunInformations, _preferences$23, HomunInformations_default;
+var autoFeedInterval, autoFeedIntervalMs, autoFeedPercent, HomunInformations, _preferences$24, HomunInformations_default;
 var init_HomunInformations = __esmMin((() => {
 	init_DBManager();
 	init_Client();
@@ -249752,7 +249758,7 @@ var init_HomunInformations = __esmMin((() => {
 	HomunInformations = new GUIComponent("HomunInformations", HomunInformations_default$1);
 	HomunInformations.render = () => HomunInformations_default$2;
 	HomunInformations.captureKeyEvents = true;
-	_preferences$23 = Preferences.get("HomunInformations", {
+	_preferences$24 = Preferences.get("HomunInformations", {
 		x: 100,
 		y: 200,
 		show: false,
@@ -249792,7 +249798,7 @@ var init_HomunInformations = __esmMin((() => {
 		if (autoFeedBtn) autoFeedBtn.addEventListener("click", () => {
 			homunToggleAutoFeed();
 		});
-		if (!_preferences$23.show) this._host.style.display = "none";
+		if (!_preferences$24.show) this._host.style.display = "none";
 		const skillBtn = root.querySelector(".skill");
 		if (skillBtn) skillBtn.addEventListener("mousedown", () => {
 			SkillListMH_default.homunculus.toggle();
@@ -249802,7 +249808,7 @@ var init_HomunInformations = __esmMin((() => {
 	};
 	HomunInformations.onAppend = function onAppend() {
 		const root = HomunInformations.getRoot();
-		Client.loadFile(DB.INTERFACE_PATH + `checkbox_${_preferences$23.autoFeed ? "1" : "0"}.bmp`, (data) => {
+		Client.loadFile(DB.INTERFACE_PATH + `checkbox_${_preferences$24.autoFeed ? "1" : "0"}.bmp`, (data) => {
 			const el = root.querySelector(".homun_auto_feed");
 			if (el) el.style.backgroundImage = `url(${data})`;
 		});
@@ -249813,8 +249819,8 @@ var init_HomunInformations = __esmMin((() => {
 				if (feeding) feeding.style.display = "none";
 			}
 		}
-		this._host.style.top = `${Math.min(Math.max(0, _preferences$23.y), Renderer.height - this._host.getBoundingClientRect().height)}px`;
-		this._host.style.left = `${Math.min(Math.max(0, _preferences$23.x), Renderer.width - this._host.getBoundingClientRect().width)}px`;
+		this._host.style.top = `${Math.min(Math.max(0, _preferences$24.y), Renderer.height - this._host.getBoundingClientRect().height)}px`;
+		this._host.style.left = `${Math.min(Math.max(0, _preferences$24.x), Renderer.width - this._host.getBoundingClientRect().width)}px`;
 	};
 	HomunInformations.startAutoFeed = function startAutoFeed() {
 		window.clearInterval(autoFeedInterval);
@@ -249828,10 +249834,10 @@ var init_HomunInformations = __esmMin((() => {
 	* Once remove from body, save user preferences
 	*/
 	HomunInformations.onRemove = function onRemove() {
-		_preferences$23.show = this._host.style.display !== "none";
-		_preferences$23.y = parseInt(this._host.style.top, 10);
-		_preferences$23.x = parseInt(this._host.style.left, 10);
-		_preferences$23.save();
+		_preferences$24.show = this._host.style.display !== "none";
+		_preferences$24.y = parseInt(this._host.style.top, 10);
+		_preferences$24.x = parseInt(this._host.style.left, 10);
+		_preferences$24.save();
 		HomunInformations.stopAutoFeed();
 		this.stopAI();
 	};
@@ -250074,10 +250080,10 @@ var init_HomunInformations = __esmMin((() => {
 		this.startAI();
 	};
 	HomunInformations.setFeedConfig = function setFeedConfig(flag) {
-		_preferences$23.autoFeed = flag;
-		_preferences$23.save();
+		_preferences$24.autoFeed = flag;
+		_preferences$24.save();
 		const root = HomunInformations.getRoot();
-		if (root) Client.loadFile(DB.INTERFACE_PATH + `checkbox_${_preferences$23.autoFeed ? "1" : "0"}.bmp`, (data) => {
+		if (root) Client.loadFile(DB.INTERFACE_PATH + `checkbox_${_preferences$24.autoFeed ? "1" : "0"}.bmp`, (data) => {
 			const el = root.querySelector(".homun_auto_feed");
 			if (el) el.style.backgroundImage = `url(${data})`;
 		});
@@ -250106,7 +250112,7 @@ var init_MercenaryInformations$1 = __esmMin((() => {
 	MercenaryInformations_default$1 = ":host {\r\n	width: 280px;\r\n	height: 190px;\r\n	top: 100px;\r\n	left: 100px;\r\n}\r\n\r\n#MercenaryInformations {\r\n	position: absolute;\r\n	width: 280px;\r\n	height: 190px;\r\n	font-size: 12px;\r\n	background-color: white;\r\n	border-radius: 5px;\r\n}\r\n\r\n#MercenaryInformations .content {\r\n	width: 100%;\r\n	height: 17px;\r\n	background-color: white;\r\n	background-repeat: repeat-x;\r\n	border-radius: 3px 3px 0px 0px;\r\n}\r\n#MercenaryInformations .content .base {\r\n	width: 11px;\r\n	height: 11px;\r\n	border: none;\r\n	background-color: transparent;\r\n	background-repeat: no-repeat;\r\n	vertical-align: middle;\r\n}\r\n#MercenaryInformations .content .text {\r\n	text-shadow: 1px 1px white;\r\n	vertical-align: -2px;\r\n	white-space: nowrap;\r\n	/* chrome bug */\r\n	display: inline-block;\r\n	width: 50px;\r\n	height: 13px;\r\n	font-size: 11px;\r\n	font-weight: bold;\r\n}\r\n\r\n#MercenaryInformations .content .left {\r\n	margin-left: 3px;\r\n	float: left;\r\n}\r\n#MercenaryInformations .content .right {\r\n	float: right;\r\n	margin-right: 3px;\r\n}\r\n#MercenaryInformations .content .clear {\r\n	clear: both;\r\n}\r\n\r\n#MercenaryInformations .content {\r\n	background-repeat: no-repeat;\r\n	position: relative;\r\n	width: 100%;\r\n	height: 100%;\r\n}\r\n\r\n#MercenaryInformations .title_name {\r\n	position: absolute;\r\n	top: 25px;\r\n	left: 100px;\r\n}\r\n#MercenaryInformations .name {\r\n	position: absolute;\r\n	top: 25px;\r\n	left: 140px;\r\n	border: none;\r\n	background-color: #eee;\r\n	margin: 0px;\r\n	width: 85px;\r\n	color: black;\r\n}\r\n\r\n#MercenaryInformations .title_level {\r\n	position: absolute;\r\n	top: 47px;\r\n	left: 100px;\r\n}\r\n#MercenaryInformations .level {\r\n	position: absolute;\r\n	top: 47px;\r\n	left: 140px;\r\n}\r\n\r\n#MercenaryInformations .skill {\r\n	position: absolute;\r\n	top: 45px;\r\n	right: 5px;\r\n	border: 0;\r\n	width: 42px;\r\n	height: 20px;\r\n	background-repeat: no-repeat;\r\n	background-color: transparent;\r\n}\r\n#MercenaryInformations .dismiss {\r\n	position: absolute;\r\n	top: 45px;\r\n	right: 50px;\r\n	border: 0;\r\n	width: 42px;\r\n	height: 20px;\r\n	background-repeat: no-repeat;\r\n	background-color: transparent;\r\n}\r\n\r\n#MercenaryInformations .stats {\r\n	position: absolute;\r\n	top: 20px;\r\n	width: 80px;\r\n	height: 160px;\r\n}\r\n#MercenaryInformations .stats .atk {\r\n	margin-top: 4px;\r\n	height: 14px;\r\n	text-align: right;\r\n}\r\n#MercenaryInformations .stats .Matk {\r\n	margin-top: 4px;\r\n	height: 14px;\r\n	text-align: right;\r\n}\r\n#MercenaryInformations .stats .hit {\r\n	margin-top: 4px;\r\n	height: 14px;\r\n	text-align: right;\r\n}\r\n#MercenaryInformations .stats .critical {\r\n	margin-top: 4px;\r\n	height: 14px;\r\n	text-align: right;\r\n}\r\n#MercenaryInformations .stats .def {\r\n	margin-top: 4px;\r\n	height: 14px;\r\n	text-align: right;\r\n}\r\n#MercenaryInformations .stats .Mdef {\r\n	margin-top: 4px;\r\n	height: 14px;\r\n	text-align: right;\r\n}\r\n#MercenaryInformations .stats .flee {\r\n	margin-top: 4px;\r\n	height: 14px;\r\n	text-align: right;\r\n}\r\n#MercenaryInformations .stats .aspd {\r\n	margin-top: 4px;\r\n	height: 14px;\r\n	text-align: right;\r\n}\r\n\r\n#MercenaryInformations .hp {\r\n	position: absolute;\r\n	top: 70px;\r\n	left: 140px;\r\n}\r\n#MercenaryInformations .sp {\r\n	position: absolute;\r\n	top: 85px;\r\n	left: 140px;\r\n}\r\n\r\n#MercenaryInformations .hp_bar {\r\n	position: absolute;\r\n	top: 73px;\r\n	left: 118px;\r\n	height: 8px;\r\n}\r\n#MercenaryInformations .hp_bar div {\r\n	width: 4px;\r\n	height: 8px;\r\n	float: left;\r\n}\r\n#MercenaryInformations div.hp_bar_perc {\r\n	text-align: center;\r\n	width: 80px;\r\n	position: absolute;\r\n	top: -2px;\r\n}\r\n#MercenaryInformations .hp_perc {\r\n	position: absolute;\r\n	top: 50px;\r\n	right: 20px;\r\n}\r\n\r\n#MercenaryInformations .hp2 {\r\n	position: absolute;\r\n	top: 70px;\r\n	left: 210px;\r\n}\r\n#MercenaryInformations .sp2 {\r\n	position: absolute;\r\n	top: 85px;\r\n	left: 210px;\r\n}\r\n\r\n#MercenaryInformations .sp_bar {\r\n	position: absolute;\r\n	top: 88px;\r\n	left: 118px;\r\n	height: 8px;\r\n}\r\n#MercenaryInformations .sp_bar div {\r\n	width: 4px;\r\n	height: 8px;\r\n	float: left;\r\n}\r\n#MercenaryInformations div.sp_bar_perc {\r\n	text-align: center;\r\n	width: 80px;\r\n	position: absolute;\r\n	top: -2px;\r\n}\r\n#MercenaryInformations .sp_perc {\r\n	position: absolute;\r\n	top: 50px;\r\n	right: 20px;\r\n}\r\n\r\n#MercenaryInformations .block2 {\r\n	position: absolute;\r\n	top: 105px;\r\n	left: 100px;\r\n	width: 170px;\r\n	height: 70px;\r\n}\r\n\r\n#MercenaryInformations .block2 .title_timeleft {\r\n	width: 100%;\r\n}\r\n#MercenaryInformations .block2 .timeleft {\r\n	width: 50px;\r\n	float: right;\r\n	text-align: right;\r\n}\r\n#MercenaryInformations canvas.life.title_timeleft {\r\n	position: relative;\r\n	top: -3px;\r\n}\r\n\r\n#MercenaryInformations .block2 .title_kills {\r\n	width: 100%;\r\n	position: absolute;\r\n	top: 27px;\r\n}\r\n#MercenaryInformations .block2 .kills {\r\n	width: 50px;\r\n	float: right;\r\n	text-align: right;\r\n}\r\n#MercenaryInformations canvas.life.title_kills {\r\n	position: relative;\r\n	top: 10px;\r\n}\r\n\r\n#MercenaryInformations .block2 .title_faith {\r\n	width: 100%;\r\n	position: absolute;\r\n	top: 55px;\r\n}\r\n#MercenaryInformations .block2 .faith {\r\n	width: 50px;\r\n	float: right;\r\n	text-align: right;\r\n}\r\n";
 }));
 // src/UI/Components/MercenaryInformations/MercenaryInformations.js
-var MercenaryInformations, _preferences$22, MercenaryInformations_default;
+var MercenaryInformations, _preferences$23, MercenaryInformations_default;
 var init_MercenaryInformations = __esmMin((() => {
 	init_DBManager();
 	init_Client();
@@ -250124,7 +250130,7 @@ var init_MercenaryInformations = __esmMin((() => {
 	init_MercenaryInformations$1();
 	MercenaryInformations = new GUIComponent("MercenaryInformations", MercenaryInformations_default$1);
 	MercenaryInformations.render = () => MercenaryInformations_default$2;
-	_preferences$22 = Preferences.get("MercenaryInformations", {
+	_preferences$23 = Preferences.get("MercenaryInformations", {
 		x: 100,
 		y: 100,
 		show: false,
@@ -250153,7 +250159,7 @@ var init_MercenaryInformations = __esmMin((() => {
 		if (dismissBtn) dismissBtn.addEventListener("click", () => {
 			MercenaryInformations.reqDeleteMercenary();
 		});
-		if (!_preferences$22.show) this._host.style.display = "none";
+		if (!_preferences$23.show) this._host.style.display = "none";
 		const skillBtn = root.querySelector(".skill");
 		if (skillBtn) skillBtn.addEventListener("mousedown", () => {
 			SkillListMH_default.mercenary.toggle();
@@ -250165,18 +250171,18 @@ var init_MercenaryInformations = __esmMin((() => {
 	* Once append to body
 	*/
 	MercenaryInformations.onAppend = function onAppend() {
-		if (!_preferences$22.show) this._host.style.display = "none";
-		this._host.style.top = `${Math.min(Math.max(0, _preferences$22.y), Renderer.height - this._host.getBoundingClientRect().height)}px`;
-		this._host.style.left = `${Math.min(Math.max(0, _preferences$22.x), Renderer.width - this._host.getBoundingClientRect().width)}px`;
+		if (!_preferences$23.show) this._host.style.display = "none";
+		this._host.style.top = `${Math.min(Math.max(0, _preferences$23.y), Renderer.height - this._host.getBoundingClientRect().height)}px`;
+		this._host.style.left = `${Math.min(Math.max(0, _preferences$23.x), Renderer.width - this._host.getBoundingClientRect().width)}px`;
 	};
 	/**
 	* Once remove from body
 	*/
 	MercenaryInformations.onRemove = function onRemove() {
-		_preferences$22.show = this._host.style.display !== "none";
-		_preferences$22.y = parseInt(this._host.style.top, 10);
-		_preferences$22.x = parseInt(this._host.style.left, 10);
-		_preferences$22.save();
+		_preferences$23.show = this._host.style.display !== "none";
+		_preferences$23.y = parseInt(this._host.style.top, 10);
+		_preferences$23.x = parseInt(this._host.style.left, 10);
+		_preferences$23.save();
 		this.stopAI();
 	};
 	/**
@@ -250405,7 +250411,7 @@ var init_CaptchaUpload$1 = __esmMin((() => {
 	CaptchaUpload_default$1 = ":host {\r\n	position: absolute;\r\n	width: 280px;\r\n	height: 200px;\r\n}\r\n\r\n#CaptchaUpload {\r\n	width: 100%;\r\n	height: 100%;\r\n	background-color: #ffffff;\r\n	font-size: 12px;\r\n	border-radius: 3px;\r\n}\r\n\r\n#CaptchaUpload .clear {\r\n	clear: both;\r\n}\r\n\r\n#CaptchaUpload .titlebar {\r\n	width: 280px;\r\n	height: 17px;\r\n	background-color: white;\r\n	background-repeat: repeat-x;\r\n	border-radius: 3px 3px 0px 0px;\r\n}\r\n\r\n#CaptchaUpload .titlebar .base {\r\n	width: 11px;\r\n	height: 11px;\r\n	background-color: transparent;\r\n	background-repeat: no-repeat;\r\n	vertical-align: middle;\r\n}\r\n\r\n#CaptchaUpload .titlebar .text {\r\n	text-shadow: 1px 1px white;\r\n	vertical-align: -2px;\r\n	white-space: nowrap;\r\n	display: inline-block;\r\n	width: 32px;\r\n	height: 13px;\r\n	font-size: 11px;\r\n	font-weight: bold;\r\n}\r\n\r\n#CaptchaUpload .titlebar .left {\r\n	margin-left: 3px;\r\n	float: left;\r\n}\r\n\r\n#CaptchaUpload .titlebar .right {\r\n	float: right;\r\n	margin-right: 3px;\r\n}\r\n\r\n#CaptchaUpload .titlebar .clear {\r\n	clear: both;\r\n}\r\n\r\n#CaptchaUpload .container {\r\n	padding: 10px;\r\n	text-align: center;\r\n}\r\n\r\n#CaptchaUpload .btn {\r\n	width: 42px;\r\n	height: 20px;\r\n	background-repeat: no-repeat;\r\n	background-color: transparent;\r\n	border: 0;\r\n	margin-left: 5px;\r\n}\r\n\r\n/* Custom File Input Styles */\r\n#CaptchaUpload .custom_file_input {\r\n	margin-bottom: 10px;\r\n	display: flex;\r\n	justify-content: center;\r\n	align-items: center;\r\n}\r\n\r\n#CaptchaUpload .captcha_file_text {\r\n	width: 170px;\r\n	border: 1px solid #7f9db9;\r\n	background-color: #fff;\r\n	color: #000;\r\n	height: 14px;\r\n}\r\n\r\n#CaptchaUpload .btn_browse {\r\n	width: 18px;\r\n	height: 18px;\r\n	cursor: pointer;\r\n	background-color: transparent;\r\n	background-repeat: no-repeat;\r\n}\r\n\r\n#CaptchaUpload .btn_browse:active {\r\n	border-color: #696969 #fff #fff #696969;\r\n}\r\n\r\n#CaptchaUpload .preview_box {\r\n	width: 220px;\r\n	height: 90px;\r\n	border: 1px solid #999;\r\n	margin: 0 auto 10px auto;\r\n	background-color: transparent;\r\n	display: flex;\r\n	align-items: center;\r\n	justify-content: center;\r\n	overflow: hidden;\r\n}\r\n\r\n#CaptchaUpload .preview_box img {\r\n	max-width: 100%;\r\n	max-height: 100%;\r\n}\r\n\r\n#CaptchaUpload input[type='text'].answer_input {\r\n	width: 150px;\r\n	margin-right: 5px;\r\n	border: 1px solid #7f9db9;\r\n}\r\n\r\n#CaptchaUpload .controls {\r\n	display: flex;\r\n	justify-content: center;\r\n	align-items: center;\r\n}\r\n";
 }));
 // src/UI/Components/Captcha/CaptchaUpload.js
-var CaptchaUpload, _preferences$21, CaptchaUpload_default;
+var CaptchaUpload, _preferences$22, CaptchaUpload_default;
 var init_CaptchaUpload = __esmMin((() => {
 	init_UIManager();
 	init_GUIComponent();
@@ -250416,7 +250422,7 @@ var init_CaptchaUpload = __esmMin((() => {
 	init_CaptchaUpload$2();
 	init_CaptchaUpload$1();
 	CaptchaUpload = new GUIComponent("CaptchaUpload", CaptchaUpload_default$1);
-	_preferences$21 = Preferences.get("CaptchaUpload", {
+	_preferences$22 = Preferences.get("CaptchaUpload", {
 		x: 230,
 		y: 295
 	}, 2);
@@ -250487,16 +250493,16 @@ var init_CaptchaUpload = __esmMin((() => {
 	* Append to DOM
 	*/
 	CaptchaUpload.onAppend = function onAppend() {
-		this._host.style.top = `${Math.min(Math.max(0, _preferences$21.y), Renderer.height - this._host.offsetHeight)}px`;
-		this._host.style.left = `${Math.min(Math.max(0, _preferences$21.x), Renderer.width - this._host.offsetWidth)}px`;
+		this._host.style.top = `${Math.min(Math.max(0, _preferences$22.y), Renderer.height - this._host.offsetHeight)}px`;
+		this._host.style.left = `${Math.min(Math.max(0, _preferences$22.x), Renderer.width - this._host.offsetWidth)}px`;
 	};
 	/**
 	* Remove data from UI
 	*/
 	CaptchaUpload.onRemove = function onRemove() {
-		_preferences$21.y = parseInt(this._host.style.top, 10);
-		_preferences$21.x = parseInt(this._host.style.left, 10);
-		_preferences$21.save();
+		_preferences$22.y = parseInt(this._host.style.top, 10);
+		_preferences$22.x = parseInt(this._host.style.left, 10);
+		_preferences$22.save();
 		const root = this.getRoot();
 		const previewBox = root.querySelector(".preview_box");
 		if (previewBox) previewBox.innerHTML = "";
@@ -250531,7 +250537,7 @@ var init_CaptchaSelector$1 = __esmMin((() => {
 	CaptchaSelector_default$1 = ":host {\r\n	position: absolute;\r\n	width: 210px;\r\n	height: 310px;\r\n	z-index: 50;\r\n}\r\n\r\n#CaptchaSelector {\r\n	width: 100%;\r\n	height: 100%;\r\n	background-color: #ffffff;\r\n	font-size: 12px;\r\n}\r\n\r\n#CaptchaSelector .clear {\r\n	clear: both;\r\n}\r\n\r\n#CaptchaSelector .titlebar {\r\n	width: 210px;\r\n	height: 17px;\r\n	background-color: white;\r\n	background-repeat: repeat-x;\r\n	border-radius: 3px 3px 0px 0px;\r\n}\r\n\r\n#CaptchaSelector .base {\r\n	width: 11px;\r\n	height: 11px;\r\n	background-color: transparent;\r\n	background-repeat: no-repeat;\r\n	vertical-align: middle;\r\n}\r\n\r\n#CaptchaSelector .titlebar .text {\r\n	text-shadow: 1px 1px white;\r\n	vertical-align: -2px;\r\n	white-space: nowrap;\r\n	display: inline-block;\r\n	width: 32px;\r\n	height: 13px;\r\n	font-size: 11px;\r\n	font-weight: bold;\r\n}\r\n\r\n#CaptchaSelector .titlebar .left {\r\n	margin-left: 3px;\r\n	float: left;\r\n}\r\n\r\n#CaptchaSelector .titlebar .right,\r\n#CaptchaSelector .character_info .close-character {\r\n	float: right;\r\n	margin-right: 3px;\r\n}\r\n\r\n#CaptchaSelector .titlebar .clear {\r\n	clear: both;\r\n}\r\n\r\n#CaptchaSelector .container {\r\n	height: 293px;\r\n}\r\n\r\n#CaptchaSelector .options {\r\n	height: 22px;\r\n	display: flex;\r\n	align-items: center;\r\n}\r\n\r\n#CaptchaSelector .player_list {\r\n	height: 247px;\r\n	overflow-y: auto;\r\n	list-style: none;\r\n	margin: 0px 10px;\r\n	padding: 0;\r\n}\r\n\r\n#CaptchaSelector .player_list li {\r\n	width: 190px;\r\n	height: 24px;\r\n	margin: 2px 0;\r\n	background-color: #e5e5e5;\r\n	display: flex;\r\n	align-items: center;\r\n	gap: 5px;\r\n}\r\n\r\n#CaptchaSelector .footer {\r\n	display: flex;\r\n	justify-content: end;\r\n	align-items: center;\r\n	height: 24px;\r\n}\r\n\r\n#CaptchaSelector .range_val {\r\n	appearance: none;\r\n	width: 20px;\r\n	border: 1px solid;\r\n	margin-left: 3px;\r\n}\r\n\r\n#CaptchaSelector .range_val::-webkit-inner-spin-button,\r\n#CaptchaSelector .range_val::-webkit-outer-spin-button {\r\n	-webkit-appearance: none;\r\n	margin: 0;\r\n	border: 1px solid;\r\n	margin-left: 3px;\r\n}\r\n\r\n#CaptchaSelector .btn_active,\r\n#CaptchaSelector .footer .btn {\r\n	width: 42px;\r\n	height: 20px;\r\n	background-repeat: no-repeat;\r\n	background-color: transparent;\r\n	border: 0;\r\n}\r\n\r\n#CaptchaSelector .btn_active {\r\n	margin-left: 15px;\r\n}\r\n\r\n#CaptchaSelector .footer .btn {\r\n	margin-right: 10px;\r\n}\r\n\r\n#CaptchaSelector .character_info {\r\n	position: absolute;\r\n	bottom: 0;\r\n	left: 0;\r\n	width: 200px;\r\n	height: 35px;\r\n	background-color: #ffffff;\r\n	border-radius: 3px;\r\n	display: none;\r\n}\r\n\r\n#CaptchaSelector li a {\r\n	text-decoration: underline;\r\n	color: black;\r\n}\r\n\r\n#CaptchaSelector .player_list li .remove {\r\n	width: 11px;\r\n	height: 11px;\r\n	background-color: transparent;\r\n	background-repeat: no-repeat;\r\n	vertical-align: middle;\r\n}\r\n";
 }));
 // src/UI/Components/Captcha/CaptchaSelector.js
-var CaptchaSelector, _preferences$20, _aidList, _aidInformation, _range, _active$2, CaptchaSelector_default;
+var CaptchaSelector, _preferences$21, _aidList, _aidInformation, _range, _active$2, CaptchaSelector_default;
 var init_CaptchaSelector = __esmMin((() => {
 	init_UIManager();
 	init_GUIComponent();
@@ -250545,7 +250551,7 @@ var init_CaptchaSelector = __esmMin((() => {
 	init_CaptchaSelector$2();
 	init_CaptchaSelector$1();
 	CaptchaSelector = new GUIComponent("CaptchaSelector", CaptchaSelector_default$1);
-	_preferences$20 = Preferences.get("CaptchaSelector", {
+	_preferences$21 = Preferences.get("CaptchaSelector", {
 		x: 230,
 		y: 295
 	}, 2);
@@ -250608,16 +250614,16 @@ var init_CaptchaSelector = __esmMin((() => {
 	* Append to DOM
 	*/
 	CaptchaSelector.onAppend = function onAppend() {
-		this._host.style.top = `${Math.min(Math.max(0, _preferences$20.y), Renderer.height - this._host.offsetHeight)}px`;
-		this._host.style.left = `${Math.min(Math.max(0, _preferences$20.x), Renderer.width - this._host.offsetWidth)}px`;
+		this._host.style.top = `${Math.min(Math.max(0, _preferences$21.y), Renderer.height - this._host.offsetHeight)}px`;
+		this._host.style.left = `${Math.min(Math.max(0, _preferences$21.x), Renderer.width - this._host.offsetWidth)}px`;
 	};
 	/**
 	* Remove data from UI
 	*/
 	CaptchaSelector.onRemove = function onRemove() {
-		_preferences$20.y = parseInt(this._host.style.top, 10);
-		_preferences$20.x = parseInt(this._host.style.left, 10);
-		_preferences$20.save();
+		_preferences$21.y = parseInt(this._host.style.top, 10);
+		_preferences$21.x = parseInt(this._host.style.left, 10);
+		_preferences$21.save();
 		const charInfo = this.getRoot().querySelector(".character_info");
 		if (charInfo) charInfo.style.display = "none";
 		this.cleanUIList();
@@ -262008,8 +262014,8 @@ function onMapComplete(success, error) {
 	BGM.play(mapInfo && mapInfo.mp3 || "01.mp3");
 	this.fog.exist = !!(mapInfo && mapInfo.fog);
 	if (this.fog.exist) {
-		this.fog.near = mapInfo.fog.near * 240;
-		this.fog.far = mapInfo.fog.far * 240;
+		this.fog.near = this.fog.baseNear = mapInfo.fog.near * 240;
+		this.fog.far = this.fog.baseFar = mapInfo.fog.far * 240;
 		this.fog.factor = mapInfo.fog.factor;
 		this.fog.color.set(mapInfo.fog.color);
 	}
@@ -262144,6 +262150,8 @@ var init_MapRenderer = __esmMin((() => {
 			exist: true,
 			far: 30,
 			near: 180,
+			baseFar: 30,
+			baseNear: 180,
 			factor: 1,
 			color: new Float32Array([
 				1,
@@ -262151,6 +262159,25 @@ var init_MapRenderer = __esmMin((() => {
 				1
 			])
 		};
+		/**
+		* Zoom the fog table was made for: the default camera zoom (also the double-click reset).
+		*/
+		static FOG_BASE_ZOOM = 125;
+		/**
+		* The fog fades by distance from the camera, and the map's near / far distances are made for
+		* the default zoom. Zooming out moves the camera back by (zoom - 125) / 2 units (see Camera
+		* modelView), so past a point the whole ground sat beyond the far distance and the screen
+		* turned solid fog. Push near / far back by the same distance, so the fog looks the same at
+		* any zoom; zooming in keeps the table values.
+		*
+		* @param {object} fog - MapRenderer.fog
+		* @param {number} zoom - Camera.zoom
+		*/
+		static applyFogZoom(fog, zoom) {
+			const shift = Math.max(0, ((Number(zoom) || 0) - MapRenderer.FOG_BASE_ZOOM) / 2);
+			fog.near = fog.baseNear + shift;
+			fog.far = fog.baseFar + shift;
+		}
 		/**
 		* Load a map
 		*
@@ -262261,6 +262288,7 @@ var init_MapRenderer = __esmMin((() => {
 			PostProcess.prepare(gl);
 			const fog = MapRenderer.fog;
 			fog.use = Map_default.fog;
+			MapRenderer.applyFogZoom(fog, Camera.zoom);
 			const light = MapRenderer.light;
 			let x, y;
 			Mouse.world.x = -1;
@@ -300791,21 +300819,7 @@ var init_ItemTable = __esmMin((() => {
 		25005: { ClassNum: 0 },
 		25006: { ClassNum: 0 },
 		25007: { ClassNum: 0 },
-		25008: { ClassNum: 0 },
-		990001: {
-			unidentifiedDisplayName: "AI Control",
-			unidentifiedResourceName: "µ¸º¸±â",
-			unidentifiedDescriptionName: ["Opens the Auto AI control panel."],
-			identifiedDisplayName: "AI Control",
-			identifiedResourceName: "µ¸º¸±â",
-			identifiedDescriptionName: [
-				"Opens the Auto AI control panel: start or stop the AI,",
-				"and choose its skills, buff items, potions and rests.",
-				"Shortcut: ^0000FFAlt+B^000000. Cannot be dropped or traded."
-			],
-			slotCount: 0,
-			ClassNum: 0
-		}
+		25008: { ClassNum: 0 }
 	};
 }));
 // src/DB/Items/WeaponQueries.js
@@ -326619,7 +326633,7 @@ var init_PetInformations$1 = __esmMin((() => {
 	PetInformations_default$1 = ":host {\r\n	width: 280px;\r\n	height: 180px;\r\n	top: 100px;\r\n	left: 100px;\r\n}\r\n\r\n#PetInformations {\r\n	position: absolute;\r\n	width: 280px;\r\n	height: 180px;\r\n	background-color: white;\r\n	border-radius: 5px;\r\n}\r\n\r\n#PetInformations .titlebar {\r\n	width: 100%;\r\n	height: 17px;\r\n	background-color: white;\r\n	background-repeat: repeat-x;\r\n	border-radius: 3px 3px 0px 0px;\r\n}\r\n#PetInformations .titlebar .base {\r\n	width: 11px;\r\n	height: 11px;\r\n	border: none;\r\n	background-color: transparent;\r\n	background-repeat: no-repeat;\r\n	vertical-align: middle;\r\n}\r\n#PetInformations .titlebar .text {\r\n	text-shadow: 1px 1px white;\r\n	vertical-align: -2px;\r\n	white-space: nowrap;\r\n	display: inline-block;\r\n	width: 50px;\r\n	height: 13px;\r\n	font-size: 11px;\r\n	font-weight: bold;\r\n}\r\n\r\n#PetInformations .titlebar .left {\r\n	margin-left: 3px;\r\n	float: left;\r\n}\r\n#PetInformations .titlebar .right {\r\n	float: right;\r\n	margin-right: 3px;\r\n}\r\n#PetInformations .titlebar .clear {\r\n	clear: both;\r\n}\r\n\r\n#PetInformations .content {\r\n	background-repeat: no-repeat;\r\n	position: relative;\r\n	width: 100%;\r\n	height: 100%;\r\n}\r\n\r\n#PetInformations .title_name {\r\n	position: absolute;\r\n	top: 5px;\r\n	left: 100px;\r\n}\r\n#PetInformations .name {\r\n	position: absolute;\r\n	top: 5px;\r\n	left: 150px;\r\n	border: none;\r\n	background-color: #eee;\r\n	margin: 0px;\r\n	width: 70px;\r\n	color: black;\r\n}\r\n\r\n#PetInformations .modify {\r\n	position: absolute;\r\n	background-color: grey;\r\n	top: 5px;\r\n	right: 5px;\r\n	border: 0;\r\n	width: 42px;\r\n	height: 20px;\r\n	background-repeat: no-repeat;\r\n	background-color: transparent;\r\n}\r\n\r\n#PetInformations .name.disabled {\r\n	color: black;\r\n	text-shadow: 1px 1px 0px #00ff00;\r\n	background-color: transparent;\r\n}\r\n#PetInformations .modify.disabled {\r\n	display: none;\r\n}\r\n\r\n#PetInformations .title_level {\r\n	position: absolute;\r\n	top: 30px;\r\n	left: 100px;\r\n}\r\n#PetInformations .level {\r\n	position: absolute;\r\n	top: 30px;\r\n	left: 150px;\r\n}\r\n\r\n#PetInformations .title_hunger {\r\n	position: absolute;\r\n	top: 55px;\r\n	left: 100px;\r\n}\r\n#PetInformations .hunger {\r\n	position: absolute;\r\n	top: 55px;\r\n	left: 150px;\r\n}\r\n\r\n#PetInformations .title_intimacy {\r\n	position: absolute;\r\n	top: 75px;\r\n	left: 100px;\r\n}\r\n#PetInformations .intimacy {\r\n	position: absolute;\r\n	top: 75px;\r\n	left: 150px;\r\n}\r\n\r\n#PetInformations .title_accessory {\r\n	position: absolute;\r\n	top: 100px;\r\n	left: 100px;\r\n}\r\n#PetInformations .accessory {\r\n	position: absolute;\r\n	top: 120px;\r\n	left: 100px;\r\n}\r\n#PetInformations .feeding {\r\n	position: absolute;\r\n	top: 140px;\r\n	left: 100px;\r\n	display: flex;\r\n	align-items: center;\r\n}\r\n#PetInformations .feeding .pet_auto_feed {\r\n	width: 10px;\r\n	height: 12px;\r\n	border: none;\r\n	background-color: transparent;\r\n	background-repeat: no-repeat;\r\n	margin-left: 5px;\r\n}\r\n\r\n#PetInformations .command {\r\n	position: absolute;\r\n	top: 27px;\r\n	right: 5px;\r\n	width: 105px;\r\n}\r\n";
 }));
 // src/UI/Components/PetInformations/PetInformations.js
-var PetInformations, _preferences$19, petAutoFeeding, PetInformations_default;
+var PetInformations, _preferences$20, petAutoFeeding, PetInformations_default;
 var init_PetInformations = __esmMin((() => {
 	init_DBManager();
 	init_Client();
@@ -326634,7 +326648,7 @@ var init_PetInformations = __esmMin((() => {
 	PetInformations = new GUIComponent("PetInformations", PetInformations_default$1);
 	PetInformations.render = () => PetInformations_default$2;
 	PetInformations.captureKeyEvents = true;
-	_preferences$19 = Preferences.get("PetInformations", {
+	_preferences$20 = Preferences.get("PetInformations", {
 		x: 100,
 		y: 200,
 		show: true
@@ -326696,18 +326710,18 @@ var init_PetInformations = __esmMin((() => {
 			const feeding = root.querySelector(".feeding");
 			if (feeding) feeding.style.display = "none";
 		}
-		if (!_preferences$19.show) this._host.style.display = "none";
-		this._host.style.top = `${Math.min(Math.max(0, _preferences$19.y), Renderer.height - this._host.getBoundingClientRect().height)}px`;
-		this._host.style.left = `${Math.min(Math.max(0, _preferences$19.x), Renderer.width - this._host.getBoundingClientRect().width)}px`;
+		if (!_preferences$20.show) this._host.style.display = "none";
+		this._host.style.top = `${Math.min(Math.max(0, _preferences$20.y), Renderer.height - this._host.getBoundingClientRect().height)}px`;
+		this._host.style.left = `${Math.min(Math.max(0, _preferences$20.x), Renderer.width - this._host.getBoundingClientRect().width)}px`;
 	};
 	/**
 	* Once remove from body, save user preferences
 	*/
 	PetInformations.onRemove = function onRemove() {
-		_preferences$19.show = this._host.style.display !== "none";
-		_preferences$19.y = parseInt(this._host.style.top, 10);
-		_preferences$19.x = parseInt(this._host.style.left, 10);
-		_preferences$19.save();
+		_preferences$20.show = this._host.style.display !== "none";
+		_preferences$20.y = parseInt(this._host.style.top, 10);
+		_preferences$20.x = parseInt(this._host.style.left, 10);
+		_preferences$20.save();
 	};
 	/**
 	* Process shortcut
@@ -336786,7 +336800,7 @@ function showGuide() {
 		MobileUI._host.style.display = "block";
 		root.querySelector("#MobileUI").classList.add("guideOnly");
 	}
-	root.querySelector("#guideNeverShow").checked = _preferences$18.guideNeverShow;
+	root.querySelector("#guideNeverShow").checked = _preferences$19.guideNeverShow;
 	root.querySelector("#guideBody").scrollTop = 0;
 	guide.classList.remove("disabled");
 	guideShownThisSession = true;
@@ -336810,7 +336824,7 @@ function hideGuide() {
 * @returns {boolean} guide got opened
 */
 function showGuideOnActivate() {
-	if (guideShownThisSession || _preferences$18.guideNeverShow) return false;
+	if (guideShownThisSession || _preferences$19.guideNeverShow) return false;
 	showGuide();
 	return true;
 }
@@ -336844,8 +336858,8 @@ function setupGuide(root) {
 		event.preventDefault();
 	}, { passive: false });
 	root.querySelector("#guideNeverShow").addEventListener("change", (event) => {
-		_preferences$18.guideNeverShow = event.target.checked;
-		_preferences$18.save();
+		_preferences$19.guideNeverShow = event.target.checked;
+		_preferences$19.save();
 	});
 	bindButton(root, "#guideCloseButton", (e) => {
 		hideGuide();
@@ -337499,7 +337513,7 @@ function isFreeCell$2(x, y) {
 	});
 	return free;
 }
-var vec2, mat2, direction, rotate, targetPos, movementTimer, MobileUI, _preferences$18, C_LANG_FILE, _texts, guideShownThisSession, GUIDE_SECTIONS, showButtons, C_AUTOTARGET_DELAY, C_TOUCH_CLICK_GUARD, C_LONG_PRESS_DELAY, C_TOUCH_MOVE_TOLERANCE, centerX, centerY, maxDistance, normalizedX, normalizedY, _joystickBase, _joystickThumb, MobileUI_default;
+var vec2, mat2, direction, rotate, targetPos, movementTimer, MobileUI, _preferences$19, C_LANG_FILE, _texts, guideShownThisSession, GUIDE_SECTIONS, showButtons, C_AUTOTARGET_DELAY, C_TOUCH_CLICK_GUARD, C_LONG_PRESS_DELAY, C_TOUCH_MOVE_TOLERANCE, centerX, centerY, maxDistance, normalizedX, normalizedY, _joystickBase, _joystickThumb, MobileUI_default;
 var init_MobileUI = __esmMin((() => {
 	init_Context();
 	init_UIManager();
@@ -337532,7 +337546,7 @@ var init_MobileUI = __esmMin((() => {
 	MobileUI = new GUIComponent("MobileUI", MobileUI_default$1);
 	MobileUI.render = () => MobileUI_default$2;
 	MobileUI.needFocus = false;
-	_preferences$18 = Preferences.get("MobileUI", {
+	_preferences$19 = Preferences.get("MobileUI", {
 		x: 0,
 		y: 0,
 		zIndex: 1e3,
@@ -337802,12 +337816,12 @@ var init_MobileUI = __esmMin((() => {
 	* Removes MobileUI
 	*/
 	MobileUI.onRemove = function onRemove() {
-		_preferences$18.y = 0;
-		_preferences$18.x = 0;
-		_preferences$18.zIndex = 1e3;
-		_preferences$18.width = Renderer.width;
-		_preferences$18.height = Renderer.height;
-		_preferences$18.save();
+		_preferences$19.y = 0;
+		_preferences$19.x = 0;
+		_preferences$19.zIndex = 1e3;
+		_preferences$19.width = Renderer.width;
+		_preferences$19.height = Renderer.height;
+		_preferences$19.save();
 		if (SessionStorage_default.AutoTargeting) toggleAutoTargeting();
 	};
 	/**
@@ -340399,7 +340413,7 @@ function onItemOut$9() {
 	const overlay = Vending.getRoot().querySelector(".overlay");
 	if (overlay) overlay.style.display = "none";
 }
-var Vending, _preferences$17, _input$1, _output$1, _slots, _type$2, transferItem$1, Vending_default;
+var Vending, _preferences$18, _input$1, _output$1, _slots, _type$2, transferItem$1, Vending_default;
 var init_Vending = __esmMin((() => {
 	init_DBManager();
 	init_NetworkManager();
@@ -340429,7 +340443,7 @@ var init_Vending = __esmMin((() => {
 		VENDING_STORE: 0,
 		BUYING_STORE: 1
 	};
-	_preferences$17 = Preferences.get("Vending", {
+	_preferences$18 = Preferences.get("Vending", {
 		inputWindow: {
 			x: 100,
 			y: 100,
@@ -340542,12 +340556,12 @@ var init_Vending = __esmMin((() => {
 		const outputWin = root.querySelector(".OutputWindow");
 		const inputContent = inputWin.querySelector(".content");
 		const outputContent = outputWin.querySelector(".content");
-		inputWin.style.top = `${Math.min(Math.max(0, _preferences$17.inputWindow.y), Renderer.height - inputContent.offsetHeight)}px`;
-		inputWin.style.left = `${Math.min(Math.max(0, _preferences$17.inputWindow.x), Renderer.width - inputContent.offsetWidth)}px`;
-		outputWin.style.top = `${Math.min(Math.max(0, _preferences$17.outputWindow.y), Renderer.height - outputContent.offsetHeight)}px`;
-		outputWin.style.left = `${Math.min(Math.max(0, _preferences$17.outputWindow.x), Renderer.width - outputContent.offsetWidth)}px`;
-		resize$1(inputContent, _preferences$17.inputWindow.height);
-		resize$1(outputContent, _preferences$17.outputWindow.height);
+		inputWin.style.top = `${Math.min(Math.max(0, _preferences$18.inputWindow.y), Renderer.height - inputContent.offsetHeight)}px`;
+		inputWin.style.left = `${Math.min(Math.max(0, _preferences$18.inputWindow.x), Renderer.width - inputContent.offsetWidth)}px`;
+		outputWin.style.top = `${Math.min(Math.max(0, _preferences$18.outputWindow.y), Renderer.height - outputContent.offsetHeight)}px`;
+		outputWin.style.left = `${Math.min(Math.max(0, _preferences$18.outputWindow.x), Renderer.width - outputContent.offsetWidth)}px`;
+		resize$1(inputContent, _preferences$18.inputWindow.height);
+		resize$1(outputContent, _preferences$18.outputWindow.height);
 		this._host.style.display = "none";
 	};
 	Vending.setType = function setType(type) {
@@ -340583,13 +340597,13 @@ var init_Vending = __esmMin((() => {
 		const outputWin = root.querySelector(".OutputWindow");
 		_input$1.length = 0;
 		_output$1.length = 0;
-		_preferences$17.inputWindow.x = parseInt(inputWin.style.left, 10);
-		_preferences$17.inputWindow.y = parseInt(inputWin.style.top, 10);
-		_preferences$17.inputWindow.height = inputWin.querySelector(".content").offsetHeight / 32 | 0;
-		_preferences$17.outputWindow.x = parseInt(outputWin.style.left, 10);
-		_preferences$17.outputWindow.y = parseInt(outputWin.style.top, 10);
-		_preferences$17.outputWindow.height = outputWin.querySelector(".content").offsetHeight / 32 | 0;
-		_preferences$17.save();
+		_preferences$18.inputWindow.x = parseInt(inputWin.style.left, 10);
+		_preferences$18.inputWindow.y = parseInt(inputWin.style.top, 10);
+		_preferences$18.inputWindow.height = inputWin.querySelector(".content").offsetHeight / 32 | 0;
+		_preferences$18.outputWindow.x = parseInt(outputWin.style.left, 10);
+		_preferences$18.outputWindow.y = parseInt(outputWin.style.top, 10);
+		_preferences$18.outputWindow.height = outputWin.querySelector(".content").offsetHeight / 32 | 0;
+		_preferences$18.save();
 		root.querySelectorAll(".content").forEach((el) => {
 			el.innerHTML = "";
 		});
@@ -340856,7 +340870,7 @@ function onItemUsed(event, itemEl) {
 	event.stopImmediatePropagation();
 	event.preventDefault();
 }
-var VendingShop, _realSize, _type$1, _preferences$16, VendingShop_default;
+var VendingShop, _realSize, _type$1, _preferences$17, VendingShop_default;
 var init_VendingShop = __esmMin((() => {
 	init_DBManager();
 	init_NetworkManager();
@@ -340888,7 +340902,7 @@ var init_VendingShop = __esmMin((() => {
 	*/
 	VendingShop.list = [];
 	_realSize = 0;
-	_preferences$16 = Preferences.get("VendingShop", {
+	_preferences$17 = Preferences.get("VendingShop", {
 		x: 200,
 		y: 200,
 		width: 8,
@@ -340942,11 +340956,11 @@ var init_VendingShop = __esmMin((() => {
 	* Apply preferences once append to body
 	*/
 	VendingShop.onAppend = function onAppend() {
-		this.resize(_preferences$16.width, _preferences$16.height);
+		this.resize(_preferences$17.width, _preferences$17.height);
 		const hostRect = this._host.getBoundingClientRect();
-		this._host.style.top = `${Math.min(Math.max(0, _preferences$16.y), Renderer.height - hostRect.height)}px`;
-		this._host.style.left = `${Math.min(Math.max(0, _preferences$16.x), Renderer.width - hostRect.width)}px`;
-		_realSize = _preferences$16.reduce ? 0 : hostRect.height;
+		this._host.style.top = `${Math.min(Math.max(0, _preferences$17.y), Renderer.height - hostRect.height)}px`;
+		this._host.style.left = `${Math.min(Math.max(0, _preferences$17.x), Renderer.width - hostRect.width)}px`;
+		_realSize = _preferences$17.reduce ? 0 : hostRect.height;
 		const messageText = DB.getMessage(226);
 		const titleShop = Vending_default._shopname.length > 25 ? `${Vending_default._shopname.substring(0, 25)}...` : Vending_default._shopname;
 		const shopnameEl = this.getRoot().querySelector(".text.shopname");
@@ -340969,12 +340983,12 @@ var init_VendingShop = __esmMin((() => {
 		this.list.length = 0;
 		const itemInfoEl = document.querySelector(".ItemInfo");
 		if (itemInfoEl) itemInfoEl.remove();
-		_preferences$16.reduce = !!_realSize;
-		_preferences$16.y = parseInt(this._host.style.top, 10);
-		_preferences$16.x = parseInt(this._host.style.left, 10);
-		_preferences$16.width = Math.floor((this._host.getBoundingClientRect().width - 25) / 32);
-		_preferences$16.height = Math.floor((this._host.getBoundingClientRect().height - 20) / 32);
-		_preferences$16.save();
+		_preferences$17.reduce = !!_realSize;
+		_preferences$17.y = parseInt(this._host.style.top, 10);
+		_preferences$17.x = parseInt(this._host.style.left, 10);
+		_preferences$17.width = Math.floor((this._host.getBoundingClientRect().width - 25) / 32);
+		_preferences$17.height = Math.floor((this._host.getBoundingClientRect().height - 20) / 32);
+		_preferences$17.save();
 		this._host.style.display = "none";
 	};
 	/**
@@ -341266,7 +341280,7 @@ function formatUnixDate(unixTimestamp) {
 	const d = /* @__PURE__ */ new Date(unixTimestamp * 1e3);
 	return String(d.getMonth() + 1).padStart(2, "0") + "/" + String(d.getDate()).padStart(2, "0") + " - " + String(d.getHours()).padStart(2, "0") + ":" + String(d.getMinutes()).padStart(2, "0") + ":" + String(d.getSeconds()).padStart(2, "0");
 }
-var VendingReport, VendingReportTable, _preferences$15, VendingReport_default;
+var VendingReport, VendingReportTable, _preferences$16, VendingReport_default;
 var init_VendingReport = __esmMin((() => {
 	init_DBManager();
 	init_Client();
@@ -341292,7 +341306,7 @@ var init_VendingReport = __esmMin((() => {
 	VendingReport._startHeight = 0;
 	VendingReport._boundResizeDrag = null;
 	VendingReport._boundResizeStop = null;
-	_preferences$15 = Preferences.get("VendingReport", {
+	_preferences$16 = Preferences.get("VendingReport", {
 		x: 200,
 		y: 200,
 		width: 400,
@@ -341354,9 +341368,9 @@ var init_VendingReport = __esmMin((() => {
 	VendingReport.onRemove = function OnRemove() {
 		VendingReport.reset();
 		ItemInfo_default.remove();
-		_preferences$15.y = parseInt(this._host.style.top, 10) || 0;
-		_preferences$15.x = parseInt(this._host.style.left, 10) || 0;
-		_preferences$15.save();
+		_preferences$16.y = parseInt(this._host.style.top, 10) || 0;
+		_preferences$16.x = parseInt(this._host.style.left, 10) || 0;
+		_preferences$16.save();
 		this._host.style.display = "none";
 	};
 	VendingReport.reset = function reset() {
@@ -341848,7 +341862,7 @@ function onPlayEmoticon(canvas) {
 * @param {HTMLElement} contentEl
 */
 function refreshList(contentEl) {
-	let index = EMOTICONS_PER_PAGE * _page;
+	let index = EMOTICONS_PER_PAGE * _page$1;
 	const end = Math.min(EMOTICONS_COUNT, index + EMOTICONS_PER_PAGE);
 	const pos = [0, 0];
 	contentEl.innerHTML = "";
@@ -341870,7 +341884,7 @@ function refreshList(contentEl) {
 		index++;
 	}
 }
-var Emoticons, _page, EMOTICONS_PER_PAGE, TOTAL_PAGES, EMOTICONS_COUNT, _action, _sprite, _entity$1, _preferences$14, Emoticons_default;
+var Emoticons, _page$1, EMOTICONS_PER_PAGE, TOTAL_PAGES, EMOTICONS_COUNT, _action, _sprite, _entity$1, _preferences$15, Emoticons_default;
 var init_Emoticons = __esmMin((() => {
 	init_Emotions();
 	init_Client();
@@ -341890,12 +341904,12 @@ var init_Emoticons = __esmMin((() => {
 	* Render HTML
 	*/
 	Emoticons.render = () => Emoticons_default$2;
-	_page = 0;
+	_page$1 = 0;
 	EMOTICONS_PER_PAGE = 30;
 	TOTAL_PAGES = 0;
 	EMOTICONS_COUNT = Object.keys(Emotions_default.order).length;
 	_entity$1 = new Entity();
-	_preferences$14 = Preferences.get("Emoticons", {
+	_preferences$15 = Preferences.get("Emoticons", {
 		x: 600,
 		y: 200,
 		show: false
@@ -341942,18 +341956,18 @@ var init_Emoticons = __esmMin((() => {
 	* Appending to html
 	*/
 	Emoticons.onAppend = function onAppend() {
-		if (!_preferences$14.show) this._host.style.display = "none";
-		this._host.style.top = Math.min(Math.max(0, _preferences$14.y), Renderer.height - this._host.offsetHeight) + "px";
-		this._host.style.left = Math.min(Math.max(0, _preferences$14.x), Renderer.width - this._host.offsetWidth) + "px";
+		if (!_preferences$15.show) this._host.style.display = "none";
+		this._host.style.top = Math.min(Math.max(0, _preferences$15.y), Renderer.height - this._host.offsetHeight) + "px";
+		this._host.style.left = Math.min(Math.max(0, _preferences$15.x), Renderer.width - this._host.offsetWidth) + "px";
 	};
 	/**
 	* Once removed from DOM, save preferences
 	*/
 	Emoticons.onRemove = function onRemove() {
-		_preferences$14.show = this._host.style.display !== "none";
-		_preferences$14.y = parseInt(this._host.style.top, 10) || 0;
-		_preferences$14.x = parseInt(this._host.style.left, 10) || 0;
-		_preferences$14.save();
+		_preferences$15.show = this._host.style.display !== "none";
+		_preferences$15.y = parseInt(this._host.style.top, 10) || 0;
+		_preferences$15.x = parseInt(this._host.style.left, 10) || 0;
+		_preferences$15.save();
 	};
 	/**
 	* Update page
@@ -341966,17 +341980,17 @@ var init_Emoticons = __esmMin((() => {
 		const nextBtn = root.querySelector(".next");
 		prevBtn.classList.remove("disabled");
 		nextBtn.classList.remove("disabled");
-		_page += direction;
-		if (_page <= 0) {
+		_page$1 += direction;
+		if (_page$1 <= 0) {
 			prevBtn.classList.add("disabled");
-			_page = 0;
+			_page$1 = 0;
 		}
-		if (_page >= TOTAL_PAGES) {
+		if (_page$1 >= TOTAL_PAGES) {
 			nextBtn.classList.add("disabled");
-			_page = TOTAL_PAGES;
+			_page$1 = TOTAL_PAGES;
 		}
 		const currentEl = root.querySelector(".current");
-		if (currentEl) currentEl.textContent = _page + 1;
+		if (currentEl) currentEl.textContent = _page$1 + 1;
 		refreshList(root.querySelector(".content"));
 	};
 	/**
@@ -342061,7 +342075,7 @@ function onDropText(event) {
 	if (data.type === "item") return;
 	event.currentTarget.value = data;
 }
-var ShortCuts, _MACRO_INIT, _FLAG_INIT, _preferences$13, ShortCuts_default;
+var ShortCuts, _MACRO_INIT, _FLAG_INIT, _preferences$14, ShortCuts_default;
 var init_ShortCuts = __esmMin((() => {
 	init_Preferences$1();
 	init_Renderer();
@@ -342105,7 +342119,7 @@ var init_ShortCuts = __esmMin((() => {
 	* Store ShortCuts items
 	*/
 	ShortCuts.list = [];
-	_preferences$13 = Preferences.get("ShortCuts", {
+	_preferences$14 = Preferences.get("ShortCuts", {
 		x: 0,
 		y: 172,
 		width: 7,
@@ -342171,10 +342185,10 @@ var init_ShortCuts = __esmMin((() => {
 	* Apply preferences once append to body
 	*/
 	ShortCuts.onAppend = function onAppend() {
-		if (!_preferences$13.show) this._host.style.display = "none";
+		if (!_preferences$14.show) this._host.style.display = "none";
 		const rect = this._host.getBoundingClientRect();
-		this._host.style.top = `${Math.min(Math.max(0, _preferences$13.y), Renderer.height - rect.height)}px`;
-		this._host.style.left = `${Math.min(Math.max(0, _preferences$13.x), Renderer.width - rect.width)}px`;
+		this._host.style.top = `${Math.min(Math.max(0, _preferences$14.y), Renderer.height - rect.height)}px`;
+		this._host.style.left = `${Math.min(Math.max(0, _preferences$14.x), Renderer.width - rect.width)}px`;
 	};
 	/**
 	* Remove ShortCuts from window (and so clean up items)
@@ -342184,18 +342198,18 @@ var init_ShortCuts = __esmMin((() => {
 		if (content) content.innerHTML = "";
 		this.list.length = 0;
 		document.querySelectorAll(".ItemInfo").forEach((el) => el.remove());
-		_preferences$13.show = this._host.style.display !== "none";
-		_preferences$13.reduce = false;
-		_preferences$13.y = parseInt(this._host.style.top, 10);
-		_preferences$13.x = parseInt(this._host.style.left, 10);
+		_preferences$14.show = this._host.style.display !== "none";
+		_preferences$14.reduce = false;
+		_preferences$14.y = parseInt(this._host.style.top, 10);
+		_preferences$14.x = parseInt(this._host.style.left, 10);
 		const hostRect = this._host.getBoundingClientRect();
-		_preferences$13.width = Math.floor((hostRect.width - 25) / 32);
-		_preferences$13.height = Math.floor((hostRect.height - 20) / 32);
-		_preferences$13.magnet_top = this.magnet.TOP;
-		_preferences$13.magnet_bottom = this.magnet.BOTTOM;
-		_preferences$13.magnet_left = this.magnet.LEFT;
-		_preferences$13.magnet_right = this.magnet.RIGHT;
-		_preferences$13.save();
+		_preferences$14.width = Math.floor((hostRect.width - 25) / 32);
+		_preferences$14.height = Math.floor((hostRect.height - 20) / 32);
+		_preferences$14.magnet_top = this.magnet.TOP;
+		_preferences$14.magnet_bottom = this.magnet.BOTTOM;
+		_preferences$14.magnet_left = this.magnet.LEFT;
+		_preferences$14.magnet_right = this.magnet.RIGHT;
+		_preferences$14.save();
 	};
 	/**
 	* Process shortcut
@@ -342315,7 +342329,7 @@ function makeItem(cmd, title, badgeText) {
 	});
 	return item;
 }
-var CommandList, _preferences$12, CommandList_default;
+var CommandList, _preferences$13, CommandList_default;
 var init_CommandList = __esmMin((() => {
 	init_Preferences$1();
 	init_Controls();
@@ -342334,7 +342348,7 @@ var init_CommandList = __esmMin((() => {
 	CommandList = new GUIComponent("CommandList", CommandList_default$1);
 	CommandList.render = () => CommandList_default$2;
 	CommandList.mouseMode = GUIComponent.MouseMode.STOP;
-	_preferences$12 = Preferences.get("CommandList", {
+	_preferences$13 = Preferences.get("CommandList", {
 		x: 200,
 		y: 120,
 		show: false
@@ -342505,16 +342519,16 @@ var init_CommandList = __esmMin((() => {
 		this.draggable(".titlebar");
 	};
 	CommandList.onAppend = function onAppend() {
-		if (!_preferences$12.show) this._host.style.display = "none";
-		this._host.style.top = Math.min(Math.max(0, _preferences$12.y), Renderer.height - this._host.offsetHeight) + "px";
-		this._host.style.left = Math.min(Math.max(0, _preferences$12.x), Renderer.width - this._host.offsetWidth) + "px";
+		if (!_preferences$13.show) this._host.style.display = "none";
+		this._host.style.top = Math.min(Math.max(0, _preferences$13.y), Renderer.height - this._host.offsetHeight) + "px";
+		this._host.style.left = Math.min(Math.max(0, _preferences$13.x), Renderer.width - this._host.offsetWidth) + "px";
 		this.refresh();
 	};
 	CommandList.onRemove = function onRemove() {
-		_preferences$12.show = this._host.style.display !== "none";
-		_preferences$12.y = parseInt(this._host.style.top, 10) || 0;
-		_preferences$12.x = parseInt(this._host.style.left, 10) || 0;
-		_preferences$12.save();
+		_preferences$13.show = this._host.style.display !== "none";
+		_preferences$13.y = parseInt(this._host.style.top, 10) || 0;
+		_preferences$13.x = parseInt(this._host.style.left, 10) || 0;
+		_preferences$13.save();
 	};
 	/**
 	* Sync every checkbox with its preference (also catches changes typed in chat).
@@ -342540,6 +342554,664 @@ var init_CommandList = __esmMin((() => {
 		}
 	};
 	CommandList_default = UIManager.addComponent(CommandList);
+}));
+// src/UI/Components/AIControl/AIControl.html?raw
+var AIControl_default$2;
+var init_AIControl$2 = __esmMin((() => {
+	AIControl_default$2 = "<div id=\"AIControl\">\r\n	<div class=\"titlebar\">\r\n		<span class=\"title\">AI Control</span>\r\n		<span class=\"where\"></span>\r\n		<span class=\"status\"></span>\r\n		<button class=\"close\" type=\"button\" title=\"Close (Alt+B)\"></button>\r\n	</div>\r\n\r\n	<div class=\"tabs\">\r\n		<button class=\"tab active\" type=\"button\" data-tab=\"items\">Potions &amp; buffs</button>\r\n		<button class=\"tab\" type=\"button\" data-tab=\"skills\">Skills</button>\r\n	</div>\r\n\r\n	<div class=\"page items\">\r\n		<div class=\"columns\">\r\n			<section class=\"box hp\">\r\n				<header>Auto HP <small>(used 1 &rarr; 3)</small></header>\r\n				<div class=\"threshold\">\r\n					<label\r\n						><input type=\"checkbox\" class=\"pot-on\" data-kind=\"hp\" /> Drink below <b class=\"pct\"></b\r\n					></label>\r\n					<input type=\"range\" class=\"pot-pct\" data-kind=\"hp\" min=\"5\" max=\"95\" step=\"5\" />\r\n				</div>\r\n				<div class=\"slots\" data-list=\"hp\"></div>\r\n			</section>\r\n\r\n			<section class=\"box sp\">\r\n				<header>Auto SP <small>(used 1 &rarr; 3)</small></header>\r\n				<div class=\"threshold\">\r\n					<label\r\n						><input type=\"checkbox\" class=\"pot-on\" data-kind=\"sp\" /> Drink below <b class=\"pct\"></b\r\n					></label>\r\n					<input type=\"range\" class=\"pot-pct\" data-kind=\"sp\" min=\"5\" max=\"95\" step=\"5\" />\r\n				</div>\r\n				<div class=\"slots\" data-list=\"sp\"></div>\r\n			</section>\r\n\r\n			<div class=\"side\">\r\n				<section class=\"box buff\">\r\n					<header>Auto Buff items</header>\r\n					<div class=\"slots\" data-list=\"buff\"></div>\r\n				</section>\r\n				<section class=\"box safety\">\r\n					<header>Safety &amp; teleport</header>\r\n					<div class=\"row\">\r\n						<span>No monster &rarr; teleport</span>\r\n						<button type=\"button\" class=\"step\" data-field=\"idle\" data-step=\"-5\">-5</button>\r\n						<b class=\"val idle\"></b>\r\n						<button type=\"button\" class=\"step\" data-field=\"idle\" data-step=\"5\">+5</button>\r\n					</div>\r\n					<div class=\"row\">\r\n						<span>Teleport when HP &lt;</span>\r\n						<button type=\"button\" class=\"step\" data-field=\"fleehp\" data-step=\"-5\">-5</button>\r\n						<b class=\"val fleehp\"></b>\r\n						<button type=\"button\" class=\"step\" data-field=\"fleehp\" data-step=\"5\">+5</button>\r\n					</div>\r\n					<div class=\"row\">\r\n						<span>Teleport when SP &lt;</span>\r\n						<button type=\"button\" class=\"step\" data-field=\"fleesp\" data-step=\"-5\">-5</button>\r\n						<b class=\"val fleesp\"></b>\r\n						<button type=\"button\" class=\"step\" data-field=\"fleesp\" data-step=\"5\">+5</button>\r\n					</div>\r\n					<div class=\"row\">\r\n						<span>Rest at save point</span>\r\n						<select class=\"return\">\r\n							<option value=\"0\">Never</option>\r\n							<option value=\"15\">Every 15 min</option>\r\n							<option value=\"30\">Every 30 min</option>\r\n							<option value=\"60\">Every 1 hour</option>\r\n							<option value=\"120\">Every 2 hours</option>\r\n						</select>\r\n					</div>\r\n				</section>\r\n			</div>\r\n		</div>\r\n\r\n		<section class=\"box bag\">\r\n			<header>\r\n				<span class=\"hint\"></span>\r\n				<span class=\"pager\">\r\n					<button type=\"button\" class=\"prev\">&lsaquo;</button>\r\n					<span class=\"pageinfo\"></span>\r\n					<button type=\"button\" class=\"next\">&rsaquo;</button>\r\n				</span>\r\n			</header>\r\n			<div class=\"grid\"></div>\r\n		</section>\r\n	</div>\r\n\r\n	<div class=\"page skills\" style=\"display: none\">\r\n		<div class=\"columns two\">\r\n			<section class=\"box\">\r\n				<header>Your skills <small>(click to add)</small></header>\r\n				<div class=\"list known\"></div>\r\n			</section>\r\n			<section class=\"box\">\r\n				<header>The AI uses <small>(in this order, buffs are kept up)</small></header>\r\n				<div class=\"list chosen\"></div>\r\n			</section>\r\n		</div>\r\n	</div>\r\n\r\n	<footer>\r\n		<div class=\"modes\">\r\n			<button type=\"button\" class=\"mode\" data-mode=\"roam\">Roam</button>\r\n			<button type=\"button\" class=\"mode\" data-mode=\"hunt\">Hunt</button>\r\n			<button type=\"button\" class=\"mode\" data-mode=\"gather\">Gather</button>\r\n			<button type=\"button\" class=\"mode\" data-mode=\"pvp\">PvP</button>\r\n		</div>\r\n		<label class=\"keep\"><input type=\"checkbox\" class=\"keep-on\" /> Keep playing after logout</label>\r\n		<span class=\"spacer\"></span>\r\n		<button type=\"button\" class=\"choose-map\">Choose map&hellip;</button>\r\n		<button type=\"button\" class=\"start\">START</button>\r\n	</footer>\r\n</div>\r\n";
+}));
+// src/UI/Components/AIControl/AIControl.css?raw
+var AIControl_default$1;
+var init_AIControl$1 = __esmMin((() => {
+	AIControl_default$1 = "/* AI Control window. Colors come from the Frost tokens when the Frost theme is on\r\n   (UI/Themes/Frost/base.css), with the same values as fallbacks otherwise. */\r\n:host {\r\n	top: 80px;\r\n	left: 120px;\r\n	width: 760px;\r\n}\r\n\r\n#AIControl {\r\n	--ai-panel: var(--fr-panel, #f6f9fe);\r\n	--ai-title: var(--fr-title, #2a64c5);\r\n	--ai-title-ink: var(--fr-title-ink, #ffffff);\r\n	--ai-edge: var(--fr-edge, #9cc3ee);\r\n	--ai-ink: var(--fr-ink, #3a2418);\r\n	--ai-ink-2: var(--fr-ink-2, #7a5a48);\r\n	--ai-field: var(--fr-field, #ffffff);\r\n	--ai-select: var(--fr-select, #dcebfd);\r\n	--ai-btn: var(--fr-btn, #e3effd);\r\n	--ai-btn-hover: var(--fr-btn-hover, #cfe3fb);\r\n	--ai-primary: var(--fr-primary, #f0b23e);\r\n	--ai-primary-hover: var(--fr-primary-hover, #dc9a22);\r\n	--ai-hp: #d9534f;\r\n	--ai-sp: #2a64c5;\r\n	--ai-buff: #7b5cc9;\r\n	--ai-go: #2e9a52;\r\n	--ai-stop: #c43c3c;\r\n\r\n	position: absolute;\r\n	box-sizing: border-box;\r\n	width: 760px;\r\n	font-family: var(--fr-font, 'Trebuchet MS', Tahoma, Verdana, sans-serif);\r\n	font-size: 12px;\r\n	color: var(--ai-ink);\r\n	background: var(--ai-panel);\r\n	border: 1px solid var(--ai-edge);\r\n	border-top: 4px solid var(--ai-title);\r\n	box-shadow: 0 6px 18px rgba(24, 52, 104, 0.3);\r\n	user-select: none;\r\n}\r\n#AIControl * {\r\n	box-sizing: border-box;\r\n}\r\n#AIControl button,\r\n#AIControl select {\r\n	font: inherit;\r\n	color: inherit;\r\n}\r\n#AIControl button {\r\n	cursor: pointer;\r\n	background: var(--ai-btn);\r\n	border: 1px solid var(--ai-edge);\r\n	border-radius: 0;\r\n}\r\n#AIControl button:hover {\r\n	background: var(--ai-btn-hover);\r\n}\r\n\r\n/* ── Title ──────────────────────────────────────────────────── */\r\n#AIControl .titlebar {\r\n	display: flex;\r\n	align-items: center;\r\n	gap: 10px;\r\n	height: 28px;\r\n	padding: 0 6px 0 10px;\r\n	color: var(--ai-title-ink);\r\n	background: var(--ai-title);\r\n	cursor: move;\r\n}\r\n#AIControl .titlebar .title {\r\n	font-weight: bold;\r\n	font-size: 13px;\r\n}\r\n#AIControl .titlebar .where {\r\n	opacity: 0.85;\r\n}\r\n#AIControl .titlebar .status {\r\n	margin-left: auto;\r\n	padding: 1px 8px;\r\n	font-weight: bold;\r\n	background: rgba(255, 255, 255, 0.2);\r\n}\r\n#AIControl .titlebar .status.on {\r\n	background: var(--ai-go);\r\n}\r\n#AIControl .titlebar .close {\r\n	width: 20px;\r\n	height: 20px;\r\n	padding: 0;\r\n	color: var(--ai-title-ink);\r\n	background: transparent;\r\n	border: none;\r\n}\r\n#AIControl .titlebar .close::after {\r\n	content: '\\2715';\r\n}\r\n#AIControl .titlebar .close:hover {\r\n	background: rgba(255, 255, 255, 0.2);\r\n}\r\n\r\n/* ── Tabs ───────────────────────────────────────────────────── */\r\n#AIControl .tabs {\r\n	display: flex;\r\n	gap: 6px;\r\n	padding: 8px 10px 0;\r\n}\r\n#AIControl .tab {\r\n	padding: 5px 14px;\r\n}\r\n#AIControl .tab.active {\r\n	color: var(--ai-title-ink);\r\n	background: var(--ai-title);\r\n	border-color: var(--ai-title);\r\n}\r\n#AIControl .page {\r\n	padding: 8px 10px;\r\n}\r\n\r\n/* ── Boxes ──────────────────────────────────────────────────── */\r\n#AIControl .columns {\r\n	display: grid;\r\n	grid-template-columns: 1fr 1fr 1.25fr;\r\n	gap: 8px;\r\n	align-items: start;\r\n}\r\n#AIControl .columns.two {\r\n	grid-template-columns: 1fr 1fr;\r\n}\r\n#AIControl .side {\r\n	display: flex;\r\n	flex-direction: column;\r\n	gap: 8px;\r\n}\r\n#AIControl .box {\r\n	background: var(--ai-field);\r\n	border: 1px solid var(--ai-edge);\r\n}\r\n#AIControl .box > header {\r\n	display: flex;\r\n	align-items: center;\r\n	justify-content: center;\r\n	gap: 6px;\r\n	min-height: 26px;\r\n	padding: 3px 8px;\r\n	font-weight: bold;\r\n	background: var(--ai-select);\r\n	border-bottom: 1px solid var(--ai-edge);\r\n}\r\n#AIControl .box.hp > header {\r\n	color: var(--ai-hp);\r\n	background: #fbe7e6;\r\n}\r\n#AIControl .box.sp > header {\r\n	color: var(--ai-sp);\r\n}\r\n#AIControl .box.buff > header {\r\n	color: var(--ai-buff);\r\n	background: #eee8fb;\r\n}\r\n#AIControl .box > header small {\r\n	font-weight: normal;\r\n	color: var(--ai-ink-2);\r\n}\r\n\r\n/* HP / SP threshold */\r\n#AIControl .threshold {\r\n	padding: 6px 8px 2px;\r\n}\r\n#AIControl .threshold label {\r\n	display: flex;\r\n	align-items: center;\r\n	gap: 4px;\r\n	cursor: pointer;\r\n}\r\n#AIControl .threshold input[type='range'] {\r\n	width: 100%;\r\n	margin: 4px 0 0;\r\n}\r\n#AIControl .box.hp input[type='range'] {\r\n	accent-color: var(--ai-hp);\r\n}\r\n#AIControl .box.sp input[type='range'] {\r\n	accent-color: var(--ai-sp);\r\n}\r\n#AIControl .threshold.off b.pct,\r\n#AIControl .threshold.off input[type='range'] {\r\n	opacity: 0.4;\r\n}\r\n\r\n/* Slots (potions, buff items) */\r\n#AIControl .slots {\r\n	display: flex;\r\n	flex-direction: column;\r\n	gap: 6px;\r\n	padding: 6px 8px 8px;\r\n}\r\n#AIControl .slot {\r\n	position: relative;\r\n	display: grid;\r\n	grid-template-columns: 18px 32px 1fr auto;\r\n	align-items: center;\r\n	gap: 6px;\r\n	min-height: 44px;\r\n	padding: 4px 6px;\r\n	background: var(--ai-panel);\r\n	border: 1px solid var(--ai-edge);\r\n	cursor: pointer;\r\n}\r\n#AIControl .slot:hover {\r\n	border-color: var(--ai-title);\r\n}\r\n#AIControl .slot.target {\r\n	background: #fff6e2;\r\n	border: 2px solid var(--ai-primary);\r\n	padding: 3px 5px;\r\n}\r\n#AIControl .slot .num {\r\n	align-self: stretch;\r\n	display: flex;\r\n	align-items: center;\r\n	justify-content: center;\r\n	font-weight: bold;\r\n	color: #fff;\r\n	background: var(--ai-title);\r\n}\r\n#AIControl .slots[data-list='hp'] .slot .num {\r\n	background: var(--ai-hp);\r\n}\r\n#AIControl .slots[data-list='buff'] .slot .num {\r\n	background: var(--ai-buff);\r\n}\r\n#AIControl .icon {\r\n	width: 32px;\r\n	height: 32px;\r\n	background-color: var(--ai-field);\r\n	background-position: center;\r\n	background-repeat: no-repeat;\r\n	border: 1px solid var(--ai-edge);\r\n}\r\n#AIControl .slot .text {\r\n	min-width: 0;\r\n	line-height: 15px;\r\n}\r\n#AIControl .slot .name {\r\n	display: block;\r\n	overflow: hidden;\r\n	white-space: nowrap;\r\n	text-overflow: ellipsis;\r\n	font-weight: bold;\r\n}\r\n#AIControl .slot .sub {\r\n	font-size: 11px;\r\n	color: var(--ai-ink-2);\r\n}\r\n#AIControl .slot .sub .none {\r\n	color: var(--ai-stop);\r\n}\r\n#AIControl .slot.empty .name {\r\n	font-weight: normal;\r\n	color: var(--ai-ink-2);\r\n}\r\n#AIControl .slot .remove {\r\n	width: 18px;\r\n	height: 18px;\r\n	padding: 0;\r\n	line-height: 14px;\r\n	color: var(--ai-stop);\r\n	background: #fff;\r\n	border-color: #e7b4b2;\r\n}\r\n#AIControl .slot select {\r\n	display: block;\r\n	width: 100%;\r\n	margin-top: 2px;\r\n	font-size: 11px;\r\n}\r\n\r\n/* Safety */\r\n#AIControl .safety .row {\r\n	display: grid;\r\n	grid-template-columns: 1fr 30px 56px 30px;\r\n	align-items: center;\r\n	gap: 4px;\r\n	padding: 4px 8px;\r\n	border-bottom: 1px solid var(--ai-select);\r\n}\r\n#AIControl .safety .row:last-child {\r\n	grid-template-columns: 1fr auto;\r\n	border-bottom: none;\r\n}\r\n#AIControl .safety .val {\r\n	text-align: center;\r\n	color: var(--ai-hp);\r\n}\r\n#AIControl .safety .val.idle {\r\n	color: var(--ai-go);\r\n}\r\n#AIControl .safety .step {\r\n	padding: 2px 0;\r\n	font-size: 11px;\r\n}\r\n\r\n/* Bag */\r\n#AIControl .bag {\r\n	margin-top: 8px;\r\n}\r\n#AIControl .bag > header {\r\n	justify-content: space-between;\r\n	font-weight: normal;\r\n	background: #fdf3df;\r\n}\r\n#AIControl .bag .hint b {\r\n	color: var(--ai-hp);\r\n}\r\n#AIControl .bag .pager {\r\n	display: flex;\r\n	align-items: center;\r\n	gap: 6px;\r\n}\r\n#AIControl .bag .pager button {\r\n	width: 24px;\r\n	height: 20px;\r\n	padding: 0;\r\n}\r\n#AIControl .bag .grid {\r\n	display: grid;\r\n	grid-template-columns: repeat(6, 1fr);\r\n	gap: 6px;\r\n	min-height: 104px;\r\n	padding: 8px;\r\n	align-content: start;\r\n}\r\n#AIControl .card {\r\n	display: grid;\r\n	grid-template-columns: 32px 1fr;\r\n	align-items: center;\r\n	gap: 6px;\r\n	padding: 4px;\r\n	background: var(--ai-panel);\r\n	border: 1px solid var(--ai-edge);\r\n	cursor: pointer;\r\n}\r\n#AIControl .card:hover {\r\n	background: var(--ai-select);\r\n	border-color: var(--ai-title);\r\n}\r\n#AIControl .card .name {\r\n	overflow: hidden;\r\n	white-space: nowrap;\r\n	text-overflow: ellipsis;\r\n	font-size: 11px;\r\n	font-weight: bold;\r\n}\r\n#AIControl .card .sub {\r\n	font-size: 11px;\r\n	color: var(--ai-go);\r\n}\r\n#AIControl .bag .empty-bag {\r\n	grid-column: 1 / -1;\r\n	padding: 24px 0;\r\n	text-align: center;\r\n	color: var(--ai-ink-2);\r\n}\r\n\r\n/* Skills */\r\n#AIControl .list {\r\n	display: flex;\r\n	flex-direction: column;\r\n	gap: 4px;\r\n	height: 330px;\r\n	padding: 6px;\r\n	overflow-y: auto;\r\n	scrollbar-width: thin;\r\n	scrollbar-color: var(--ai-edge) transparent;\r\n}\r\n#AIControl .skill {\r\n	display: grid;\r\n	grid-template-columns: 26px 1fr auto;\r\n	align-items: center;\r\n	gap: 6px;\r\n	padding: 3px 6px;\r\n	background: var(--ai-panel);\r\n	border: 1px solid var(--ai-edge);\r\n}\r\n#AIControl .list.known .skill {\r\n	cursor: pointer;\r\n}\r\n#AIControl .list.known .skill:hover {\r\n	background: var(--ai-select);\r\n	border-color: var(--ai-title);\r\n}\r\n#AIControl .skill .icon {\r\n	width: 24px;\r\n	height: 24px;\r\n}\r\n#AIControl .skill .name {\r\n	overflow: hidden;\r\n	white-space: nowrap;\r\n	text-overflow: ellipsis;\r\n}\r\n#AIControl .skill .tools {\r\n	display: flex;\r\n	align-items: center;\r\n	gap: 3px;\r\n}\r\n#AIControl .skill .tools button {\r\n	width: 20px;\r\n	height: 20px;\r\n	padding: 0;\r\n	font-size: 11px;\r\n}\r\n#AIControl .list .note {\r\n	padding: 20px 6px;\r\n	text-align: center;\r\n	color: var(--ai-ink-2);\r\n}\r\n\r\n/* ── Footer ─────────────────────────────────────────────────── */\r\n#AIControl footer {\r\n	display: flex;\r\n	align-items: center;\r\n	gap: 8px;\r\n	padding: 8px 10px 10px;\r\n	border-top: 1px solid var(--ai-edge);\r\n}\r\n#AIControl .modes {\r\n	display: flex;\r\n}\r\n#AIControl .mode {\r\n	padding: 7px 12px;\r\n	margin-right: -1px;\r\n}\r\n#AIControl .mode.active {\r\n	color: var(--ai-title-ink);\r\n	background: var(--ai-title);\r\n	border-color: var(--ai-title);\r\n}\r\n#AIControl .keep {\r\n	display: flex;\r\n	align-items: center;\r\n	gap: 4px;\r\n	cursor: pointer;\r\n}\r\n#AIControl .spacer {\r\n	flex: 1;\r\n}\r\n#AIControl .choose-map {\r\n	padding: 7px 12px;\r\n}\r\n#AIControl .start {\r\n	min-width: 150px;\r\n	padding: 7px 16px;\r\n	font-size: 14px;\r\n	font-weight: bold;\r\n	letter-spacing: 0.08em;\r\n	color: #fff;\r\n	background: var(--ai-go);\r\n	border-color: #23783f;\r\n}\r\n#AIControl .start:hover {\r\n	background: #23783f;\r\n}\r\n#AIControl .start.running {\r\n	background: var(--ai-stop);\r\n	border-color: #9e2f2f;\r\n}\r\n#AIControl .start.running:hover {\r\n	background: #9e2f2f;\r\n}\r\n#AIControl.running .modes,\r\n#AIControl.running .keep,\r\n#AIControl.running .choose-map {\r\n	opacity: 0.45;\r\n	pointer-events: none;\r\n}\r\n";
+}));
+// src/UI/Components/AIControl/AIControl.js
+/**
+* Send one command to the server
+*
+* @param {string} text
+*/
+function send(text) {
+	const pkt = new PACKET.CZ.AI_CONTROL();
+	pkt.text = text;
+	Network.sendPacket(pkt);
+}
+function sendPotions(kind) {
+	const { pct, items } = _state[kind];
+	send(`${kind} ${pct} ${items.length ? items.join(",") : "-"}`);
+}
+function sendBuffs() {
+	send("buffs " + _state.buffs.map((b) => `${b.id}:${b.minutes}`).join(","));
+}
+function sendSkills() {
+	send("skills " + _state.skills.map((s) => `${s.id}:${s.lv}`).join(","));
+}
+function sendSafety() {
+	send(`safety ${_state.idle} ${_state.fleehp} ${_state.fleesp}`);
+}
+function inventoryList() {
+	return Array.isArray(InventoryController.list) ? InventoryController.list : [];
+}
+function countOf(id) {
+	return inventoryList().filter((item) => item.ITID === id).reduce((sum, item) => sum + (item.count || 1), 0);
+}
+function itemName(id) {
+	const info = DB.getItemInfo(id);
+	return info && info.identifiedDisplayName || `Item #${id}`;
+}
+function setItemIcon(node, id) {
+	const info = DB.getItemInfo(id);
+	if (!info || !info.identifiedResourceName) return;
+	Client.loadFile(`${DB.INTERFACE_PATH}item/${info.identifiedResourceName}.bmp`, (data) => {
+		node.style.backgroundImage = `url(${data})`;
+	});
+}
+function skillName(id) {
+	return SkillInfo[id] && SkillInfo[id].SkillName || DB.getSkillName(id) || `Skill #${id}`;
+}
+function setSkillIcon(node, id) {
+	if (SkillInfo[id] && SkillInfo[id].Name) Client.loadFile(`${DB.INTERFACE_PATH}item/${SkillInfo[id].Name}.bmp`, (data) => {
+		node.style.backgroundImage = `url(${data})`;
+	});
+}
+/** Learned skills the AI can use (not passive) */
+function learnedSkills() {
+	return (typeof Controller$4.getSkills === "function" ? Controller$4.getSkills() : []).filter((sk) => sk.level > 0 && sk.type);
+}
+/** Bag items that fit the selected slot */
+function bagItems() {
+	const seen = /* @__PURE__ */ new Set();
+	return inventoryList().filter((item) => {
+		if (seen.has(item.ITID) || item.IsIdentified === 0) return false;
+		const fits = _target.list === "buff" ? (item.type === ItemType_default.USABLE || item.type === ItemType_default.CASH) && !SKIP_BUFF_ITEMS.includes(item.ITID) : item.type === ItemType_default.HEALING;
+		if (fits) seen.add(item.ITID);
+		return fits;
+	});
+}
+function el(tag, className, text) {
+	const node = document.createElement(tag);
+	if (className) node.className = className;
+	if (text !== void 0) node.textContent = text;
+	return node;
+}
+function makeSlot(list, index, id, extra) {
+	const slot = el("div", "slot" + (id ? "" : " empty"));
+	slot.dataset.list = list;
+	slot.dataset.slot = index;
+	if (_target.list === list && _target.slot === index) slot.classList.add("target");
+	slot.appendChild(el("span", "num", String(index + 1)));
+	const icon = el("span", "icon");
+	slot.appendChild(icon);
+	const text = el("span", "text");
+	if (id) {
+		text.appendChild(el("span", "name", itemName(id)));
+		const sub = el("span", "sub");
+		const count = countOf(id);
+		sub.appendChild(document.createTextNode(`#${id} · `));
+		sub.appendChild(el("span", count ? "have" : "none", `in bag: ${count}`));
+		text.appendChild(sub);
+		if (extra) text.appendChild(extra);
+		setItemIcon(icon, id);
+	} else text.appendChild(el("span", "name", "(empty – click to fill)"));
+	slot.appendChild(text);
+	const tools = el("span", "tools");
+	if (id) {
+		const remove = el("button", "remove", "✕");
+		remove.type = "button";
+		remove.title = "Remove";
+		tools.appendChild(remove);
+	}
+	slot.appendChild(tools);
+	return slot;
+}
+function drawPotions(root, kind) {
+	const box = root.querySelector(`.box.${kind}`);
+	const { pct, items } = _state[kind];
+	const on = pct >= 0;
+	box.querySelector(".threshold").classList.toggle("off", !on);
+	box.querySelector(".pot-on").checked = on;
+	const range = box.querySelector(".pot-pct");
+	const shown = on ? pct : kind === "hp" ? 50 : 20;
+	range.value = shown;
+	range.disabled = !on;
+	box.querySelector(".pct").textContent = `${shown}%`;
+	const slots = box.querySelector(".slots");
+	slots.innerHTML = "";
+	for (let i = 0; i < _state.max.pots; i++) slots.appendChild(makeSlot(kind, i, items[i]));
+	if (!items.length) slots.firstChild.querySelector(".name").textContent = "(empty – best in bag)";
+}
+function drawBuffs(root) {
+	const slots = root.querySelector(".slots[data-list=\"buff\"]");
+	slots.innerHTML = "";
+	const count = Math.min(_state.max.buffs, Math.max(BUFF_SLOTS, _state.buffs.length));
+	for (let i = 0; i < count; i++) {
+		const buff = _state.buffs[i];
+		let select;
+		if (buff) {
+			select = el("select", "interval");
+			select.dataset.slot = i;
+			BUFF_INTERVALS.forEach(([minutes, label]) => {
+				const opt = el("option", "", label);
+				opt.value = minutes;
+				select.appendChild(opt);
+			});
+			if (!BUFF_INTERVALS.some(([m]) => m === buff.minutes)) {
+				const opt = el("option", "", `Every ${buff.minutes} min`);
+				opt.value = buff.minutes;
+				select.appendChild(opt);
+			}
+			select.value = String(buff.minutes);
+		}
+		slots.appendChild(makeSlot("buff", i, buff && buff.id, select));
+	}
+}
+function drawSafety(root) {
+	root.querySelector(".val.idle").textContent = `${_state.idle} s`;
+	root.querySelector(".val.fleehp").textContent = _state.fleehp ? `${_state.fleehp}%` : "off";
+	root.querySelector(".val.fleesp").textContent = _state.fleesp ? `${_state.fleesp}%` : "off";
+	const ret = root.querySelector("select.return");
+	if (![...ret.options].some((o) => o.value === String(_state.ret))) {
+		const opt = el("option", "", `Every ${_state.ret} min`);
+		opt.value = _state.ret;
+		ret.appendChild(opt);
+	}
+	ret.value = String(_state.ret);
+}
+function drawBag(root) {
+	const label = {
+		hp: "HP potion",
+		sp: "SP potion",
+		buff: "buff item"
+	}[_target.list];
+	const hint = root.querySelector(".bag .hint");
+	hint.textContent = "Items in your bag → click to put in ";
+	hint.appendChild(el("b", "", `${label} ${_target.slot + 1}`));
+	const items = bagItems();
+	const pages = Math.max(1, Math.ceil(items.length / BAG_PAGE));
+	_page = Math.min(_page, pages - 1);
+	root.querySelector(".bag .pageinfo").textContent = `${_page + 1} / ${pages}`;
+	const grid = root.querySelector(".bag .grid");
+	grid.innerHTML = "";
+	if (!items.length) {
+		grid.appendChild(el("div", "empty-bag", _target.list === "buff" ? "No usable buff items in your bag." : "No healing items in your bag."));
+		return;
+	}
+	items.slice(_page * BAG_PAGE, (_page + 1) * BAG_PAGE).forEach((item) => {
+		const card = el("div", "card");
+		card.dataset.id = item.ITID;
+		card.title = itemName(item.ITID);
+		const icon = el("span", "icon");
+		setItemIcon(icon, item.ITID);
+		card.appendChild(icon);
+		const text = el("span", "text");
+		text.appendChild(el("div", "name", itemName(item.ITID)));
+		text.appendChild(el("div", "sub", `${countOf(item.ITID)} (#${item.ITID})`));
+		card.appendChild(text);
+		grid.appendChild(card);
+	});
+}
+function drawSkills(root) {
+	const chosen = root.querySelector(".list.chosen");
+	const known = root.querySelector(".list.known");
+	chosen.innerHTML = "";
+	known.innerHTML = "";
+	const learned = learnedSkills();
+	const maxLv = (id) => {
+		const sk = learned.find((s) => s.SKID === id);
+		return sk ? sk.level : 0;
+	};
+	_state.skills.forEach((s, i) => {
+		const row = el("div", "skill");
+		row.dataset.index = i;
+		const icon = el("span", "icon");
+		setSkillIcon(icon, s.id);
+		row.appendChild(icon);
+		row.appendChild(el("span", "name", `${i + 1}. ${skillName(s.id)}`));
+		const tools = el("span", "tools");
+		const lv = el("select", "level");
+		const top = Math.max(maxLv(s.id), s.lv);
+		for (let l = top; l >= 1; l--) {
+			const opt = el("option", "", `Lv ${l}`);
+			opt.value = l;
+			lv.appendChild(opt);
+		}
+		lv.value = String(s.lv);
+		tools.appendChild(lv);
+		[
+			[
+				"up",
+				"▲",
+				"Use earlier"
+			],
+			[
+				"down",
+				"▼",
+				"Use later"
+			],
+			[
+				"del",
+				"✕",
+				"Remove"
+			]
+		].forEach(([cls, label, title]) => {
+			const b = el("button", cls, label);
+			b.type = "button";
+			b.title = title;
+			tools.appendChild(b);
+		});
+		row.appendChild(tools);
+		chosen.appendChild(row);
+	});
+	if (!_state.skills.length) chosen.appendChild(el("div", "note", "No skills: the AI uses normal attacks."));
+	const available = learned.filter((sk) => !_state.skills.some((s) => s.id === sk.SKID));
+	available.forEach((sk) => {
+		const row = el("div", "skill");
+		row.dataset.id = sk.SKID;
+		row.title = "Add to the AI";
+		const icon = el("span", "icon");
+		setSkillIcon(icon, sk.SKID);
+		row.appendChild(icon);
+		row.appendChild(el("span", "name", skillName(sk.SKID)));
+		row.appendChild(el("span", "tools", `Lv ${sk.level}`));
+		known.appendChild(row);
+	});
+	if (!available.length) known.appendChild(el("div", "note", learned.length ? "Every skill is in the AI list." : "No active skills learned."));
+}
+function drawFooter(root) {
+	const running = _state.mode !== "none";
+	root.querySelector("#AIControl").classList.toggle("running", running);
+	const mode = running ? _state.mode : _preferences$12.mode;
+	root.querySelectorAll(".mode").forEach((b) => b.classList.toggle("active", b.dataset.mode === mode));
+	root.querySelector(".keep-on").checked = !_state.logoutStop;
+	const start = root.querySelector(".start");
+	start.textContent = running ? "STOP" : "START";
+	start.classList.toggle("running", running);
+	const status = root.querySelector(".titlebar .status");
+	status.textContent = running ? `Running: ${_state.mode}` : "Stopped";
+	status.classList.toggle("on", running);
+	root.querySelector(".titlebar .where").textContent = _state.map ? `– ${_state.map}` : "";
+}
+/** Put a bag item in the selected slot */
+function placeItem(id) {
+	if (_target.list === "buff") {
+		const list = _state.buffs.filter((b) => b.id !== id);
+		const at = Math.min(_target.slot, list.length);
+		const old = _state.buffs[_target.slot];
+		list.splice(at, old && old.id !== id ? 1 : 0, {
+			id,
+			minutes: old ? old.minutes : 0
+		});
+		_state.buffs = list.slice(0, _state.max.buffs);
+		_target.slot = Math.min(_target.slot + 1, 4);
+		sendBuffs();
+	} else {
+		const kind = _target.list;
+		const items = _state[kind].items.filter((i) => i !== id);
+		const at = Math.min(_target.slot, items.length);
+		const replacing = _state[kind].items[_target.slot] !== void 0 && _state[kind].items[_target.slot] !== id;
+		items.splice(at, replacing ? 1 : 0, id);
+		_state[kind].items = items.slice(0, _state.max.pots);
+		if (_state[kind].pct < 0) _state[kind].pct = kind === "hp" ? 50 : 20;
+		_target.slot = Math.min(_target.slot + 1, _state.max.pots - 1);
+		sendPotions(kind);
+	}
+	AIControl.refresh();
+}
+function onClick(event) {
+	const root = AIControl.getRoot();
+	const t = event.target;
+	if (t.closest(".titlebar .close")) {
+		AIControl.toggle(false);
+		return;
+	}
+	const tab = t.closest(".tab");
+	if (tab) {
+		root.querySelectorAll(".tab").forEach((b) => b.classList.toggle("active", b === tab));
+		root.querySelector(".page.items").style.display = tab.dataset.tab === "items" ? "" : "none";
+		root.querySelector(".page.skills").style.display = tab.dataset.tab === "skills" ? "" : "none";
+		return;
+	}
+	const slot = t.closest(".slot");
+	if (slot) {
+		const list = slot.dataset.list;
+		const index = parseInt(slot.dataset.slot, 10);
+		if (t.closest(".remove")) {
+			if (list === "buff") {
+				_state.buffs.splice(index, 1);
+				sendBuffs();
+			} else {
+				_state[list].items.splice(index, 1);
+				sendPotions(list);
+			}
+		} else if (t.closest("select")) return;
+		_target.list = list;
+		_target.slot = list === "buff" ? Math.min(index, _state.buffs.length) : Math.min(index, _state[list].items.length);
+		_page = 0;
+		AIControl.refresh();
+		return;
+	}
+	const card = t.closest(".card");
+	if (card) {
+		placeItem(parseInt(card.dataset.id, 10));
+		return;
+	}
+	if (t.closest(".bag .prev")) {
+		_page = Math.max(0, _page - 1);
+		drawBag(root);
+		return;
+	}
+	if (t.closest(".bag .next")) {
+		_page += 1;
+		drawBag(root);
+		return;
+	}
+	const step = t.closest(".step");
+	if (step) {
+		const field = step.dataset.field;
+		const delta = parseInt(step.dataset.step, 10);
+		if (field === "idle") _state.idle = Math.min(120, Math.max(5, _state.idle + delta));
+		else _state[field] = Math.min(90, Math.max(0, _state[field] + delta));
+		sendSafety();
+		drawSafety(root);
+		return;
+	}
+	const known = t.closest(".list.known .skill");
+	if (known) {
+		if (_state.skills.length >= _state.max.skills) return;
+		const id = parseInt(known.dataset.id, 10);
+		const sk = learnedSkills().find((s) => s.SKID === id);
+		_state.skills.push({
+			id,
+			lv: sk ? sk.level : 1
+		});
+		sendSkills();
+		drawSkills(root);
+		return;
+	}
+	const chosen = t.closest(".list.chosen .skill");
+	if (chosen && t.closest("button")) {
+		const i = parseInt(chosen.dataset.index, 10);
+		const list = _state.skills;
+		if (t.closest(".del")) list.splice(i, 1);
+		else if (t.closest(".up") && i > 0) [list[i - 1], list[i]] = [list[i], list[i - 1]];
+		else if (t.closest(".down") && i < list.length - 1) [list[i + 1], list[i]] = [list[i], list[i + 1]];
+		else return;
+		sendSkills();
+		drawSkills(root);
+		return;
+	}
+	const mode = t.closest(".mode");
+	if (mode) {
+		_preferences$12.mode = mode.dataset.mode;
+		_preferences$12.save();
+		drawFooter(root);
+		return;
+	}
+	if (t.closest(".choose-map")) {
+		send("map");
+		return;
+	}
+	if (t.closest(".start")) {
+		if (_state.mode !== "none") send("stop");
+		else send(`start ${_preferences$12.mode} ${root.querySelector(".keep-on").checked ? 0 : 1}`);
+	}
+}
+function onChange(event) {
+	const root = AIControl.getRoot();
+	const t = event.target;
+	if (t.classList.contains("pot-on")) {
+		const kind = t.dataset.kind;
+		_state[kind].pct = t.checked ? kind === "hp" ? 50 : 20 : -1;
+		sendPotions(kind);
+		drawPotions(root, kind);
+		return;
+	}
+	if (t.classList.contains("pot-pct")) {
+		const kind = t.dataset.kind;
+		_state[kind].pct = parseInt(t.value, 10);
+		sendPotions(kind);
+		drawPotions(root, kind);
+		return;
+	}
+	if (t.classList.contains("interval")) {
+		const buff = _state.buffs[parseInt(t.dataset.slot, 10)];
+		if (buff) {
+			buff.minutes = parseInt(t.value, 10) || 0;
+			sendBuffs();
+		}
+		return;
+	}
+	if (t.classList.contains("return")) {
+		_state.ret = parseInt(t.value, 10) || 0;
+		send(`return ${_state.ret}`);
+		return;
+	}
+	if (t.classList.contains("level")) {
+		const row = t.closest(".skill");
+		const s = _state.skills[parseInt(row.dataset.index, 10)];
+		if (s) {
+			s.lv = parseInt(t.value, 10) || 1;
+			sendSkills();
+		}
+		return;
+	}
+	if (t.classList.contains("keep-on")) _state.logoutStop = t.checked ? 0 : 1;
+}
+function onInput(event) {
+	const t = event.target;
+	if (t.classList.contains("pot-pct")) t.closest(".box").querySelector(".pct").textContent = `${t.value}%`;
+}
+var AIControl, _preferences$12, BUFF_SLOTS, BAG_PAGE, SKIP_BUFF_ITEMS, BUFF_INTERVALS, _state, _target, _page, _open, AIControl_default;
+var init_AIControl = __esmMin((() => {
+	init_Client();
+	init_Preferences$1();
+	init_DBManager();
+	init_ItemType();
+	init_SkillInfo();
+	init_NetworkManager();
+	init_PacketStructure();
+	init_Renderer();
+	init_UIManager();
+	init_GUIComponent();
+	init_Inventory();
+	init_SkillList();
+	init_Elements();
+	init_AIControl$2();
+	init_AIControl$1();
+	AIControl = new GUIComponent("AIControl", AIControl_default$1);
+	AIControl.render = () => AIControl_default$2;
+	AIControl.mouseMode = GUIComponent.MouseMode.STOP;
+	_preferences$12 = Preferences.get("AIControl", {
+		x: 120,
+		y: 80,
+		mode: "hunt"
+	}, 1);
+	BUFF_SLOTS = 5;
+	BAG_PAGE = 12;
+	SKIP_BUFF_ITEMS = [
+		601,
+		602,
+		603,
+		604,
+		12103,
+		7350
+	];
+	BUFF_INTERVALS = [
+		[0, "When it wears off"],
+		[5, "Every 5 min"],
+		[10, "Every 10 min"],
+		[30, "Every 30 min"],
+		[60, "Every 1 hour"]
+	];
+	_state = {
+		mode: "none",
+		logoutStop: 0,
+		map: "",
+		skills: [],
+		buffs: [],
+		hp: {
+			pct: 50,
+			items: []
+		},
+		sp: {
+			pct: 20,
+			items: []
+		},
+		ret: 0,
+		idle: 15,
+		fleehp: 0,
+		fleesp: 0,
+		max: {
+			skills: 10,
+			buffs: 8,
+			pots: 3
+		}
+	};
+	_target = {
+		list: "hp",
+		slot: 0
+	};
+	_page = 0;
+	_open = false;
+	/**
+	* Parse the server's "key=value" lines
+	*
+	* @param {string} text
+	*/
+	AIControl.parseState = function parseState(text) {
+		const pairs = (list) => list ? list.split(",").map((p) => p.split(":").map((n) => parseInt(n, 10))).filter((p) => p[0] > 0) : [];
+		const ids = (list) => list ? list.split(",").map((n) => parseInt(n, 10)).filter((n) => n > 0) : [];
+		String(text || "").split("\n").forEach((line) => {
+			const eq = line.indexOf("=");
+			if (eq < 0) return;
+			const key = line.slice(0, eq);
+			const value = line.slice(eq + 1);
+			switch (key) {
+				case "mode":
+					_state.mode = value || "none";
+					break;
+				case "logoutstop":
+					_state.logoutStop = parseInt(value, 10) || 0;
+					break;
+				case "map":
+					_state.map = value;
+					break;
+				case "skills":
+					_state.skills = pairs(value).map(([id, lv]) => ({
+						id,
+						lv
+					}));
+					break;
+				case "buffs":
+					_state.buffs = pairs(value).map(([id, minutes]) => ({
+						id,
+						minutes: minutes || 0
+					}));
+					break;
+				case "hp":
+				case "sp": {
+					const [pct, list] = value.split("|");
+					_state[key] = {
+						pct: parseInt(pct, 10),
+						items: ids(list)
+					};
+					break;
+				}
+				case "return":
+					_state.ret = parseInt(value, 10) || 0;
+					break;
+				case "idle":
+				case "fleehp":
+				case "fleesp":
+					_state[key] = parseInt(value, 10) || 0;
+					break;
+				case "max": {
+					const [skills, buffs, pots] = value.split(",").map((n) => parseInt(n, 10));
+					_state.max = {
+						skills: skills || 10,
+						buffs: buffs || 8,
+						pots: pots || 3
+					};
+					break;
+				}
+			}
+		});
+		return _state;
+	};
+	/** Tell the server this client has the window (sent on every map load) */
+	AIControl.hello = function hello() {
+		send("hello");
+	};
+	/** Redraw everything from the last settings */
+	AIControl.refresh = function refresh() {
+		if (!this.__loaded) return;
+		const root = this.getRoot();
+		drawPotions(root, "hp");
+		drawPotions(root, "sp");
+		drawBuffs(root);
+		drawSafety(root);
+		drawBag(root);
+		drawSkills(root);
+		drawFooter(root);
+	};
+	AIControl.init = function init() {
+		const box = this.getRoot().querySelector("#AIControl");
+		box.addEventListener("click", onClick);
+		box.addEventListener("change", onChange);
+		box.addEventListener("input", onInput);
+		box.querySelectorAll(".page, footer, .tabs").forEach((part) => {
+			part.addEventListener("mousedown", (event) => event.stopImmediatePropagation());
+		});
+		this.draggable(".titlebar");
+		this.__loaded = true;
+	};
+	AIControl.onAppend = function onAppend() {
+		this._host.style.display = _open ? "" : "none";
+		if (_open) this.refresh();
+		this._host.style.top = Math.min(Math.max(0, _preferences$12.y), Math.max(0, Renderer.height - 200)) + "px";
+		this._host.style.left = Math.min(Math.max(0, _preferences$12.x), Math.max(0, Renderer.width - 300)) + "px";
+	};
+	AIControl.onRemove = function onRemove() {
+		_preferences$12.y = parseInt(this._host.style.top, 10) || 0;
+		_preferences$12.x = parseInt(this._host.style.left, 10) || 0;
+		_preferences$12.save();
+	};
+	/**
+	* Show or hide the window; showing asks the server for the settings
+	*
+	* @param {boolean} [show] force a state
+	*/
+	AIControl.toggle = function toggle(show) {
+		const visible = this._host.style.display !== "none";
+		const want = show === void 0 ? !visible : show;
+		_open = want;
+		if (want) {
+			this._host.style.display = "";
+			this.refresh();
+			this.focus();
+			if (!visible) send("get");
+		} else this._host.style.display = "none";
+	};
+	AIControl.onShortCut = function onShortCut(key) {
+		switch (key.cmd) {
+			case "TOGGLE": this.toggle();
+		}
+	};
+	/**
+	* Settings from the server (PACKET.ZC.AI_STATE)
+	*
+	* @param {object} pkt - { open, text }
+	*/
+	AIControl.onState = function onState(pkt) {
+		this.parseState(pkt.text);
+		if (pkt.open) {
+			_open = true;
+			this._host.style.display = "";
+			this.focus();
+		}
+		this.refresh();
+	};
+	AIControl_default = UIManager.addComponent(AIControl);
 }));
 // src/UI/Components/CashShop/CashShop.html?raw
 var CashShop_default$2;
@@ -359439,6 +360111,7 @@ function onMapChange(pkt) {
 		ChatRoomCreate_default.append();
 		Emoticons_default.append();
 		CommandList_default.append();
+		AIControl_default.append();
 		Controller$4.append();
 		FPS_default.append();
 		controller.append();
@@ -359458,6 +360131,7 @@ function onMapChange(pkt) {
 		if (Configs.get("enableCheckAttendance") && PacketVerManager_default.value >= 20180307) CheckAttendance_default.append();
 		Plugins.init();
 		Network.sendPacket(new PACKET.CZ.NOTIFY_ACTORINIT());
+		AIControl_default.hello();
 		if (SessionStorage_default.ratesInfo) {
 			Announce_default.append();
 			Announce_default.set(SessionStorage_default.ratesInfo, "#FFFF00", true);
@@ -359911,6 +360585,7 @@ var init_MapEngine = __esmMin((() => {
 	init_ChatRoomCreate();
 	init_Emoticons();
 	init_CommandList();
+	init_AIControl();
 	init_FPS();
 	init_PartyFriends();
 	init_Guild$1();
@@ -360059,6 +360734,7 @@ var init_MapEngine = __esmMin((() => {
 				Network.hookPacket(PACKET.ZC.ACCEPT_ENTER2, onConnectionAccepted$2);
 				Network.hookPacket(PACKET.ZC.ACCEPT_ENTER3, onConnectionAccepted$2);
 				Network.hookPacket(PACKET.ZC.NPCACK_MAPMOVE, onMapChange);
+				Network.hookPacket(PACKET.ZC.AI_STATE, (pkt) => AIControl_default.onState(pkt));
 				Network.hookPacket(PACKET.ZC.NPCACK_SERVERMOVE, onServerChange);
 				Network.hookPacket(PACKET.ZC.NPCACK_SERVERMOVE2, onServerChange);
 				Network.hookPacket(PACKET.ZC.ACCEPT_QUIT, onExitSuccess);
@@ -360121,6 +360797,7 @@ var init_MapEngine = __esmMin((() => {
 				ChatRoomCreate_default.prepare();
 				Emoticons_default.prepare();
 				CommandList_default.prepare();
+				AIControl_default.prepare();
 				FPS_default.prepare();
 				controller.prepare();
 				StatusIcons_default.prepare();
