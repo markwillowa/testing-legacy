@@ -1,0 +1,151 @@
+/* Frost: skill tree (SkillListV2). Skill icons stay from the GRF; the frame, tabs, grid,
+   level buttons and footer are Frost. */
+
+#SkillListV2 {
+	border-radius: 0;
+	font-family: var(--fr-font);
+	color: var(--fr-ink);
+	background: var(--fr-panel);
+	border: 1px solid var(--fr-edge);
+}
+#SkillListV2 .border {
+	margin: 0;
+	border: none;
+	border-radius: 0;
+}
+
+/* Title bar (the window builds it from the footer-bar picture) */
+#SkillListV2 .titlebar {
+	background: var(--fr-title) !important;
+	border-radius: 0;
+}
+#SkillListV2 .titlebar .text {
+	color: var(--fr-title-ink);
+	text-shadow: none;
+}
+#SkillListV2 .titlebar .right {
+	font-size: 11px;
+	color: var(--fr-title-ink);
+}
+#SkillListV2 .titlebar .view_skill_info {
+	accent-color: var(--fr-focus);
+	vertical-align: -2px;
+}
+
+/* Content and tabs */
+#SkillListV2 .content,
+#SkillListV2 .tab-content {
+	border-top-color: var(--fr-edge);
+	scrollbar-width: thin;
+	scrollbar-color: var(--fr-edge) var(--fr-panel);
+}
+#SkillListV2 .tab-content-mini {
+	scrollbar-width: thin;
+	scrollbar-color: var(--fr-edge) var(--fr-panel);
+}
+#SkillListV2 .tab-label,
+#SkillListV2 .tab-label-mini {
+	color: var(--fr-ink);
+	background: var(--fr-btn);
+	border: 1px solid var(--fr-edge);
+	border-radius: 0;
+}
+#SkillListV2 .tab-label:hover,
+#SkillListV2 .tab-label-mini:hover {
+	background: var(--fr-btn-hover);
+}
+#SkillListV2 .tab-switch:checked + .tab-label,
+#SkillListV2 .tab-switch-mini:checked + .tab-label-mini {
+	color: var(--fr-primary-ink);
+	background: var(--fr-primary);
+	border-color: var(--fr-primary);
+}
+
+/* Skill grid */
+#SkillListV2 .skillCol {
+	border: 1px dashed var(--fr-edge);
+	border-radius: 0;
+}
+/* A slot holding a skill is a solid tile; empty slots stay dashed */
+#SkillListV2 .skillCol:has(.skill) {
+	border-style: solid;
+	background: var(--fr-field);
+}
+#SkillListV2 .skillCol .level {
+	color: var(--fr-ink-2);
+}
+#SkillListV2 .upgradable {
+	background: #dbe7f2;
+	border-style: solid;
+	border-color: var(--fr-focus);
+}
+#SkillListV2 .needleSkill {
+	background: #f3dca8 !important;
+}
+#SkillListV2 .selected.disabled .selectable {
+	background-color: #dbe2ea;
+}
+#SkillListV2 .selected.passive .selectable,
+#SkillListV2 .selected.active .selectable {
+	background-color: #cde0ff;
+}
+
+/* Level up (+) and the level picker arrows */
+#SkillListV2 .levelup {
+	width: 18px;
+	height: 18px;
+	margin: 3px;
+	font-size: 14px;
+	line-height: 16px;
+	text-align: center;
+	color: var(--fr-primary-ink);
+	background: var(--fr-primary) !important;
+	border: 1px solid var(--fr-primary);
+	box-sizing: border-box;
+	cursor: pointer;
+}
+#SkillListV2 .levelup:hover {
+	background: var(--fr-primary-hover) !important;
+}
+#SkillListV2 .levelup::after {
+	content: '+';
+}
+#SkillListV2 .currentDown,
+#SkillListV2 .currentUp {
+	padding: 0;
+	font-size: 7px;
+	line-height: 9px;
+	text-align: center;
+	color: var(--fr-ink);
+	background: var(--fr-btn) !important;
+	border: 1px solid var(--fr-edge);
+	box-sizing: border-box;
+	cursor: pointer;
+}
+#SkillListV2 .currentDown::after {
+	content: '\25C0';
+}
+#SkillListV2 .currentUp::after {
+	content: '\25B6';
+}
+
+/* Footer */
+#SkillListV2 .footer {
+	background: var(--fr-btn) !important;
+	border-top: 1px solid var(--fr-edge);
+}
+#SkillListV2 .footer .extend {
+	width: 9px;
+	height: 9px;
+	right: 2px;
+	bottom: 2px;
+	background: none !important;
+	border-right: 2px solid var(--fr-edge);
+	border-bottom: 2px solid var(--fr-edge);
+}
+#SkillListV2 .footer .btn {
+	border: 1px solid var(--fr-edge);
+}
+#SkillListV2 .footer .apply {
+	border-color: var(--fr-primary);
+}

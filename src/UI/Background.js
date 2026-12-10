@@ -351,51 +351,42 @@ class Background {
 }
 
 /**
- * Loading box in the theme's colors: a small window with a title bar, a bar and the percent
+ * Loading progress in the theme's colors, straight on the background (no box): a bar with the
+ * percent under it
  *
  * @param {object} box colors and font from the theme
  * @param {number} percent
  */
 function drawThemedLoadingBox(box, percent) {
-	const width = 300;
-	const height = 58;
-	const titleHeight = 18;
-	const x = Math.floor((_canvas.width - width) * 0.5);
+	const barW = 300;
+	const barH = 10;
+	const textH = 20;
+	const x = Math.floor((_canvas.width - barW) * 0.5);
 	const y = Math.floor(_canvas.height * 0.75);
 	const value = Math.max(0, Math.min(100, Math.floor(percent)));
 
 	_ctx.save();
+
+	// Clear what the previous call drew (the background picture is behind the canvas)
+	_ctx.clearRect(x - 2, y - 2, barW + 4, barH + textH + 8);
+
+	// Bar: border, see-through track, fill
+	_ctx.fillStyle = box.edge;
+	_ctx.fillRect(x, y, barW, barH);
+	_ctx.fillStyle = 'rgba(255, 255, 255, 0.6)';
+	_ctx.fillRect(x + 1, y + 1, barW - 2, barH - 2);
+	_ctx.fillStyle = box.fill;
+	_ctx.fillRect(x + 1, y + 1, Math.floor(((barW - 2) * value) / 100), barH - 2);
+
+	// Percent under the bar, white with a shadow to read on any picture
+	const label = `${box.title} ${value}%`;
 	_ctx.font = box.font;
 	_ctx.textBaseline = 'middle';
-
-	// Window and border
-	_ctx.fillStyle = box.edge;
-	_ctx.fillRect(x, y, width, height);
-	_ctx.fillStyle = box.panel;
-	_ctx.fillRect(x + 1, y + 1, width - 2, height - 2);
-
-	// Title bar
-	_ctx.fillStyle = box.titleBar;
-	_ctx.fillRect(x + 1, y + 1, width - 2, titleHeight);
-	_ctx.fillStyle = box.titleInk;
-	_ctx.fillText(box.title, x + 8, y + 1 + titleHeight / 2);
-
-	// Bar: border, track, fill
-	const barX = x + 10;
-	const barY = y + titleHeight + 12;
-	const barW = width - 20 - 44;
-	const barH = 12;
-	_ctx.fillStyle = box.edge;
-	_ctx.fillRect(barX, barY, barW, barH);
-	_ctx.fillStyle = box.track;
-	_ctx.fillRect(barX + 1, barY + 1, barW - 2, barH - 2);
-	_ctx.fillStyle = box.fill;
-	_ctx.fillRect(barX + 1, barY + 1, Math.floor(((barW - 2) * value) / 100), barH - 2);
-
-	// Percent, right of the bar
-	const label = `${value}%`;
-	_ctx.fillStyle = box.ink;
-	_ctx.fillText(label, x + width - 10 - _ctx.measureText(label).width, barY + barH / 2);
+	_ctx.shadowColor = 'rgba(0, 0, 0, 0.6)';
+	_ctx.shadowBlur = 3;
+	_ctx.shadowOffsetY = 1;
+	_ctx.fillStyle = '#ffffff';
+	_ctx.fillText(label, Math.floor((_canvas.width - _ctx.measureText(label).width) * 0.5), y + barH + textH / 2 + 2);
 
 	_ctx.restore();
 }

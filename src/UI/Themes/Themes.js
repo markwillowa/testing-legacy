@@ -30,6 +30,8 @@ import FrostChatBox from './Frost/ChatBox.css?raw';
 import FrostNpcBox from './Frost/NpcBox.css?raw';
 import FrostNpcMenu from './Frost/NpcMenu.css?raw';
 import FrostEscape from './Frost/Escape.css?raw';
+import FrostBasicInfo from './Frost/BasicInfo.css?raw';
+import FrostSkillList from './Frost/SkillList.css?raw';
 
 /**
  * In-game windows that get Frost's shared frame (title bars, close / minimize buttons, footer
@@ -93,24 +95,23 @@ const THEMES = {
 		// loads, or if the file is missing.
 		background: 'themes/frost/background.jpg',
 		backgroundColor: '#4a6f93',
-		// Loading box drawn under the background while maps and game files load
+		// Loading bar drawn on the background while maps and game files load
 		loadingBox: {
-			font: '12px "Trebuchet MS", Tahoma, Verdana, sans-serif',
+			font: '13px "Trebuchet MS", Tahoma, Verdana, sans-serif',
 			title: 'Loading',
-			panel: '#f2f7fb',
 			edge: '#8eaac4',
-			titleBar: '#4a6f93',
-			titleInk: '#ffffff',
-			track: '#ffffff',
-			fill: '#4a6f93',
-			ink: '#1d3349'
+			fill: '#4a6f93'
 		},
 		components: {
 			...frostInGameSheets({
 				ChatBox: FrostChatBox,
 				NpcBox: FrostNpcBox,
 				NpcMenu: FrostNpcMenu,
-				Escape: FrostEscape
+				Escape: FrostEscape,
+				BasicInfoV4: FrostBasicInfo,
+				// Same markup with an AP gauge, under its own id
+				BasicInfoV5: FrostBasicInfo.replaceAll('#BasicInfoV4', '#BasicInfoV5'),
+				SkillListV2: FrostSkillList
 			}),
 			Intro: FrostIntro,
 			WinLoginV2: FrostWinLogin,

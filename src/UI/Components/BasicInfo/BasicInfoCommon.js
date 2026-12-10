@@ -434,6 +434,12 @@ export function createBasicInfo(config) {
 			el.textContent = `${perc}%`;
 		});
 
+		// State classes for themes that draw the gauge themselves (the GRF picks red or blue art)
+		root.querySelectorAll(`.${type}_bar`).forEach(el => {
+			el.classList.toggle('is-alert', color === 'red');
+			el.classList.toggle('is-empty', perc <= 0);
+		});
+
 		if (perc <= 0) {
 			root.querySelectorAll(`.${type}_bar div`).forEach(el => {
 				el.style.backgroundImage = 'none';

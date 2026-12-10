@@ -1,0 +1,83 @@
+/* Frost: basic information (name, job, HP / SP gauges, levels, weight, zeny).
+   Written for #BasicInfoV4; Themes.js reuses it for #BasicInfoV5 (which adds AP).
+   The GRF window picture and gauge segments are replaced; gauge state comes from the
+   is-alert / is-empty classes set by BasicInfoCommon. */
+
+#BasicInfoV4 {
+	box-sizing: border-box;
+	font-family: var(--fr-font);
+	font-weight: normal;
+	color: var(--fr-ink);
+	background: var(--fr-panel) !important;
+	border: 1px solid var(--fr-edge);
+}
+#BasicInfoV4 .topbar {
+	background: var(--fr-title);
+}
+#BasicInfoV4 .large .title,
+#BasicInfoV4 .small .line1 {
+	color: var(--fr-title-ink);
+	text-shadow: none;
+	font-weight: bold;
+}
+#BasicInfoV4 .large .name {
+	font-weight: bold;
+}
+
+/* Gauges */
+#BasicInfoV4 .large .hp_bar,
+#BasicInfoV4 .large .sp_bar,
+#BasicInfoV4 .large .ap_bar {
+	box-sizing: border-box;
+	height: 11px;
+	margin-top: -1px;
+	background: var(--fr-field);
+	border: 1px solid var(--fr-edge);
+}
+#BasicInfoV4 .large .hp_bar_left,
+#BasicInfoV4 .large .hp_bar_right,
+#BasicInfoV4 .large .sp_bar_left,
+#BasicInfoV4 .large .sp_bar_right,
+#BasicInfoV4 .large .ap_bar_left,
+#BasicInfoV4 .large .ap_bar_right {
+	display: none;
+}
+#BasicInfoV4 .large .hp_bar_middle,
+#BasicInfoV4 .large .sp_bar_middle,
+#BasicInfoV4 .large .ap_bar_middle {
+	height: 9px !important;
+	background-image: none !important;
+}
+#BasicInfoV4 .large .hp_bar_middle {
+	background-color: #7fc06e;
+}
+#BasicInfoV4 .large .sp_bar_middle {
+	background-color: #7fb0e0;
+}
+#BasicInfoV4 .large .ap_bar_middle {
+	background-color: #e0b56f;
+}
+#BasicInfoV4 .large .is-alert [class$='_bar_middle'] {
+	background-color: #e58b8b;
+}
+#BasicInfoV4 .large .is-empty [class$='_bar_middle'] {
+	display: none;
+}
+#BasicInfoV4 .large div.hp_bar_perc,
+#BasicInfoV4 .large div.sp_bar_perc,
+#BasicInfoV4 .large div.ap_bar_perc {
+	top: -2px;
+	font-size: 10px;
+	color: var(--fr-ink);
+}
+
+/* Experience */
+#BasicInfoV4 .large .bexp,
+#BasicInfoV4 .large .jexp {
+	border-color: var(--fr-edge);
+	background-color: var(--fr-field);
+}
+#BasicInfoV4 .large .bexp div,
+#BasicInfoV4 .large .jexp div {
+	background-color: var(--fr-primary);
+}

@@ -103,7 +103,7 @@
 				opacity: 0;
 				transition: opacity 0.3s ease;
 			}
-			/* Frost theme (theme: 'frost' in Config.js): the theme picture with a Frost loading box */
+			/* Frost theme (theme: 'frost' in Config.js): the theme picture behind the spinner */
 			html[data-theme='frost'] #ro-preloader {
 				background: #4a6f93 var(--theme-background, none) center / cover no-repeat;
 			}
@@ -111,35 +111,23 @@
 				display: flex;
 				flex-direction: column;
 				align-items: center;
-				width: 220px;
-				padding: 0 0 14px;
-				background: #f2f7fb;
-				border: 1px solid #8eaac4;
+				gap: 10px;
 			}
-			html[data-theme='frost'] #ro-preloader .pre-box::before {
-				content: 'Loading';
-				align-self: stretch;
-				height: 22px;
-				margin-bottom: 14px;
-				padding: 0 8px;
-				line-height: 22px;
-				font: 12px 'Trebuchet MS', Tahoma, Verdana, sans-serif;
-				color: #ffffff;
-				background: #4a6f93;
-			}
+			/* No box: spinner and text straight on the picture */
 			html[data-theme='frost'] #ro-preloader .pre-spinner {
-				width: 28px;
-				height: 28px;
-				margin: 0 0 8px;
-				border: 3px solid #b3cce3;
-				border-top-color: #4a6f93;
+				width: 32px;
+				height: 32px;
+				margin: 0;
+				border: 3px solid rgba(255, 255, 255, 0.35);
+				border-top-color: #ffffff;
 			}
 			html[data-theme='frost'] #ro-preloader .pre-text {
 				margin: 0;
-				font: 12px 'Trebuchet MS', Tahoma, Verdana, sans-serif;
+				font: 13px 'Trebuchet MS', Tahoma, Verdana, sans-serif;
 				letter-spacing: 1px;
 				text-transform: none;
-				color: #1d3349;
+				color: #ffffff;
+				text-shadow: 0 1px 3px rgba(0, 0, 0, 0.6);
 			}
 		</style>
 
