@@ -359897,7 +359897,17 @@ function createCharSelect(config) {
 			root.querySelector(".finaldelete").addEventListener("click", suppress);
 			const pageBy = (direction) => () => {
 				const list = root.querySelector(".char_list");
-				if (list) list.scrollBy({
+				if (!list) return;
+				const last = list.scrollWidth - list.clientWidth;
+				if (direction > 0 && list.scrollLeft >= last - 2) list.scrollTo({
+					left: 0,
+					behavior: "smooth"
+				});
+				else if (direction < 0 && list.scrollLeft <= 2) list.scrollTo({
+					left: last,
+					behavior: "smooth"
+				});
+				else list.scrollBy({
 					left: direction * list.clientWidth,
 					behavior: "smooth"
 				});
