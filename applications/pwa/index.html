@@ -141,7 +141,7 @@
 				var root = document.documentElement;
 				root.setAttribute('data-theme', theme);
 				if (theme === 'frost') {
-					var picture = config.themeBackground || 'themes/frost/background.jpg';
+					var picture = config.themeBackground || 'background.jpg';
 					root.style.setProperty('--theme-background', 'url("' + new URL(picture, document.baseURI).href + '")');
 				}
 			})();

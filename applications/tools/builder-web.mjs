@@ -645,9 +645,9 @@ async function copyPwaFiles() {
 	const bgPath = './src/UI/Components/Intro/images/background.jpg';
 	fs.copyFileSync('./applications/pwa/icon.png', dist + platform + '/icon.png');
 	fs.copyFileSync('./applications/pwa/manifest.webmanifest', dist + platform + '/manifest.webmanifest');
-	// Theme pictures (e.g. themes/frost/background.jpg), replaceable after the build
-	if (fs.existsSync('./applications/pwa/themes')) {
-		fs.cpSync('./applications/pwa/themes', dist + platform + '/themes', { recursive: true });
+	// Theme background (Config.js themeBackground), replaceable after the build
+	if (fs.existsSync('./applications/pwa/background.jpg')) {
+		fs.copyFileSync('./applications/pwa/background.jpg', dist + platform + '/background.jpg');
 	}
 	await sharp(bgPath)
 		.resize(1920, 1080)

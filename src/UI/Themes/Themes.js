@@ -91,9 +91,9 @@ const THEMES = {
 		fonts: null,
 		base: FrostBase,
 		// Login, launcher and loading screens: a picture stored in the client, not read from the GRF.
-		// Relative to the page; ROConfig.themeBackground replaces it. The color shows while it
-		// loads, or if the file is missing.
-		background: 'themes/frost/background.jpg',
+		// ROConfig.themeBackground replaces it; this default is relative to the game page
+		// (applications/api/api.html). The color shows while it loads, or if the file is missing.
+		background: '../pwa/background.jpg',
 		backgroundColor: '#4a6f93',
 		// Loading bar drawn on the background while maps and game files load
 		loadingBox: {

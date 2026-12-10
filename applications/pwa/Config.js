@@ -25,9 +25,9 @@ window.ROConfigBase = {
 	// character creation. Windows a theme does not list keep the GRF look.
 	theme: 'frost',
 	// Screen background for the theme (launcher, login, character screens, loading). To change it,
-	// replace applications/pwa/themes/frost/background.jpg with your own picture (jpg or png) under
+	// replace applications/pwa/background.jpg with your own picture (jpg or png) under
 	// the same name, or point this at another file. Absolute, because the game runs in an iframe.
-	themeBackground: window.location.origin + ROBasePath + 'applications/pwa/themes/frost/background.jpg',
+	themeBackground: window.location.origin + ROBasePath + 'applications/pwa/background.jpg',
 	// Game files (GRF) come from the testing-client server that serves this page (same origin).
 	remoteClient: window.location.origin + ROBasePath,
 	servers: [
