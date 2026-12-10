@@ -224141,6 +224141,7 @@ function createEquipment({ name, htmlText, cssText, entityRender = true, enchant
 			if (idx === 0) tabLinks[id].className = "tab selected";
 			idx++;
 		}
+		if (tabLinks.title && !Configs.get("enableAchievements")) tabLinks.title.parentElement.style.display = "none";
 		idx = 0;
 		for (const id in contentDivs) if (contentDivs[id]) {
 			if (idx !== 0) contentDivs[id].classList.add("content", "hide");
@@ -224834,6 +224835,7 @@ var init_EquipmentCommon = __esmMin((() => {
 	init_PacketStructure();
 	init_ItemType();
 	init_Client();
+	init_Configs();
 	init_Preferences$1();
 	init_SessionStorage();
 	init_Renderer();
