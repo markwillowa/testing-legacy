@@ -72,7 +72,7 @@
 				</div>
 				<div class="slots" data-list="hp"></div>
 				<div class="buy">
-					<span>Buy more when out</span>
+					<span>Refill when out, up to</span>
 					<select data-opt="buyhp">
 						<option value="0">Off</option>
 						<option value="20">20</option>
@@ -80,6 +80,15 @@
 						<option value="100">100</option>
 						<option value="200">200</option>
 						<option value="300">300</option>
+					</select>
+				</div>
+				<div class="buy">
+					<span>From</span>
+					<select data-opt="hpget">
+						<option value="0">As the GM set it</option>
+						<option value="1">Storage only</option>
+						<option value="2">Shop only</option>
+						<option value="3">Never</option>
 					</select>
 				</div>
 			</section>
@@ -91,7 +100,7 @@
 				</div>
 				<div class="slots" data-list="sp"></div>
 				<div class="buy">
-					<span>Buy more when out</span>
+					<span>Refill when out, up to</span>
 					<select data-opt="buysp">
 						<option value="0">Off</option>
 						<option value="20">20</option>
@@ -101,16 +110,90 @@
 						<option value="300">300</option>
 					</select>
 				</div>
+				<div class="buy">
+					<span>From</span>
+					<select data-opt="spget">
+						<option value="0">As the GM set it</option>
+						<option value="1">Storage only</option>
+						<option value="2">Shop only</option>
+						<option value="3">Never</option>
+					</select>
+				</div>
 			</section>
 			<section class="box buff">
 				<header>Buff items</header>
 				<div class="slots" data-list="buff"></div>
 			</section>
 		</div>
-		<div class="note buynote">
-			Buying: when none of the list's potions is left, the AI goes to the nearest shop that sells one, buys up to
-			that many, and comes back. If no shop sells them, it does nothing.
-		</div>
+		<section class="box rows supplies">
+			<header>Wings &amp; ammunition <small class="ammoinfo"></small></header>
+			<div class="columns three flat">
+				<div>
+					<div class="row wide">
+						<span>Fly Wings, keep</span>
+						<select data-opt="buyfly">
+							<option value="0">Off</option>
+							<option value="10">10</option>
+							<option value="30">30</option>
+							<option value="50">50</option>
+							<option value="100">100</option>
+						</select>
+					</div>
+					<div class="row wide">
+						<span>From</span>
+						<select data-opt="flyget">
+								<option value="0">As the GM set it</option>
+							<option value="1">Storage only</option>
+							<option value="2">Shop only</option>
+							<option value="3">Never</option>
+						</select>
+					</div>
+				</div>
+				<div>
+					<div class="row wide">
+						<span>Butterfly Wings, keep</span>
+						<select data-opt="buybwing">
+							<option value="0">Off</option>
+							<option value="1">1</option>
+							<option value="3">3</option>
+							<option value="5">5</option>
+							<option value="10">10</option>
+						</select>
+					</div>
+					<div class="row wide">
+						<span>From</span>
+						<select data-opt="bwingget">
+								<option value="0">As the GM set it</option>
+							<option value="1">Storage only</option>
+							<option value="2">Shop only</option>
+							<option value="3">Never</option>
+						</select>
+					</div>
+				</div>
+				<div>
+					<div class="row wide">
+						<span>Arrows / bullets, keep</span>
+						<select data-opt="buyammo">
+							<option value="0">Off</option>
+							<option value="200">200</option>
+							<option value="500">500</option>
+							<option value="1000">1000</option>
+							<option value="2000">2000</option>
+						</select>
+					</div>
+					<div class="row wide">
+						<span>From</span>
+						<select data-opt="ammoget">
+								<option value="0">As the GM set it</option>
+							<option value="1">Storage only</option>
+							<option value="2">Shop only</option>
+							<option value="3">Never</option>
+						</select>
+					</div>
+				</div>
+			</div>
+		</section>
+		<div class="note buynote"></div>
 		<section class="box bag">
 			<header>
 				<span class="hint"></span>
@@ -236,7 +319,7 @@
 						<span>Out of HP potions</span>
 						<select data-opt="nopots">
 							<option value="0">Keep going</option>
-							<option value="2">Buy more, come back</option>
+							<option value="2">Refill (storage / shop), come back</option>
 							<option value="1">Go home and stop</option>
 						</select>
 					</div>
@@ -244,7 +327,7 @@
 						<span>Bag too heavy</span>
 						<select data-opt="overweight">
 							<option value="0">Stop here</option>
-							<option value="2">Store at Kafra, come back</option>
+							<option value="2">Store (@storage or Kafra), come back</option>
 							<option value="1">Go home and stop</option>
 						</select>
 					</div>

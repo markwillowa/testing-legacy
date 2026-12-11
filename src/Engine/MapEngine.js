@@ -686,9 +686,11 @@ function onMapChange(pkt) {
 		Session.Entity.aura.free();
 		Session.Entity.aura.load(EffectManager);
 
-		// Spawn all signboards for the current map
+		// Signboards: the official client's icons over Kafras, shops and other NPCs (signboardlist).
+		// Off unless enableSignboard is set: they sit where kRO's NPCs stand, not where this
+		// server's NPCs are, so they float over the wrong NPCs (or none).
 		const mapName = MapRenderer.currentMap.replace('.gat', '').toLowerCase();
-		const signboards = DB.getAllSignboardsForMap(mapName);
+		const signboards = Configs.get('enableSignboard', false) ? DB.getAllSignboardsForMap(mapName) : null;
 
 		if (signboards) {
 			for (const x in signboards) {

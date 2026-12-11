@@ -110,8 +110,25 @@ const OPTS = {
 	rchatmin: [5, 1, 60],
 	remote: [1, 0, 1],
 	rnpc: [1, 0, 1],
-	rmaps: [0, 0, 1]
+	rmaps: [0, 0, 1],
+	hpget: [0, 0, 3],
+	spget: [0, 0, 3],
+	flyget: [0, 0, 3],
+	bwingget: [0, 0, 3],
+	ammoget: [0, 0, 3],
+	buyfly: [0, 0, 200],
+	buybwing: [0, 0, 50],
+	buyammo: [500, 0, 5000]
 };
+
+/** Supplies the server refills: key in the supply= line, the player's "from" option, label */
+const SUPPLIES = [
+	['hp', 'hpget', 'HP potions'],
+	['sp', 'spget', 'SP potions'],
+	['flywing', 'flyget', 'Fly Wings'],
+	['butterflywing', 'bwingget', 'Butterfly Wings'],
+	['ammo', 'ammoget', 'Arrows / bullets']
+];
 
 const MODE_NOTES = {
 	roam: 'Walks around like a player: sits, chats, looks at NPCs. Never hunts: only fights back when attacked (Roam tab).',
@@ -165,7 +182,10 @@ const _state = {
 	maplist: [], // { id, lv, count, flags, alive, hp, race, element, elementLv, size, baseExp, jobExp, name }
 	fields: [], // { name, spawns }
 	arenas: [], // { name, users }
-	pvpnpc: null // "name@map", '' (none found) or null (not sent: @warp)
+	pvpnpc: null, // "name@map", '' (none found) or null (not sent: @warp)
+	storagecmd: '', // storage command the player may use ('' = walks to a Kafra)
+	supply: {}, // key -> { from: ['storage','shop'], shops: [...] } as the GM set it
+	ammo: { id: 0, uses: false } // ammunition in use, weapon shoots it
 };
 
 /** Where a click on a bag item goes: list 'hp' | 'sp' | 'buff', slot index */
@@ -296,6 +316,28 @@ AIControl.parseState = function parseState(text) {
 							})
 						: [];
 					break;
+				case 'storagecmd':
+					_state.storagecmd = value;
+					break;
+				case 'supply':
+					_state.supply = {};
+					value.split(';').forEach(part => {
+						const colon = part.indexOf(':');
+						if (colon < 0) {
+							return;
+						}
+						const [from, shops] = part.slice(colon + 1).split('|');
+						_state.supply[part.slice(0, colon)] = {
+							from: from ? from.split(',').filter(Boolean) : [],
+							shops: shops ? shops.split(',').filter(Boolean) : []
+						};
+					});
+					break;
+				case 'ammo': {
+					const [id, uses] = value.split(',');
+					_state.ammo = { id: num(id), uses: num(uses) === 1 };
+					break;
+				}
 				case 'maplist':
 					_state.maplist = [];
 					_state.pvpnpc = null;
@@ -625,6 +667,61 @@ function setSelect(select, value) {
 	select.value = v;
 }
 
+/** Shop rule as text */
+function shopText(rule) {
+	if (rule === 'savepoint') {
+		return 'save point town';
+	}
+	if (rule === 'all') {
+		return 'any shop';
+	}
+	return rule;
+}
+
+/** Potions tab: how each supply gets refilled, from the GM settings and the player's pick */
+function drawSupplies(root) {
+	const lines = [];
+	SUPPLIES.forEach(([key, getOpt, label]) => {
+		const gm = _state.supply[key];
+		if (!gm) {
+			return; // older server
+		}
+		const pick = _state.opt[getOpt];
+		const from = gm.from.filter(
+			src => pick === 0 || (pick === 1 && src === 'storage') || (pick === 2 && src === 'shop')
+		);
+		let text;
+		if (pick === 3) {
+			text = 'never refilled';
+		} else if (!gm.from.length) {
+			text = 'not refilled on this server';
+		} else if (!from.length) {
+			text = 'the GM does not allow that way here';
+		} else {
+			text = from
+				.map(src =>
+					src === 'storage'
+						? _state.storagecmd
+							? `storage (@${_state.storagecmd}, on the spot)`
+							: 'storage (at a Kafra)'
+						: `shop (${(gm.shops.length ? gm.shops : ['all']).map(shopText).join(', ')})`
+				)
+				.join(', then ');
+		}
+		lines.push(`${label}: ${text}`);
+	});
+	const note = root.querySelector('.buynote');
+	note.textContent = lines.length
+		? `When one runs out the AI refills it up to the amount set: ${lines.join('. ')}.`
+		: 'Buying: when none of the potions is left, the AI goes to the nearest shop that sells one and comes back.';
+	const info = root.querySelector('.ammoinfo');
+	info.textContent = _state.ammo.id
+		? `(${itemName(_state.ammo.id)}: ${countOf(_state.ammo.id)})`
+		: _state.ammo.uses
+			? '(equip arrows / bullets once so the AI knows which)'
+			: '';
+}
+
 /** Every option control (checkboxes, selects, steppers) and the safety values */
 function drawOptions(root) {
 	root.querySelectorAll('input[type="checkbox"][data-opt]').forEach(box => {
@@ -688,6 +785,11 @@ function drawBotNotes(root) {
 			? `You have @warp: the AI warps to ${_state.where}.`
 			: `No @warp: the AI walks to ${_state.where} through the portals.`;
 
+	drawItemNotes(root);
+}
+
+/** Bot tab notes that count items: teleport, going home, weight */
+function drawItemNotes(root) {
 	// Teleport: skill or Fly Wings
 	const tpLv = skillLevel(AL_TELEPORT);
 	const fly = countOf(FLY_WING);
@@ -719,8 +821,10 @@ function drawBotNotes(root) {
 
 	root.querySelector('.weightnote').textContent =
 		_state.opt.overweight === 2
-			? `Goes to the nearest Kafra at ${_state.opt.lootweight}% weight, stores loot (not equipped, favorite or usable items) and comes back.`
-			: 'At 90% weight.';
+			? _state.storagecmd
+				? `At ${_state.opt.lootweight}% weight it stores the loot right where it is with @${_state.storagecmd} (not equipped, favorite or usable items).`
+				: `Goes to the nearest Kafra at ${_state.opt.lootweight}% weight, stores loot (not equipped, favorite or usable items) and comes back.`
+			: 'At 90% weight (it cannot attack any more).';
 }
 
 /** Hunt tab: every monster on the map, 8 per page */
@@ -1032,6 +1136,7 @@ AIControl.refresh = function refresh() {
 	drawPotions(root, 'hp');
 	drawPotions(root, 'sp');
 	drawBuffs(root);
+	drawSupplies(root);
 	drawBag(root);
 	drawSkills(root);
 	drawOptions(root);
@@ -1327,6 +1432,7 @@ function onChange(event) {
 		}
 		drawOptions(root);
 		drawBotNotes(root);
+		drawSupplies(root);
 		drawLoot(root);
 		return;
 	}
@@ -1413,16 +1519,58 @@ AIControl.init = function init() {
 	this.__loaded = true;
 };
 
+/**
+ * The bag changes without telling this window: after a map change the server sends the
+ * inventory again only after the window is back (so every count read 0), and potions, wings
+ * and loot come and go while the AI plays. Redraw the parts that count items when it changes.
+ */
+const BAG_WATCH_MS = 700;
+let _bagWatch = null;
+let _bagKey = '';
+function bagKey() {
+	return inventoryList()
+		.map(item => `${item.ITID}:${item.count || 1}`)
+		.join(',');
+}
+function watchBag() {
+	if (!_open || !AIControl.__loaded) {
+		return;
+	}
+	const key = bagKey();
+	if (key === _bagKey) {
+		return;
+	}
+	_bagKey = key;
+	const root = AIControl.getRoot();
+	drawPotions(root, 'hp');
+	drawPotions(root, 'sp');
+	drawBuffs(root);
+	drawSupplies(root);
+	drawBag(root);
+	drawItemNotes(root);
+}
+
+/** Redraw the item counts now if the bag changed (also runs every BAG_WATCH_MS while shown) */
+AIControl.checkBag = watchBag;
+
 AIControl.onAppend = function onAppend() {
 	this._host.style.display = _open ? '' : 'none';
 	if (_open) {
 		this.refresh();
+	}
+	_bagKey = bagKey();
+	if (_bagWatch === null) {
+		_bagWatch = setInterval(watchBag, BAG_WATCH_MS);
 	}
 	this._host.style.top = Math.min(Math.max(0, _preferences.y), Math.max(0, Renderer.height - 200)) + 'px';
 	this._host.style.left = Math.min(Math.max(0, _preferences.x), Math.max(0, Renderer.width - 300)) + 'px';
 };
 
 AIControl.onRemove = function onRemove() {
+	if (_bagWatch !== null) {
+		clearInterval(_bagWatch);
+		_bagWatch = null;
+	}
 	_preferences.y = parseInt(this._host.style.top, 10) || 0;
 	_preferences.x = parseInt(this._host.style.left, 10) || 0;
 	_preferences.save();

@@ -84,6 +84,7 @@ window.ROConfigBase = {
 	enableDmgSuffix: false,
 	enableHomunAutoFeed: false,
 	enableMapName: false,
+	enableSignboard: false,
 	FirstPersonCamera: false,
 	grfList: null,
 	hashFiles: [],

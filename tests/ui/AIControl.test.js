@@ -319,6 +319,43 @@ describe('AI Control tabs', () => {
 		expect(root().querySelector('.lootnote').textContent).toContain('only the items on the list');
 	});
 
+	it('updates the potion counts when the bag comes back after a map change', async () => {
+		const { default: Inventory } = await import('UI/Components/Inventory/Inventory.js');
+		const items = Inventory.list.slice();
+		Inventory.list.length = 0; // map change: the window is back before the inventory list
+		AIControl.onState({ open: 1, text: STATE });
+		const sub = () => root().querySelector('.slots[data-list="sp"] .slot .sub').textContent;
+		expect(sub()).toContain('in bag: 0');
+		Inventory.list.push(...items);
+		AIControl.checkBag();
+		expect(sub()).toContain('in bag: 3');
+	});
+
+	it('reads how supplies are refilled and says it', () => {
+		const state = AIControl.parseState(
+			STATE +
+				'\nstoragecmd=storage' +
+				'\nsupply=hp:storage,shop|savepoint,all;sp:shop|Potion Seller@prontera;flywing:|;butterflywing:storage,shop|all;ammo:storage,shop|all' +
+				'\nammo=1750,1'
+		);
+		expect(state.storagecmd).toBe('storage');
+		expect(state.supply.hp).toEqual({ from: ['storage', 'shop'], shops: ['savepoint', 'all'] });
+		expect(state.supply.flywing).toEqual({ from: [], shops: [] });
+		expect(state.ammo).toEqual({ id: 1750, uses: true });
+		AIControl.refresh();
+		const note = root().querySelector('.buynote').textContent;
+		expect(note).toContain('HP potions: storage (@storage, on the spot), then shop (save point town, any shop)');
+		expect(note).toContain('SP potions: shop (Potion Seller@prontera)');
+		expect(note).toContain('Fly Wings: not refilled on this server');
+
+		const get = root().querySelector('select[data-opt="ammoget"]');
+		get.value = '2';
+		get.dispatchEvent(new Event('change', { bubbles: true }));
+		expect(sent).toEqual(['opt ammoget 2']);
+		expect(root().querySelector('.buynote').textContent).toContain('Arrows / bullets: shop (any shop)');
+		AIControl.parseState('storagecmd=\nsupply=\nammo=0,0\nopt=ammoget:0');
+	});
+
 	it('picks up cards only', () => {
 		const loot = root().querySelector('select[data-opt="loot"]');
 		loot.value = '4';
