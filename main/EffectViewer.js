@@ -341821,7 +341821,7 @@ var init_CommandList = __esmMin((() => {
 // src/UI/Components/AIControl/AIControl.html?raw
 var AIControl_default$2;
 var init_AIControl$2 = __esmMin((() => {
-	AIControl_default$2 = "<div id=\"AIControl\">\r\n	<div class=\"titlebar\">\r\n		<span class=\"title\">AI Control</span>\r\n		<span class=\"where\"></span>\r\n		<span class=\"status\"></span>\r\n		<button class=\"close\" type=\"button\" title=\"Close (Alt+B)\"></button>\r\n	</div>\r\n\r\n	<div class=\"tabs\">\r\n		<button class=\"tab active\" type=\"button\" data-tab=\"hunt\">Hunt</button>\r\n		<button class=\"tab\" type=\"button\" data-tab=\"skills\">Skills</button>\r\n		<button class=\"tab\" type=\"button\" data-tab=\"potions\">Potions</button>\r\n		<button class=\"tab\" type=\"button\" data-tab=\"bot\">Bot</button>\r\n		<button class=\"tab\" type=\"button\" data-tab=\"roam\">Roam</button>\r\n		<button class=\"tab\" type=\"button\" data-tab=\"pvp\">PvP</button>\r\n		<button class=\"tab\" type=\"button\" data-tab=\"loot\">Loot</button>\r\n	</div>\r\n\r\n	<!-- 1. Every monster on this map, 8 at a time; quick potion lines -->\r\n	<div class=\"page\" data-page=\"hunt\">\r\n		<section class=\"box mobs\">\r\n			<header>\r\n				<span class=\"maptitle\">Monsters on this map</span>\r\n				<small>click: <b class=\"hunt\">hunt</b> &rarr; <b class=\"avoid\">avoid</b> &rarr; normal</small>\r\n				<span class=\"pager\">\r\n					<button type=\"button\" class=\"prev\" title=\"Previous\">&lsaquo;</button>\r\n					<span class=\"pageinfo\"></span>\r\n					<button type=\"button\" class=\"next\" title=\"Next\">&rsaquo;</button>\r\n				</span>\r\n			</header>\r\n			<div class=\"mobgrid\"></div>\r\n			<div class=\"note mobnote\"></div>\r\n		</section>\r\n		<section class=\"box quick\">\r\n			<header>\r\n				Potions <button type=\"button\" class=\"link\" data-goto=\"potions\">Potion lists &rsaquo;</button>\r\n			</header>\r\n			<div class=\"threshold hp\" data-kind=\"hp\">\r\n				<label><input type=\"checkbox\" class=\"pot-on\" data-kind=\"hp\" /> HP below <b class=\"pct\"></b></label>\r\n				<input type=\"range\" class=\"pot-pct\" data-kind=\"hp\" min=\"5\" max=\"95\" step=\"5\" />\r\n			</div>\r\n			<div class=\"threshold sp\" data-kind=\"sp\">\r\n				<label><input type=\"checkbox\" class=\"pot-on\" data-kind=\"sp\" /> SP below <b class=\"pct\"></b></label>\r\n				<input type=\"range\" class=\"pot-pct\" data-kind=\"sp\" min=\"5\" max=\"95\" step=\"5\" />\r\n			</div>\r\n		</section>\r\n	</div>\r\n\r\n	<!-- 2. Skills (Normal Attack is an entry of its own) -->\r\n	<div class=\"page\" data-page=\"skills\" style=\"display: none\">\r\n		<div class=\"columns two\">\r\n			<section class=\"box\">\r\n				<header>Your skills <small>(click to add)</small></header>\r\n				<div class=\"list known\"></div>\r\n			</section>\r\n			<section class=\"box\">\r\n				<header>The AI uses <small>(in order; buffs kept up)</small></header>\r\n				<div class=\"list chosen\"></div>\r\n			</section>\r\n		</div>\r\n		<div class=\"note skillnote\"></div>\r\n	</div>\r\n\r\n	<!-- 3. Potions and buff items -->\r\n	<div class=\"page items\" data-page=\"potions\" style=\"display: none\">\r\n		<div class=\"columns three\">\r\n			<section class=\"box hp\">\r\n				<header>Auto HP <small class=\"potrange\"></small></header>\r\n				<div class=\"threshold hp\" data-kind=\"hp\">\r\n					<label><input type=\"checkbox\" class=\"pot-on\" data-kind=\"hp\" /> Below <b class=\"pct\"></b></label>\r\n					<input type=\"range\" class=\"pot-pct\" data-kind=\"hp\" min=\"5\" max=\"95\" step=\"5\" />\r\n				</div>\r\n				<div class=\"slots\" data-list=\"hp\"></div>\r\n				<div class=\"buy\">\r\n					<span>Buy more when out</span>\r\n					<select data-opt=\"buyhp\">\r\n						<option value=\"0\">Off</option>\r\n						<option value=\"20\">20</option>\r\n						<option value=\"50\">50</option>\r\n						<option value=\"100\">100</option>\r\n						<option value=\"200\">200</option>\r\n						<option value=\"300\">300</option>\r\n					</select>\r\n				</div>\r\n			</section>\r\n			<section class=\"box sp\">\r\n				<header>Auto SP <small class=\"potrange\"></small></header>\r\n				<div class=\"threshold sp\" data-kind=\"sp\">\r\n					<label><input type=\"checkbox\" class=\"pot-on\" data-kind=\"sp\" /> Below <b class=\"pct\"></b></label>\r\n					<input type=\"range\" class=\"pot-pct\" data-kind=\"sp\" min=\"5\" max=\"95\" step=\"5\" />\r\n				</div>\r\n				<div class=\"slots\" data-list=\"sp\"></div>\r\n				<div class=\"buy\">\r\n					<span>Buy more when out</span>\r\n					<select data-opt=\"buysp\">\r\n						<option value=\"0\">Off</option>\r\n						<option value=\"20\">20</option>\r\n						<option value=\"50\">50</option>\r\n						<option value=\"100\">100</option>\r\n						<option value=\"200\">200</option>\r\n						<option value=\"300\">300</option>\r\n					</select>\r\n				</div>\r\n			</section>\r\n			<section class=\"box buff\">\r\n				<header>Buff items</header>\r\n				<div class=\"slots\" data-list=\"buff\"></div>\r\n			</section>\r\n		</div>\r\n		<div class=\"note buynote\">\r\n			Buying: when none of the list's potions is left, the AI goes to the nearest shop that sells one, buys up to\r\n			that many, and comes back. If no shop sells them, it does nothing.\r\n		</div>\r\n		<section class=\"box bag\">\r\n			<header>\r\n				<span class=\"hint\"></span>\r\n				<span class=\"pager\">\r\n					<button type=\"button\" class=\"prev\">&lsaquo;</button>\r\n					<span class=\"pageinfo\"></span>\r\n					<button type=\"button\" class=\"next\">&rsaquo;</button>\r\n				</span>\r\n			</header>\r\n			<div class=\"grid\"></div>\r\n		</section>\r\n	</div>\r\n\r\n	<!-- 4. Bot: mode, map, behaviour -->\r\n	<div class=\"page\" data-page=\"bot\" style=\"display: none\">\r\n		<div class=\"columns two\">\r\n			<section class=\"box rows\">\r\n				<header>Mode &amp; map</header>\r\n				<div class=\"modes\">\r\n					<button type=\"button\" class=\"mode\" data-mode=\"roam\">Roam</button>\r\n					<button type=\"button\" class=\"mode\" data-mode=\"hunt\">Hunt</button>\r\n					<button type=\"button\" class=\"mode\" data-mode=\"pvp\">PvP</button>\r\n				</div>\r\n				<div class=\"row note modenote\"></div>\r\n				<div class=\"row wide\">\r\n					<span>Map</span>\r\n					<select class=\"where\"></select>\r\n				</div>\r\n				<div class=\"row note wherenote\"></div>\r\n				<div class=\"row wide\">\r\n					<span>At logout</span>\r\n					<select class=\"logout\">\r\n						<option value=\"0\">Keep playing</option>\r\n						<option value=\"1\">Stop the AI</option>\r\n					</select>\r\n				</div>\r\n			</section>\r\n			<section class=\"box rows\">\r\n				<header>Teleport &amp; going home</header>\r\n				<div class=\"row\">\r\n					<span>No monster &rarr; teleport</span>\r\n					<button type=\"button\" class=\"step\" data-field=\"idle\" data-step=\"-5\">-</button>\r\n					<b class=\"val\" data-val=\"idle\"></b>\r\n					<button type=\"button\" class=\"step\" data-field=\"idle\" data-step=\"5\">+</button>\r\n				</div>\r\n				<div class=\"row\">\r\n					<span>Teleport when HP &lt;</span>\r\n					<button type=\"button\" class=\"step\" data-field=\"fleehp\" data-step=\"-5\">-</button>\r\n					<b class=\"val\" data-val=\"fleehp\"></b>\r\n					<button type=\"button\" class=\"step\" data-field=\"fleehp\" data-step=\"5\">+</button>\r\n				</div>\r\n				<div class=\"row\">\r\n					<span>Teleport when SP &lt;</span>\r\n					<button type=\"button\" class=\"step\" data-field=\"fleesp\" data-step=\"-5\">-</button>\r\n					<b class=\"val\" data-val=\"fleesp\"></b>\r\n					<button type=\"button\" class=\"step\" data-field=\"fleesp\" data-step=\"5\">+</button>\r\n				</div>\r\n				<div class=\"row\">\r\n					<span>Player within &rarr; teleport</span>\r\n					<button type=\"button\" class=\"step\" data-opt=\"avoidpc\" data-step=\"-1\">-</button>\r\n					<b class=\"val\" data-val=\"avoidpc\"></b>\r\n					<button type=\"button\" class=\"step\" data-opt=\"avoidpc\" data-step=\"1\">+</button>\r\n				</div>\r\n				<label class=\"row check\"\r\n					><input type=\"checkbox\" data-opt=\"avoidboss\" /> Teleport away from bosses / MVPs</label\r\n				>\r\n				<div class=\"row note tpnote\"></div>\r\n				<div class=\"row wide\">\r\n					<span>Go home by</span>\r\n					<select data-opt=\"home\">\r\n						<option value=\"0\">Best available</option>\r\n						<option value=\"1\">@go / @warp</option>\r\n						<option value=\"2\">Butterfly Wing</option>\r\n						<option value=\"3\">Teleport Lv 2</option>\r\n						<option value=\"4\">Walking</option>\r\n					</select>\r\n				</div>\r\n				<div class=\"row note homenote\"></div>\r\n				<div class=\"row wide\">\r\n					<span>Rest at save point</span>\r\n					<select class=\"return\">\r\n						<option value=\"0\">Never</option>\r\n						<option value=\"15\">Every 15 min</option>\r\n						<option value=\"30\">Every 30 min</option>\r\n						<option value=\"60\">Every 1 hour</option>\r\n						<option value=\"120\">Every 2 hours</option>\r\n					</select>\r\n				</div>\r\n			</section>\r\n		</div>\r\n		<section class=\"box rows recovery\">\r\n			<header>Recovery</header>\r\n			<div class=\"columns two flat\">\r\n				<div>\r\n					<div class=\"row wide\">\r\n						<span>When you die</span>\r\n						<select data-opt=\"ondeath\">\r\n							<option value=\"0\">Stop the AI</option>\r\n							<option value=\"1\">Respawn, heal up, go back</option>\r\n						</select>\r\n					</div>\r\n					<div class=\"row\">\r\n						<span>Stop after deaths</span>\r\n						<button type=\"button\" class=\"step\" data-opt=\"maxdeath\" data-step=\"-1\">-</button>\r\n						<b class=\"val\" data-val=\"maxdeath\"></b>\r\n						<button type=\"button\" class=\"step\" data-opt=\"maxdeath\" data-step=\"1\">+</button>\r\n					</div>\r\n					<div class=\"row\">\r\n						<span>Sit to rest HP &lt;</span>\r\n						<button type=\"button\" class=\"step\" data-opt=\"sithp\" data-step=\"-5\">-</button>\r\n						<b class=\"val\" data-val=\"sithp\"></b>\r\n						<button type=\"button\" class=\"step\" data-opt=\"sithp\" data-step=\"5\">+</button>\r\n					</div>\r\n					<div class=\"row\">\r\n						<span>Sit to rest SP &lt;</span>\r\n						<button type=\"button\" class=\"step\" data-opt=\"sitsp\" data-step=\"-5\">-</button>\r\n						<b class=\"val\" data-val=\"sitsp\"></b>\r\n						<button type=\"button\" class=\"step\" data-opt=\"sitsp\" data-step=\"5\">+</button>\r\n					</div>\r\n				</div>\r\n				<div>\r\n					<div class=\"row wide\">\r\n						<span>Out of HP potions</span>\r\n						<select data-opt=\"nopots\">\r\n							<option value=\"0\">Keep going</option>\r\n							<option value=\"2\">Buy more, come back</option>\r\n							<option value=\"1\">Go home and stop</option>\r\n						</select>\r\n					</div>\r\n					<div class=\"row wide\">\r\n						<span>Bag too heavy</span>\r\n						<select data-opt=\"overweight\">\r\n							<option value=\"0\">Stop here</option>\r\n							<option value=\"2\">Store at Kafra, come back</option>\r\n							<option value=\"1\">Go home and stop</option>\r\n						</select>\r\n					</div>\r\n					<div class=\"row note weightnote\"></div>\r\n				</div>\r\n			</div>\r\n		</section>\r\n	</div>\r\n\r\n	<!-- 5. Roam -->\r\n	<div class=\"page\" data-page=\"roam\" style=\"display: none\">\r\n		<div class=\"columns two\">\r\n			<section class=\"box rows\">\r\n				<header>While roaming</header>\r\n				<label class=\"row check\"\r\n					><input type=\"checkbox\" data-opt=\"rfight\" /> Fight back monsters that attack</label\r\n				>\r\n				<label class=\"row check\"\r\n					><input type=\"checkbox\" data-opt=\"rsit\" /> Sit down for a while now and then</label\r\n				>\r\n				<label class=\"row check\"><input type=\"checkbox\" data-opt=\"remote\" /> Look around and use emotes</label>\r\n				<label class=\"row check\"\r\n					><input type=\"checkbox\" data-opt=\"rnpc\" /> Walk up to NPCs and check them</label\r\n				>\r\n				<label class=\"row check\"\r\n					><input type=\"checkbox\" data-opt=\"rmaps\" /> Wander through portals to other maps</label\r\n				>\r\n				<label class=\"row check\"><input type=\"checkbox\" data-opt=\"rchat\" /> Say a chat line now and then</label>\r\n				<div class=\"row\">\r\n					<span>A chat line every</span>\r\n					<button type=\"button\" class=\"step\" data-opt=\"rchatmin\" data-step=\"-1\">-</button>\r\n					<b class=\"val\" data-val=\"rchatmin\"></b>\r\n					<button type=\"button\" class=\"step\" data-opt=\"rchatmin\" data-step=\"1\">+</button>\r\n				</div>\r\n				<div class=\"row note\">\r\n					Roam walks around the map you start it on (or the map picked on the Bot tab).\r\n				</div>\r\n			</section>\r\n			<section class=\"box\">\r\n				<header>Chat lines <small class=\"chatcount\"></small></header>\r\n				<div class=\"list chat\"></div>\r\n				<div class=\"addid\">\r\n					<input type=\"text\" class=\"chat-line\" maxlength=\"60\" placeholder=\"brb, afk, anyone party?...\" />\r\n					<button type=\"button\" class=\"chat-add\">Add</button>\r\n				</div>\r\n			</section>\r\n		</div>\r\n	</div>\r\n\r\n	<!-- 6. PvP -->\r\n	<div class=\"page\" data-page=\"pvp\" style=\"display: none\">\r\n		<div class=\"columns two\">\r\n			<section class=\"box\">\r\n				<header>PvP arenas <small>(click to pick)</small></header>\r\n				<div class=\"list arenas\"></div>\r\n				<div class=\"note pvpnote\"></div>\r\n			</section>\r\n			<section class=\"box rows\">\r\n				<header>Fighting</header>\r\n				<label class=\"row check\"><input type=\"checkbox\" data-opt=\"pparty\" /> Leave party members alone</label>\r\n				<label class=\"row check\"><input type=\"checkbox\" data-opt=\"pguild\" /> Leave guild members alone</label>\r\n				<label class=\"row check\"\r\n					><input type=\"checkbox\" data-opt=\"pweak\" /> Go for the weakest player first</label\r\n				>\r\n				<label class=\"row check\"><input type=\"checkbox\" data-opt=\"pmobs\" /> Hunt monsters too</label>\r\n				<div class=\"row\">\r\n					<span>Enemies near &rarr; teleport</span>\r\n					<button type=\"button\" class=\"step\" data-opt=\"prun\" data-step=\"-1\">-</button>\r\n					<b class=\"val\" data-val=\"prun\"></b>\r\n					<button type=\"button\" class=\"step\" data-opt=\"prun\" data-step=\"1\">+</button>\r\n				</div>\r\n				<div class=\"row wide\">\r\n					<span>When you die</span>\r\n					<select data-opt=\"ondeath\">\r\n						<option value=\"0\">Stop the AI</option>\r\n						<option value=\"1\">Heal at save point, go back</option>\r\n					</select>\r\n				</div>\r\n			</section>\r\n		</div>\r\n	</div>\r\n\r\n	<!-- 7. Loot -->\r\n	<div class=\"page\" data-page=\"loot\" style=\"display: none\">\r\n		<div class=\"columns two\">\r\n			<section class=\"box rows\">\r\n				<header>Looting <small>(hunt)</small></header>\r\n				<div class=\"row wide\">\r\n					<span>Pick up</span>\r\n					<select data-opt=\"loot\">\r\n						<option value=\"0\">Nothing</option>\r\n						<option value=\"1\">Everything</option>\r\n						<option value=\"2\">Only the list</option>\r\n						<option value=\"3\">All but the list</option>\r\n						<option value=\"4\">Cards only</option>\r\n					</select>\r\n				</div>\r\n				<label class=\"row check\"><input type=\"checkbox\" data-opt=\"lootcards\" /> Always pick up cards</label>\r\n				<div class=\"row\">\r\n					<span>Walk for loot up to</span>\r\n					<button type=\"button\" class=\"step\" data-opt=\"lootrange\" data-step=\"-1\">-</button>\r\n					<b class=\"val\" data-val=\"lootrange\"></b>\r\n					<button type=\"button\" class=\"step\" data-opt=\"lootrange\" data-step=\"1\">+</button>\r\n				</div>\r\n				<div class=\"row\">\r\n					<span>Stop looting at weight</span>\r\n					<button type=\"button\" class=\"step\" data-opt=\"lootweight\" data-step=\"-5\">-</button>\r\n					<b class=\"val\" data-val=\"lootweight\"></b>\r\n					<button type=\"button\" class=\"step\" data-opt=\"lootweight\" data-step=\"5\">+</button>\r\n				</div>\r\n				<div class=\"row note lootnote\"></div>\r\n			</section>\r\n			<section class=\"box\">\r\n				<header>Loot list <small class=\"lootcount\"></small></header>\r\n				<div class=\"list loot\"></div>\r\n				<div class=\"addid\">\r\n					<input type=\"number\" class=\"loot-id\" min=\"1\" placeholder=\"Item ID\" />\r\n					<button type=\"button\" class=\"loot-add\">Add</button>\r\n				</div>\r\n			</section>\r\n		</div>\r\n		<section class=\"box lootbag\">\r\n			<header>\r\n				<span class=\"hint\">Items in your bag &rarr; click to add to the loot list</span>\r\n				<span class=\"pager\">\r\n					<button type=\"button\" class=\"prev\">&lsaquo;</button>\r\n					<span class=\"pageinfo\"></span>\r\n					<button type=\"button\" class=\"next\">&rsaquo;</button>\r\n				</span>\r\n			</header>\r\n			<div class=\"grid\"></div>\r\n		</section>\r\n	</div>\r\n\r\n	<footer>\r\n		<span class=\"modelabel\"></span>\r\n		<span class=\"errand\"></span>\r\n		<span class=\"deaths\"></span>\r\n		<span class=\"spacer\"></span>\r\n		<button type=\"button\" class=\"start\">START</button>\r\n	</footer>\r\n</div>\r\n";
+	AIControl_default$2 = "<div id=\"AIControl\">\r\n	<div class=\"titlebar\">\r\n		<span class=\"title\">AI Control</span>\r\n		<span class=\"where\"></span>\r\n		<span class=\"status\"></span>\r\n		<button class=\"close\" type=\"button\" title=\"Close (Alt+B)\"></button>\r\n	</div>\r\n\r\n	<div class=\"tabs\">\r\n		<button class=\"tab active\" type=\"button\" data-tab=\"hunt\">Hunt</button>\r\n		<button class=\"tab\" type=\"button\" data-tab=\"skills\">Skills</button>\r\n		<button class=\"tab\" type=\"button\" data-tab=\"potions\">Potions</button>\r\n		<button class=\"tab\" type=\"button\" data-tab=\"bot\">Bot</button>\r\n		<button class=\"tab\" type=\"button\" data-tab=\"roam\">Roam</button>\r\n		<button class=\"tab\" type=\"button\" data-tab=\"pvp\">PvP</button>\r\n		<button class=\"tab\" type=\"button\" data-tab=\"loot\">Loot</button>\r\n	</div>\r\n\r\n	<!-- 1. Every monster on this map, 8 at a time; quick potion lines -->\r\n	<div class=\"page\" data-page=\"hunt\">\r\n		<section class=\"box mobs\">\r\n			<header>\r\n				<span class=\"maptitle\">Monsters on this map</span>\r\n				<small>click: <b class=\"hunt\">hunt</b> &rarr; <b class=\"avoid\">avoid</b> &rarr; normal</small>\r\n				<span class=\"pager\">\r\n					<button type=\"button\" class=\"prev\" title=\"Previous\">&lsaquo;</button>\r\n					<span class=\"pageinfo\"></span>\r\n					<button type=\"button\" class=\"next\" title=\"Next\">&rsaquo;</button>\r\n				</span>\r\n			</header>\r\n			<div class=\"mobgrid\"></div>\r\n			<div class=\"note mobnote\"></div>\r\n		</section>\r\n		<section class=\"box quick\">\r\n			<header>\r\n				Potions <button type=\"button\" class=\"link\" data-goto=\"potions\">Potion lists &rsaquo;</button>\r\n			</header>\r\n			<div class=\"threshold hp\" data-kind=\"hp\">\r\n				<label><input type=\"checkbox\" class=\"pot-on\" data-kind=\"hp\" /> HP below <b class=\"pct\"></b></label>\r\n				<input type=\"range\" class=\"pot-pct\" data-kind=\"hp\" min=\"5\" max=\"95\" step=\"5\" />\r\n			</div>\r\n			<div class=\"threshold sp\" data-kind=\"sp\">\r\n				<label><input type=\"checkbox\" class=\"pot-on\" data-kind=\"sp\" /> SP below <b class=\"pct\"></b></label>\r\n				<input type=\"range\" class=\"pot-pct\" data-kind=\"sp\" min=\"5\" max=\"95\" step=\"5\" />\r\n			</div>\r\n		</section>\r\n	</div>\r\n\r\n	<!-- 2. Skills (Normal Attack is an entry of its own) -->\r\n	<div class=\"page\" data-page=\"skills\" style=\"display: none\">\r\n		<div class=\"columns two\">\r\n			<section class=\"box\">\r\n				<header>Your skills <small>(click to add)</small></header>\r\n				<div class=\"list known\"></div>\r\n			</section>\r\n			<section class=\"box\">\r\n				<header>The AI uses <small>(in order; buffs kept up)</small></header>\r\n				<div class=\"list chosen\"></div>\r\n			</section>\r\n		</div>\r\n		<div class=\"note skillnote\"></div>\r\n	</div>\r\n\r\n	<!-- 3. Potions and buff items -->\r\n	<div class=\"page items\" data-page=\"potions\" style=\"display: none\">\r\n		<div class=\"columns three\">\r\n			<section class=\"box hp\">\r\n				<header>Auto HP <small class=\"potrange\"></small></header>\r\n				<div class=\"threshold hp\" data-kind=\"hp\">\r\n					<label><input type=\"checkbox\" class=\"pot-on\" data-kind=\"hp\" /> Below <b class=\"pct\"></b></label>\r\n					<input type=\"range\" class=\"pot-pct\" data-kind=\"hp\" min=\"5\" max=\"95\" step=\"5\" />\r\n				</div>\r\n				<div class=\"slots\" data-list=\"hp\"></div>\r\n				<div class=\"buy\">\r\n					<span>Refill when out, up to</span>\r\n					<select data-opt=\"buyhp\">\r\n						<option value=\"0\">Off</option>\r\n						<option value=\"20\">20</option>\r\n						<option value=\"50\">50</option>\r\n						<option value=\"100\">100</option>\r\n						<option value=\"200\">200</option>\r\n						<option value=\"300\">300</option>\r\n					</select>\r\n				</div>\r\n				<div class=\"buy\">\r\n					<span>From</span>\r\n					<select data-opt=\"hpget\">\r\n						<option value=\"0\">As the GM set it</option>\r\n						<option value=\"1\">Storage only</option>\r\n						<option value=\"2\">Shop only</option>\r\n						<option value=\"3\">Never</option>\r\n					</select>\r\n				</div>\r\n			</section>\r\n			<section class=\"box sp\">\r\n				<header>Auto SP <small class=\"potrange\"></small></header>\r\n				<div class=\"threshold sp\" data-kind=\"sp\">\r\n					<label><input type=\"checkbox\" class=\"pot-on\" data-kind=\"sp\" /> Below <b class=\"pct\"></b></label>\r\n					<input type=\"range\" class=\"pot-pct\" data-kind=\"sp\" min=\"5\" max=\"95\" step=\"5\" />\r\n				</div>\r\n				<div class=\"slots\" data-list=\"sp\"></div>\r\n				<div class=\"buy\">\r\n					<span>Refill when out, up to</span>\r\n					<select data-opt=\"buysp\">\r\n						<option value=\"0\">Off</option>\r\n						<option value=\"20\">20</option>\r\n						<option value=\"50\">50</option>\r\n						<option value=\"100\">100</option>\r\n						<option value=\"200\">200</option>\r\n						<option value=\"300\">300</option>\r\n					</select>\r\n				</div>\r\n				<div class=\"buy\">\r\n					<span>From</span>\r\n					<select data-opt=\"spget\">\r\n						<option value=\"0\">As the GM set it</option>\r\n						<option value=\"1\">Storage only</option>\r\n						<option value=\"2\">Shop only</option>\r\n						<option value=\"3\">Never</option>\r\n					</select>\r\n				</div>\r\n			</section>\r\n			<section class=\"box buff\">\r\n				<header>Buff items</header>\r\n				<div class=\"slots\" data-list=\"buff\"></div>\r\n			</section>\r\n		</div>\r\n		<section class=\"box rows supplies\">\r\n			<header>Wings &amp; ammunition <small class=\"ammoinfo\"></small></header>\r\n			<div class=\"columns three flat\">\r\n				<div>\r\n					<div class=\"row wide\">\r\n						<span>Fly Wings, keep</span>\r\n						<select data-opt=\"buyfly\">\r\n							<option value=\"0\">Off</option>\r\n							<option value=\"10\">10</option>\r\n							<option value=\"30\">30</option>\r\n							<option value=\"50\">50</option>\r\n							<option value=\"100\">100</option>\r\n						</select>\r\n					</div>\r\n					<div class=\"row wide\">\r\n						<span>From</span>\r\n						<select data-opt=\"flyget\">\r\n								<option value=\"0\">As the GM set it</option>\r\n							<option value=\"1\">Storage only</option>\r\n							<option value=\"2\">Shop only</option>\r\n							<option value=\"3\">Never</option>\r\n						</select>\r\n					</div>\r\n				</div>\r\n				<div>\r\n					<div class=\"row wide\">\r\n						<span>Butterfly Wings, keep</span>\r\n						<select data-opt=\"buybwing\">\r\n							<option value=\"0\">Off</option>\r\n							<option value=\"1\">1</option>\r\n							<option value=\"3\">3</option>\r\n							<option value=\"5\">5</option>\r\n							<option value=\"10\">10</option>\r\n						</select>\r\n					</div>\r\n					<div class=\"row wide\">\r\n						<span>From</span>\r\n						<select data-opt=\"bwingget\">\r\n								<option value=\"0\">As the GM set it</option>\r\n							<option value=\"1\">Storage only</option>\r\n							<option value=\"2\">Shop only</option>\r\n							<option value=\"3\">Never</option>\r\n						</select>\r\n					</div>\r\n				</div>\r\n				<div>\r\n					<div class=\"row wide\">\r\n						<span>Arrows / bullets, keep</span>\r\n						<select data-opt=\"buyammo\">\r\n							<option value=\"0\">Off</option>\r\n							<option value=\"200\">200</option>\r\n							<option value=\"500\">500</option>\r\n							<option value=\"1000\">1000</option>\r\n							<option value=\"2000\">2000</option>\r\n						</select>\r\n					</div>\r\n					<div class=\"row wide\">\r\n						<span>From</span>\r\n						<select data-opt=\"ammoget\">\r\n								<option value=\"0\">As the GM set it</option>\r\n							<option value=\"1\">Storage only</option>\r\n							<option value=\"2\">Shop only</option>\r\n							<option value=\"3\">Never</option>\r\n						</select>\r\n					</div>\r\n				</div>\r\n			</div>\r\n		</section>\r\n		<div class=\"note buynote\"></div>\r\n		<section class=\"box bag\">\r\n			<header>\r\n				<span class=\"hint\"></span>\r\n				<span class=\"pager\">\r\n					<button type=\"button\" class=\"prev\">&lsaquo;</button>\r\n					<span class=\"pageinfo\"></span>\r\n					<button type=\"button\" class=\"next\">&rsaquo;</button>\r\n				</span>\r\n			</header>\r\n			<div class=\"grid\"></div>\r\n		</section>\r\n	</div>\r\n\r\n	<!-- 4. Bot: mode, map, behaviour -->\r\n	<div class=\"page\" data-page=\"bot\" style=\"display: none\">\r\n		<div class=\"columns two\">\r\n			<section class=\"box rows\">\r\n				<header>Mode &amp; map</header>\r\n				<div class=\"modes\">\r\n					<button type=\"button\" class=\"mode\" data-mode=\"roam\">Roam</button>\r\n					<button type=\"button\" class=\"mode\" data-mode=\"hunt\">Hunt</button>\r\n					<button type=\"button\" class=\"mode\" data-mode=\"pvp\">PvP</button>\r\n				</div>\r\n				<div class=\"row note modenote\"></div>\r\n				<div class=\"row wide\">\r\n					<span>Map</span>\r\n					<select class=\"where\"></select>\r\n				</div>\r\n				<div class=\"row note wherenote\"></div>\r\n				<div class=\"row wide\">\r\n					<span>At logout</span>\r\n					<select class=\"logout\">\r\n						<option value=\"0\">Keep playing</option>\r\n						<option value=\"1\">Stop the AI</option>\r\n					</select>\r\n				</div>\r\n			</section>\r\n			<section class=\"box rows\">\r\n				<header>Teleport &amp; going home</header>\r\n				<div class=\"row\">\r\n					<span>No monster &rarr; teleport</span>\r\n					<button type=\"button\" class=\"step\" data-field=\"idle\" data-step=\"-5\">-</button>\r\n					<b class=\"val\" data-val=\"idle\"></b>\r\n					<button type=\"button\" class=\"step\" data-field=\"idle\" data-step=\"5\">+</button>\r\n				</div>\r\n				<div class=\"row\">\r\n					<span>Teleport when HP &lt;</span>\r\n					<button type=\"button\" class=\"step\" data-field=\"fleehp\" data-step=\"-5\">-</button>\r\n					<b class=\"val\" data-val=\"fleehp\"></b>\r\n					<button type=\"button\" class=\"step\" data-field=\"fleehp\" data-step=\"5\">+</button>\r\n				</div>\r\n				<div class=\"row\">\r\n					<span>Teleport when SP &lt;</span>\r\n					<button type=\"button\" class=\"step\" data-field=\"fleesp\" data-step=\"-5\">-</button>\r\n					<b class=\"val\" data-val=\"fleesp\"></b>\r\n					<button type=\"button\" class=\"step\" data-field=\"fleesp\" data-step=\"5\">+</button>\r\n				</div>\r\n				<div class=\"row\">\r\n					<span>Player within &rarr; teleport</span>\r\n					<button type=\"button\" class=\"step\" data-opt=\"avoidpc\" data-step=\"-1\">-</button>\r\n					<b class=\"val\" data-val=\"avoidpc\"></b>\r\n					<button type=\"button\" class=\"step\" data-opt=\"avoidpc\" data-step=\"1\">+</button>\r\n				</div>\r\n				<label class=\"row check\"\r\n					><input type=\"checkbox\" data-opt=\"avoidboss\" /> Teleport away from bosses / MVPs</label\r\n				>\r\n				<div class=\"row note tpnote\"></div>\r\n				<div class=\"row wide\">\r\n					<span>Go home by</span>\r\n					<select data-opt=\"home\">\r\n						<option value=\"0\">Best available</option>\r\n						<option value=\"1\">@go / @warp</option>\r\n						<option value=\"2\">Butterfly Wing</option>\r\n						<option value=\"3\">Teleport Lv 2</option>\r\n						<option value=\"4\">Walking</option>\r\n					</select>\r\n				</div>\r\n				<div class=\"row note homenote\"></div>\r\n				<div class=\"row wide\">\r\n					<span>Rest at save point</span>\r\n					<select class=\"return\">\r\n						<option value=\"0\">Never</option>\r\n						<option value=\"15\">Every 15 min</option>\r\n						<option value=\"30\">Every 30 min</option>\r\n						<option value=\"60\">Every 1 hour</option>\r\n						<option value=\"120\">Every 2 hours</option>\r\n					</select>\r\n				</div>\r\n			</section>\r\n		</div>\r\n		<section class=\"box rows recovery\">\r\n			<header>Recovery</header>\r\n			<div class=\"columns two flat\">\r\n				<div>\r\n					<div class=\"row wide\">\r\n						<span>When you die</span>\r\n						<select data-opt=\"ondeath\">\r\n							<option value=\"0\">Stop the AI</option>\r\n							<option value=\"1\">Respawn, heal up, go back</option>\r\n						</select>\r\n					</div>\r\n					<div class=\"row\">\r\n						<span>Stop after deaths</span>\r\n						<button type=\"button\" class=\"step\" data-opt=\"maxdeath\" data-step=\"-1\">-</button>\r\n						<b class=\"val\" data-val=\"maxdeath\"></b>\r\n						<button type=\"button\" class=\"step\" data-opt=\"maxdeath\" data-step=\"1\">+</button>\r\n					</div>\r\n					<div class=\"row\">\r\n						<span>Sit to rest HP &lt;</span>\r\n						<button type=\"button\" class=\"step\" data-opt=\"sithp\" data-step=\"-5\">-</button>\r\n						<b class=\"val\" data-val=\"sithp\"></b>\r\n						<button type=\"button\" class=\"step\" data-opt=\"sithp\" data-step=\"5\">+</button>\r\n					</div>\r\n					<div class=\"row\">\r\n						<span>Sit to rest SP &lt;</span>\r\n						<button type=\"button\" class=\"step\" data-opt=\"sitsp\" data-step=\"-5\">-</button>\r\n						<b class=\"val\" data-val=\"sitsp\"></b>\r\n						<button type=\"button\" class=\"step\" data-opt=\"sitsp\" data-step=\"5\">+</button>\r\n					</div>\r\n				</div>\r\n				<div>\r\n					<div class=\"row wide\">\r\n						<span>Out of HP potions</span>\r\n						<select data-opt=\"nopots\">\r\n							<option value=\"0\">Keep going</option>\r\n							<option value=\"2\">Refill (storage / shop), come back</option>\r\n							<option value=\"1\">Go home and stop</option>\r\n						</select>\r\n					</div>\r\n					<div class=\"row wide\">\r\n						<span>Bag too heavy</span>\r\n						<select data-opt=\"overweight\">\r\n							<option value=\"0\">Stop here</option>\r\n							<option value=\"2\">Store (@storage or Kafra), come back</option>\r\n							<option value=\"1\">Go home and stop</option>\r\n						</select>\r\n					</div>\r\n					<div class=\"row note weightnote\"></div>\r\n				</div>\r\n			</div>\r\n		</section>\r\n	</div>\r\n\r\n	<!-- 5. Roam -->\r\n	<div class=\"page\" data-page=\"roam\" style=\"display: none\">\r\n		<div class=\"columns two\">\r\n			<section class=\"box rows\">\r\n				<header>While roaming</header>\r\n				<label class=\"row check\"\r\n					><input type=\"checkbox\" data-opt=\"rfight\" /> Fight back monsters that attack</label\r\n				>\r\n				<label class=\"row check\"\r\n					><input type=\"checkbox\" data-opt=\"rsit\" /> Sit down for a while now and then</label\r\n				>\r\n				<label class=\"row check\"><input type=\"checkbox\" data-opt=\"remote\" /> Look around and use emotes</label>\r\n				<label class=\"row check\"\r\n					><input type=\"checkbox\" data-opt=\"rnpc\" /> Walk up to NPCs and check them</label\r\n				>\r\n				<label class=\"row check\"\r\n					><input type=\"checkbox\" data-opt=\"rmaps\" /> Wander through portals to other maps</label\r\n				>\r\n				<label class=\"row check\"><input type=\"checkbox\" data-opt=\"rchat\" /> Say a chat line now and then</label>\r\n				<div class=\"row\">\r\n					<span>A chat line every</span>\r\n					<button type=\"button\" class=\"step\" data-opt=\"rchatmin\" data-step=\"-1\">-</button>\r\n					<b class=\"val\" data-val=\"rchatmin\"></b>\r\n					<button type=\"button\" class=\"step\" data-opt=\"rchatmin\" data-step=\"1\">+</button>\r\n				</div>\r\n				<div class=\"row note\">\r\n					Roam walks around the map you start it on (or the map picked on the Bot tab).\r\n				</div>\r\n			</section>\r\n			<section class=\"box\">\r\n				<header>Chat lines <small class=\"chatcount\"></small></header>\r\n				<div class=\"list chat\"></div>\r\n				<div class=\"addid\">\r\n					<input type=\"text\" class=\"chat-line\" maxlength=\"60\" placeholder=\"brb, afk, anyone party?...\" />\r\n					<button type=\"button\" class=\"chat-add\">Add</button>\r\n				</div>\r\n			</section>\r\n		</div>\r\n	</div>\r\n\r\n	<!-- 6. PvP -->\r\n	<div class=\"page\" data-page=\"pvp\" style=\"display: none\">\r\n		<div class=\"columns two\">\r\n			<section class=\"box\">\r\n				<header>PvP arenas <small>(click to pick)</small></header>\r\n				<div class=\"list arenas\"></div>\r\n				<div class=\"note pvpnote\"></div>\r\n			</section>\r\n			<section class=\"box rows\">\r\n				<header>Fighting</header>\r\n				<label class=\"row check\"><input type=\"checkbox\" data-opt=\"pparty\" /> Leave party members alone</label>\r\n				<label class=\"row check\"><input type=\"checkbox\" data-opt=\"pguild\" /> Leave guild members alone</label>\r\n				<label class=\"row check\"\r\n					><input type=\"checkbox\" data-opt=\"pweak\" /> Go for the weakest player first</label\r\n				>\r\n				<label class=\"row check\"><input type=\"checkbox\" data-opt=\"pmobs\" /> Hunt monsters too</label>\r\n				<div class=\"row\">\r\n					<span>Enemies near &rarr; teleport</span>\r\n					<button type=\"button\" class=\"step\" data-opt=\"prun\" data-step=\"-1\">-</button>\r\n					<b class=\"val\" data-val=\"prun\"></b>\r\n					<button type=\"button\" class=\"step\" data-opt=\"prun\" data-step=\"1\">+</button>\r\n				</div>\r\n				<div class=\"row wide\">\r\n					<span>When you die</span>\r\n					<select data-opt=\"ondeath\">\r\n						<option value=\"0\">Stop the AI</option>\r\n						<option value=\"1\">Heal at save point, go back</option>\r\n					</select>\r\n				</div>\r\n			</section>\r\n		</div>\r\n	</div>\r\n\r\n	<!-- 7. Loot -->\r\n	<div class=\"page\" data-page=\"loot\" style=\"display: none\">\r\n		<div class=\"columns two\">\r\n			<section class=\"box rows\">\r\n				<header>Looting <small>(hunt)</small></header>\r\n				<div class=\"row wide\">\r\n					<span>Pick up</span>\r\n					<select data-opt=\"loot\">\r\n						<option value=\"0\">Nothing</option>\r\n						<option value=\"1\">Everything</option>\r\n						<option value=\"2\">Only the list</option>\r\n						<option value=\"3\">All but the list</option>\r\n						<option value=\"4\">Cards only</option>\r\n					</select>\r\n				</div>\r\n				<label class=\"row check\"><input type=\"checkbox\" data-opt=\"lootcards\" /> Always pick up cards</label>\r\n				<div class=\"row\">\r\n					<span>Walk for loot up to</span>\r\n					<button type=\"button\" class=\"step\" data-opt=\"lootrange\" data-step=\"-1\">-</button>\r\n					<b class=\"val\" data-val=\"lootrange\"></b>\r\n					<button type=\"button\" class=\"step\" data-opt=\"lootrange\" data-step=\"1\">+</button>\r\n				</div>\r\n				<div class=\"row\">\r\n					<span>Stop looting at weight</span>\r\n					<button type=\"button\" class=\"step\" data-opt=\"lootweight\" data-step=\"-5\">-</button>\r\n					<b class=\"val\" data-val=\"lootweight\"></b>\r\n					<button type=\"button\" class=\"step\" data-opt=\"lootweight\" data-step=\"5\">+</button>\r\n				</div>\r\n				<div class=\"row note lootnote\"></div>\r\n			</section>\r\n			<section class=\"box\">\r\n				<header>Loot list <small class=\"lootcount\"></small></header>\r\n				<div class=\"list loot\"></div>\r\n				<div class=\"addid\">\r\n					<input type=\"number\" class=\"loot-id\" min=\"1\" placeholder=\"Item ID\" />\r\n					<button type=\"button\" class=\"loot-add\">Add</button>\r\n				</div>\r\n			</section>\r\n		</div>\r\n		<section class=\"box lootbag\">\r\n			<header>\r\n				<span class=\"hint\">Items in your bag &rarr; click to add to the loot list</span>\r\n				<span class=\"pager\">\r\n					<button type=\"button\" class=\"prev\">&lsaquo;</button>\r\n					<span class=\"pageinfo\"></span>\r\n					<button type=\"button\" class=\"next\">&rsaquo;</button>\r\n				</span>\r\n			</header>\r\n			<div class=\"grid\"></div>\r\n		</section>\r\n	</div>\r\n\r\n	<footer>\r\n		<span class=\"modelabel\"></span>\r\n		<span class=\"errand\"></span>\r\n		<span class=\"deaths\"></span>\r\n		<span class=\"spacer\"></span>\r\n		<button type=\"button\" class=\"start\">START</button>\r\n	</footer>\r\n</div>\r\n";
 }));
 // src/UI/Components/AIControl/AIControl.css?raw
 var AIControl_default$1;
@@ -342056,6 +342056,32 @@ function setSelect(select, value) {
 	}
 	select.value = v;
 }
+/** Shop rule as text */
+function shopText(rule) {
+	if (rule === "savepoint") return "save point town";
+	if (rule === "all") return "any shop";
+	return rule;
+}
+/** Potions tab: how each supply gets refilled, from the GM settings and the player's pick */
+function drawSupplies(root) {
+	const lines = [];
+	SUPPLIES.forEach(([key, getOpt, label]) => {
+		const gm = _state.supply[key];
+		if (!gm) return;
+		const pick = _state.opt[getOpt];
+		const from = gm.from.filter((src) => pick === 0 || pick === 1 && src === "storage" || pick === 2 && src === "shop");
+		let text;
+		if (pick === 3) text = "never refilled";
+		else if (!gm.from.length) text = "not refilled on this server";
+		else if (!from.length) text = "the GM does not allow that way here";
+		else text = from.map((src) => src === "storage" ? _state.storagecmd ? `storage (@${_state.storagecmd}, on the spot)` : "storage (at a Kafra)" : `shop (${(gm.shops.length ? gm.shops : ["all"]).map(shopText).join(", ")})`).join(", then ");
+		lines.push(`${label}: ${text}`);
+	});
+	const note = root.querySelector(".buynote");
+	note.textContent = lines.length ? `When one runs out the AI refills it up to the amount set: ${lines.join(". ")}.` : "Buying: when none of the potions is left, the AI goes to the nearest shop that sells one and comes back.";
+	const info = root.querySelector(".ammoinfo");
+	info.textContent = _state.ammo.id ? `(${itemName(_state.ammo.id)}: ${countOf(_state.ammo.id)})` : _state.ammo.uses ? "(equip arrows / bullets once so the AI knows which)" : "";
+}
 /** Every option control (checkboxes, selects, steppers) and the safety values */
 function drawOptions(root) {
 	root.querySelectorAll("input[type=\"checkbox\"][data-opt]").forEach((box) => {
@@ -342105,6 +342131,10 @@ function drawBotNotes(root) {
 	}
 	where.value = _state.where;
 	root.querySelector(".wherenote").textContent = !_state.where ? "Plays on the map you are on when you press START." : _state.canwarp ? `You have @warp: the AI warps to ${_state.where}.` : `No @warp: the AI walks to ${_state.where} through the portals.`;
+	drawItemNotes(root);
+}
+/** Bot tab notes that count items: teleport, going home, weight */
+function drawItemNotes(root) {
 	const tpLv = skillLevel(AL_TELEPORT);
 	const fly = countOf(FLY_WING);
 	const tp = root.querySelector(".tpnote");
@@ -342117,7 +342147,7 @@ function drawBotNotes(root) {
 	if (tpLv >= 2) ways.push("Teleport Lv 2");
 	ways.push("walking");
 	root.querySelector(".homenote").textContent = `Save point: ${_state.savemap || "?"}. Can use: ${ways.join(", ")}.` + (_state.opt.home === 0 ? " The first one that works is used." : "");
-	root.querySelector(".weightnote").textContent = _state.opt.overweight === 2 ? `Goes to the nearest Kafra at ${_state.opt.lootweight}% weight, stores loot (not equipped, favorite or usable items) and comes back.` : "At 90% weight.";
+	root.querySelector(".weightnote").textContent = _state.opt.overweight === 2 ? _state.storagecmd ? `At ${_state.opt.lootweight}% weight it stores the loot right where it is with @${_state.storagecmd} (not equipped, favorite or usable items).` : `Goes to the nearest Kafra at ${_state.opt.lootweight}% weight, stores loot (not equipped, favorite or usable items) and comes back.` : "At 90% weight (it cannot attack any more).";
 }
 /** Hunt tab: every monster on the map, 8 per page */
 function drawMobGrid(root) {
@@ -342580,6 +342610,7 @@ function onChange(event) {
 		}
 		drawOptions(root);
 		drawBotNotes(root);
+		drawSupplies(root);
 		drawLoot(root);
 		return;
 	}
@@ -342640,7 +342671,23 @@ function onKeyDown(event) {
 		if (event.key === "Enter") AIControl.getRoot().querySelector(t.classList.contains("loot-id") ? ".loot-add" : ".chat-add").click();
 	}
 }
-var AIControl, _preferences$12, BUFF_SLOTS, BAG_PAGE, MOB_PAGE, MAX_LOOT, MAX_RULES, MAX_CHAT, CHAT_LEN, NORMAL_ATTACK, AL_TELEPORT, FLY_WING, BUTTERFLY_WING, SKIP_BUFF_ITEMS, BUFF_INTERVALS, RULE, MOB_FLAG, RACES, ELEMENTS, SIZES, OPTS, MODE_NOTES, LOOT_NOTES, _state, _target, _page, _lootPage, _mobPage, _tab, _open, AIControl_default;
+function bagKey() {
+	return inventoryList().map((item) => `${item.ITID}:${item.count || 1}`).join(",");
+}
+function watchBag() {
+	if (!_open || !AIControl.__loaded) return;
+	const key = bagKey();
+	if (key === _bagKey) return;
+	_bagKey = key;
+	const root = AIControl.getRoot();
+	drawPotions(root, "hp");
+	drawPotions(root, "sp");
+	drawBuffs(root);
+	drawSupplies(root);
+	drawBag(root);
+	drawItemNotes(root);
+}
+var AIControl, _preferences$12, BUFF_SLOTS, BAG_PAGE, MOB_PAGE, MAX_LOOT, MAX_RULES, MAX_CHAT, CHAT_LEN, NORMAL_ATTACK, AL_TELEPORT, FLY_WING, BUTTERFLY_WING, SKIP_BUFF_ITEMS, BUFF_INTERVALS, RULE, MOB_FLAG, RACES, ELEMENTS, SIZES, OPTS, SUPPLIES, MODE_NOTES, LOOT_NOTES, _state, _target, _page, _lootPage, _mobPage, _tab, _open, BAG_WATCH_MS, _bagWatch, _bagKey, AIControl_default;
 var init_AIControl = __esmMin((() => {
 	init_Client();
 	init_Configs();
@@ -342868,8 +342915,75 @@ var init_AIControl = __esmMin((() => {
 			0,
 			0,
 			1
+		],
+		hpget: [
+			0,
+			0,
+			3
+		],
+		spget: [
+			0,
+			0,
+			3
+		],
+		flyget: [
+			0,
+			0,
+			3
+		],
+		bwingget: [
+			0,
+			0,
+			3
+		],
+		ammoget: [
+			0,
+			0,
+			3
+		],
+		buyfly: [
+			0,
+			0,
+			200
+		],
+		buybwing: [
+			0,
+			0,
+			50
+		],
+		buyammo: [
+			500,
+			0,
+			5e3
 		]
 	};
+	SUPPLIES = [
+		[
+			"hp",
+			"hpget",
+			"HP potions"
+		],
+		[
+			"sp",
+			"spget",
+			"SP potions"
+		],
+		[
+			"flywing",
+			"flyget",
+			"Fly Wings"
+		],
+		[
+			"butterflywing",
+			"bwingget",
+			"Butterfly Wings"
+		],
+		[
+			"ammo",
+			"ammoget",
+			"Arrows / bullets"
+		]
+	];
 	MODE_NOTES = {
 		roam: "Walks around like a player: sits, chats, looks at NPCs. Never hunts: only fights back when attacked (Roam tab).",
 		hunt: "Hunts the monsters picked on the Hunt tab (or all), uses your skills and loots.",
@@ -342921,7 +343035,13 @@ var init_AIControl = __esmMin((() => {
 		maplist: [],
 		fields: [],
 		arenas: [],
-		pvpnpc: null
+		pvpnpc: null,
+		storagecmd: "",
+		supply: {},
+		ammo: {
+			id: 0,
+			uses: false
+		}
 	};
 	_target = {
 		list: "hp",
@@ -343041,6 +343161,29 @@ var init_AIControl = __esmMin((() => {
 						};
 					}) : [];
 					break;
+				case "storagecmd":
+					_state.storagecmd = value;
+					break;
+				case "supply":
+					_state.supply = {};
+					value.split(";").forEach((part) => {
+						const colon = part.indexOf(":");
+						if (colon < 0) return;
+						const [from, shops] = part.slice(colon + 1).split("|");
+						_state.supply[part.slice(0, colon)] = {
+							from: from ? from.split(",").filter(Boolean) : [],
+							shops: shops ? shops.split(",").filter(Boolean) : []
+						};
+					});
+					break;
+				case "ammo": {
+					const [id, uses] = value.split(",");
+					_state.ammo = {
+						id: num(id),
+						uses: num(uses) === 1
+					};
+					break;
+				}
 				case "maplist":
 					_state.maplist = [];
 					_state.pvpnpc = null;
@@ -343092,6 +343235,7 @@ var init_AIControl = __esmMin((() => {
 		drawPotions(root, "hp");
 		drawPotions(root, "sp");
 		drawBuffs(root);
+		drawSupplies(root);
 		drawBag(root);
 		drawSkills(root);
 		drawOptions(root);
@@ -343113,13 +343257,24 @@ var init_AIControl = __esmMin((() => {
 		this.draggable(".titlebar");
 		this.__loaded = true;
 	};
+	BAG_WATCH_MS = 700;
+	_bagWatch = null;
+	_bagKey = "";
+	/** Redraw the item counts now if the bag changed (also runs every BAG_WATCH_MS while shown) */
+	AIControl.checkBag = watchBag;
 	AIControl.onAppend = function onAppend() {
 		this._host.style.display = _open ? "" : "none";
 		if (_open) this.refresh();
+		_bagKey = bagKey();
+		if (_bagWatch === null) _bagWatch = setInterval(watchBag, BAG_WATCH_MS);
 		this._host.style.top = Math.min(Math.max(0, _preferences$12.y), Math.max(0, Renderer.height - 200)) + "px";
 		this._host.style.left = Math.min(Math.max(0, _preferences$12.x), Math.max(0, Renderer.width - 300)) + "px";
 	};
 	AIControl.onRemove = function onRemove() {
+		if (_bagWatch !== null) {
+			clearInterval(_bagWatch);
+			_bagWatch = null;
+		}
 		_preferences$12.y = parseInt(this._host.style.top, 10) || 0;
 		_preferences$12.x = parseInt(this._host.style.left, 10) || 0;
 		_preferences$12.save();
@@ -360035,7 +360190,7 @@ function onMapChange(pkt) {
 		SessionStorage_default.Entity.aura.free();
 		SessionStorage_default.Entity.aura.load(EffectManager);
 		const mapName = MapRenderer.currentMap.replace(".gat", "").toLowerCase();
-		const signboards = DB.getAllSignboardsForMap(mapName);
+		const signboards = Configs.get("enableSignboard", false) ? DB.getAllSignboardsForMap(mapName) : null;
 		if (signboards) for (const x in signboards) for (const y in signboards[x]) {
 			const signboardData = signboards[x][y];
 			SignboardManager.add(parseInt(x), parseInt(y), signboardData);
